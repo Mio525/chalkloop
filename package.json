@@ -5,7 +5,8 @@
     "test": "tsx --test tests/*.test.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node cache.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ui": "node tests/ui.mjs"
   },
   "keywords": [],
   "type": "module",
