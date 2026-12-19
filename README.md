@@ -12,7 +12,7 @@ A final answer on the board can be easy to photograph and hard to learn from. Ch
 
 1. [Open Chalkloop](https://mio525.github.io/chalkloop/) and wait for **Ready offline**. The example opens on the second step so you can compare the squares immediately. The white corner marks the right angle.
 2. Move the sliders from 3 and 4 to 6 and 8. Doubling the lengths quadruples the areas. Select **Reset**. A changed triangle also changes the practice question's answer.
-3. Choose **Try offline sharing → Test a missing code**. Hide two codes to see why one is insufficient. Restore one, then choose **Recover lesson**. The app decodes the remaining QR images and compares the reconstructed lesson with the original.
+3. Choose **Try offline sharing**. One code is already hidden. Tap a second code to see why one is insufficient. Restore one, then choose **Recover lesson**. The app decodes the remaining QR images and compares the reconstructed lesson with the original.
 4. Choose **Replay copy** and advance twice. Try **25**. That's the area of the gold square. Try **5** for its side length.
 
 ## Try a real transfer
@@ -59,7 +59,7 @@ The automated [transport tests](tests/pack.test.ts) rasterize QR codes and recov
 
 A second missing packet means the scanner must wait for more data. Lessons above 9,216 compressed bytes use the file route. The editor limits lessons to 32 steps, 1,200 marks and 256,000 bytes of JSON. Frame one code at a time and avoid glare. The file importer expects a .loop file or individual QR images. A PDF is a print sheet. Camera support and permissions depend on browser and origin.
 
-Anyone with a copy can see the answer key. Use short, unambiguous practice answers. Grading ignores case and outer whitespace but does not recognize equivalent expressions. Avoid personal information on shared devices. A device with no app and no connection needs the standalone file transferred first.
+Anyone with a copy can see the answer key. Use short, unambiguous practice answers. Grading ignores case and outer whitespace. The built-in question also accepts decimal points or commas and trailing zeros. It cannot evaluate equivalent expressions. Avoid personal information on shared devices. A device with no app and no connection needs the standalone file transferred first.
 
 ## Context and credits
 
