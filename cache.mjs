@@ -1,10 +1,20 @@
-import {readFileSync as read,writeFileSync as write,readdirSync} from 'node:fs'
-import {createHash} from 'node:crypto'
-const files=['index.html','loop.svg',...readdirSync('dist/assets').map(x=>'assets/'+x)]
-const hash=createHash('sha256')
-for(const file of files)hash.update(read('dist/'+file))
-const id=hash.digest('hex').slice(0,16)
-write('dist/sw.js',`const prefix='chalkloop:'+self.registration.scope+':',key=prefix+'${id}'
+import {
+  readFileSync as read,
+  writeFileSync as write,
+  readdirSync,
+} from "node:fs";
+import { createHash } from "node:crypto";
+const files = [
+  "index.html",
+  "loop.svg",
+  ...readdirSync("dist/assets").map((x) => "assets/" + x),
+];
+const hash = createHash("sha256");
+for (const file of files) hash.update(read("dist/" + file));
+const id = hash.digest("hex").slice(0, 16);
+write(
+  "dist/sw.js",
+  `const prefix='chalkloop:'+self.registration.scope+':',key=prefix+'${id}'
 self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(${JSON.stringify(files)}))))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
 for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==key)await caches.delete(k)
@@ -13,9 +23,28 @@ await self.clients.claim()
 self.addEventListener('fetch',e=>{
 if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
 e.respondWith(caches.open(key).then(async c=>await c.match(e.request.mode==='navigate'?'index.html':e.request,{ignoreVary:true})||fetch(e.request)))
-})`)
+})`,
+);
 // Also ship a complete copy that runs from local storage or a USB drive.
-const html=read('dist/index.html','utf8').replace(/<script [^>]*src="\.\/([^"]+)"[^>]*><\/script>/,(_,p)=>'<script type="module">'+read('dist/'+p,'utf8').replaceAll('</script','<\\/script')+'</script>').replace(/<link rel="stylesheet"[^>]*href="\.\/([^"]+)"[^>]*>/,(_,p)=>'<style>'+read('dist/'+p,'utf8')+'</style>').replace('<link rel="icon" href="./loop.svg">','')
-if(html.includes('./assets/'))throw Error('External dependency in standalone copy')
-write('dist/Chalkloop.html',html)
-
+const html = read("dist/index.html", "utf8")
+  .replace(
+    /<script [^>]*src="\.\/([^"]+)"[^>]*><\/script>/,
+    (_, p) =>
+      '<script type="module">' +
+      read("dist/" + p, "utf8").replaceAll("</script", "<\\/script") +
+      "</script>",
+  )
+  .replace(
+    /<link rel="stylesheet"[^>]*href="\.\/([^"]+)"[^>]*>/,
+    (_, p) => "<style>" + read("dist/" + p, "utf8") + "</style>",
+  )
+  .replace('<link rel="icon" href="./loop.svg">', "");
+if (html.includes("./assets/"))
+  throw Error("External dependency in standalone copy");
+write(
+  "dist/Chalkloop.html",
+  html +
+    "\n<!--\n" +
+    read("public/THIRD-PARTY.txt", "utf8").replaceAll("-->", "-- >") +
+    "\n-->",
+);
