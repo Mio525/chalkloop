@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node cache.mjs",
     "preview": "vite preview",
-    "ui": "node tests/ui.mjs"
+    "ui": "node tests/ui.mjs",
+    "browsers": "node tests/browsers.mjs",
+    "accessibility": "node tests/accessibility.mjs"
   },
   "keywords": [],
   "type": "module",
@@ -21,6 +23,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",

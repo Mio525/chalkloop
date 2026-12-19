@@ -7,59 +7,50 @@ export type Mark = {
 };
 export type Quiz = { prompt: string; answer: string; why: string };
 export type Step = { name: string; note: string; marks: Mark[]; quiz?: Quiz };
-export type Lesson = { title: string; steps: Step[] };
+export type Lesson = {
+  title: string;
+  triangle?: [number, number];
+  steps: Step[];
+};
 export const blank = (title: string): Lesson => ({
   title,
   steps: [{ name: "Step 1", note: "", marks: [] }],
 });
-const pen = (c: number, ...p: number[]): Mark => ({ c, p });
-const text = (c: number, x: number, y: number, t: string, size = 84): Mark => ({
-  c,
-  p: [x, y],
-  t,
-  size,
-});
-export const sample: Lesson = {
-  title: "The Pythagorean theorem",
-  steps: [
-    {
-      name: "Draw the triangle",
-      note: "Draw a right triangle and label the sides 3, 4, and c.",
-      marks: [
-        pen(1, 130, 407, 130, 367, 172, 367, 172, 407),
-        pen(0, 130, 407, 129, 135, 492, 407, 130, 407),
-        text(1, 61, 303, "3"),
-        text(1, 267, 476, "4"),
-        text(1, 323, 252, "c?"),
-      ],
-    },
-    {
-      name: "Apply the formula",
-      note: "Use the Pythagorean theorem a² + b² = c² and substitute 3 and 4.",
-      marks: [
-        text(0, 529, 205, "a² + b² = c²", 96),
-        pen(1, 888, 105, 894, 79),
-        pen(1, 907, 113, 922, 91),
-        pen(1, 921, 127, 943, 114),
-        pen(2, 679, 239, 680, 255, 687, 270, 704, 286, 722, 295),
-        pen(2, 699, 293, 722, 295, 714, 274),
-        text(1, 522, 387, "3² + 4² = ?", 96),
-        pen(1, 829, 418, 854, 410, 881, 407),
-        pen(1, 840, 431, 860, 424, 878, 421),
-      ],
-    },
-    {
-      name: "Find the missing side",
-      note: "Calculate c by evaluating 3² + 4² and taking the square root.",
-      marks: [text(2, 541, 477, "c = √25 = 5", 72)],
-      quiz: {
-        prompt: "What is the length of c?",
-        answer: "5",
-        why: "9 + 16 = 25. A length is positive, so take the positive square root.",
+export function triangleLesson(a = 3, b = 4): Lesson {
+  const area = a * a + b * b,
+    length = Math.sqrt(area),
+    exact = Number.isInteger(length);
+  const answer = String(Number(length.toFixed(2)));
+  return {
+    title: "The Pythagorean theorem",
+    triangle: [a, b],
+    steps: [
+      {
+        name: "Build a right triangle",
+        note: "The two short sides meet at 90°. The side opposite that angle is the hypotenuse, c.",
+        marks: [],
       },
-    },
-  ],
-};
+      {
+        name: "Compare the areas",
+        note: "Each side is the edge of a square. The two smaller areas add up to the largest.",
+        marks: [],
+      },
+      {
+        name: "Find the missing side",
+        note: "Take the positive square root to turn the area back into a length.",
+        marks: [],
+        quiz: {
+          prompt: exact
+            ? "What is the length of c?"
+            : "What is the length of c? Round to two decimal places.",
+          answer,
+          why: `${a * a} + ${b * b} = ${area}. The length is √${area} ${exact ? "=" : "≈"} ${answer}.`,
+        },
+      },
+    ],
+  };
+}
+export const sample = triangleLesson();
 const isText = (s: unknown, n: number, empty = false) =>
   typeof s === "string" && s.length <= n && (empty || s.trim().length > 0);
 export function validate(x: Lesson) {
@@ -72,6 +63,14 @@ export function validate(x: Lesson) {
     !Array.isArray(x.steps) ||
     !x.steps.length ||
     x.steps.length > 32
+  )
+    fail();
+  if (
+    x.triangle !== undefined &&
+    (!Array.isArray(x.triangle) ||
+      x.triangle.length !== 2 ||
+      !x.triangle.every((v) => Number.isInteger(v) && v >= 2 && v <= 9) ||
+      x.steps.length < 3)
   )
     fail();
   let count = 0;

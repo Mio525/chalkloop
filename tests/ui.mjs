@@ -42,30 +42,42 @@ async function page(
   );
   return p;
 }
-const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
+const click = (p, name) =>
+  p
+    .getByRole("button", {
+      name: /^(Restore|Hide) code/.test(name)
+        ? new RegExp("^" + name + " ·")
+        : name,
+      exact: true,
+    })
+    .click();
 try {
-  const source = await page(1488, 1058);
-  await source.screenshot({ path: out + "/moon.png" });
+  const source = await page(1518, 1036);
+  await source.screenshot({ path: out + "/desktop.png" });
+  const lengthA = source.getByRole("slider", { name: "Side a" });
+  await lengthA.press("ArrowRight");
+  assert.equal(await lengthA.inputValue(), "4");
+  await click(source, "Next step");
+  await source.getByLabel("Your answer").fill("5.66");
+  await click(source, "Check answer");
+  await source.getByText(/Correct!/).waitFor();
+  await click(source, "Reset sides");
+  await click(source, "Expand board");
+  await click(source, "Close expanded board");
   await click(source, "Share lesson");
   await click(source, "Test a missing code");
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 3; i++) {
     if (i > 1) {
       await click(source, "Restore code " + (i - 1));
       await click(source, "Hide code " + i);
     }
     await click(source, "Recover lesson");
     await source.getByText("Exact match").waitFor();
-    if (i === 2) await source.screenshot({ path: out + "/moon-recovery.png" });
+    if (i === 2)
+      await source.screenshot({ path: out + "/triangle-recovery.png" });
   }
   await click(source, "Back to sharing");
   await click(source, "Close");
-  await click(source, "Share lesson");
-  await source.pdf({ path: out + "/moon-codes.pdf", format: "A4" });
-  await click(source, "Close");
-  await click(source, "My lessons");
-  await click(source, "The Pythagorean theorem");
-  await source.getByRole("button", { name: /Apply the formula/ }).click();
-  await source.screenshot({ path: out + "/desktop.png" });
   await click(source, "Share lesson");
   await source.pdf({ path: out + "/codes.pdf", format: "A4" });
   const frames = [];
@@ -79,13 +91,6 @@ try {
   await click(source, "Close");
   if (process.env.PRINT_PROOF) {
     const proof = await page(1024, 768);
-    await click(proof, "Scan");
-    await proof
-      .locator("#files")
-      .setInputFiles(
-        [0, 2, 3, 4].map((i) => process.env.PRINT_PROOF + "/moon" + i + ".png"),
-      );
-    await proof.getByRole("button", { name: "Watch", pressed: true }).waitFor();
     await click(proof, "Scan");
     await proof
       .locator("#files")
@@ -104,8 +109,8 @@ try {
   await p.reload();
   await p.getByText("Ready offline", { exact: true }).waitFor();
   await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: out + "/mobile.png", fullPage: true });
-  for (const name of ["moon", "triangle"]) {
+  await p.screenshot({ path: out + "/mobile.png" });
+  for (const name of ["triangle"]) {
     const magic = await p.evaluate(async (file) => {
       const res = await fetch(file, { mode: "same-origin" });
       return (await res.text()).slice(0, 5);
@@ -123,6 +128,7 @@ try {
   await p.getByText(/Correct!/).waitFor();
   await p.waitForTimeout(1950);
   await p.screenshot({ path: out + "/answer.png", fullPage: true });
+  await click(p, "Library");
   await click(p, "New lesson");
   await p.getByLabel("Lesson title").fill("Geometry • Circle & line");
   await click(p, "Create lesson");
@@ -213,6 +219,7 @@ try {
   );
   // A tilted, reduced QR sequence sent through the actual video decoder.
   const cam = await page(1280, 900);
+  await click(cam, "Library");
   await click(cam, "New lesson");
   await cam.getByLabel("Lesson title").fill("Waiting for lesson");
   await click(cam, "Create lesson");
@@ -264,11 +271,9 @@ try {
     );
     assert.ok(
       await cam.evaluate(() => {
-        const a = document.querySelector(".switch").getBoundingClientRect(),
-          b = document
-            .querySelector(".bar>.row:last-child")
-            .getBoundingClientRect();
-        return a.right <= b.left || a.top >= b.bottom;
+        const a = document.querySelector(".help").getBoundingClientRect(),
+          b = document.querySelector(".bar .share").getBoundingClientRect();
+        return a.right <= b.left + 1;
       }),
       "header collision at " + width,
     );

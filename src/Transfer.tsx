@@ -90,7 +90,11 @@ function Recovery({
             disabled={busy}
             className="proof-code"
             aria-label={
-              (hidden.includes(i) ? "Restore" : "Hide") + " code " + (i + 1)
+              (hidden.includes(i) ? "Restore" : "Hide") +
+              " code " +
+              (i + 1) +
+              " · " +
+              (hidden.includes(i) ? "Hidden" : i === need ? "Spare" : "Data")
             }
             onClick={() => {
               setResult(undefined);
@@ -122,7 +126,10 @@ function Recovery({
             </strong>
             <p>
               {result.title} · {result.steps.length} steps ·{" "}
-              {result.steps.reduce((sum, s) => sum + s.marks.length, 0)} marks
+              {result.triangle
+                ? "Interactive triangle"
+                : result.steps.reduce((sum, s) => sum + s.marks.length, 0) +
+                  " marks"}
             </p>
             <p>
               {hidden.length && hidden[0] !== need
@@ -174,15 +181,17 @@ function Recovery({
   );
 }
 export function Share({
+  initialTest,
   code,
   title,
   replay,
 }: {
+  initialTest: boolean;
   code: string;
   title: string;
   replay: (l: Lesson) => void;
 }) {
-  const [test, setTest] = useState(false);
+  const [test, setTest] = useState(initialTest);
   const images = useMemo(() => frames(code).map(tile), [code]);
   const [index, set] = useState(0),
     [cycle, toggle] = useState(false);
@@ -192,7 +201,7 @@ export function Share({
     const id = setInterval(() => set((i) => (i + 1) % n), 1250);
     return () => clearInterval(id);
   }, [cycle, n]);
-  if (test)
+  if (test && n > 0)
     return (
       <Recovery
         images={images}
@@ -229,6 +238,8 @@ export function Share({
           </button>
           <img
             className="qr"
+            width="500"
+            height="500"
             alt={"Lesson code " + (index + 1)}
             src={images[index]}
           />
@@ -271,20 +282,34 @@ export function Share({
           {createPortal(
             <div className={n > 4 ? "paper compact" : "paper"}>
               <h1>Chalkloop</h1>
+              <div className="web-address">mio525.github.io/chalkloop/</div>
               <h2>{title}</h2>
               <p>
-                Open Chalkloop → Scan. Hold one code at a time in view. Any{" "}
-                {n - 1} of {n} work, even without internet once the app is
-                loaded.
+                Open Chalkloop once before going offline. Choose Scan and point
+                your camera at one square at a time. Collect any{" "}
+                <b>
+                  {n - 1} of {n}
+                </b>{" "}
+                to replay the lesson.
               </p>
               {images.map((url, i) => (
                 <figure key={url}>
                   <img alt="" src={url} />
                   <figcaption>
-                    {i + 1} / {n} · {code.split(".")[1]}
+                    Code {i + 1} of {n} · {i === n - 1 ? "Spare" : "Data"}
                   </figcaption>
                 </figure>
               ))}
+              {n === 3 && (
+                <div className="print-prompt">
+                  <strong>Try it with one missing.</strong>
+                  <p>
+                    Cover the first square. Scan the other two. Can you still
+                    recover every step?
+                  </p>
+                  <p>Lesson ID · {code.split(".")[1]}</p>
+                </div>
+              )}
             </div>,
             document.body,
           )}

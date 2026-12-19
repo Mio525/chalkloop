@@ -1,8 +1,7 @@
-import { moon } from "../src/moon";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { encode, decode, Collector, frames } from "../src/pack";
-import { blank, sample, simplify } from "../src/lesson";
+import { blank, sample, simplify, triangleLesson } from "../src/lesson";
 import QR from "qrcode";
 import jsQR from "jsqr";
 function read(code: string) {
@@ -21,11 +20,11 @@ function read(code: string) {
   return jsQR(rgba, size, size)?.data;
 }
 for (const lesson of [
-  blank("Квадрат і площа"),
+  blank("Square • 25 cm²"),
   sample,
-  moon,
+  triangleLesson(7, 9),
   {
-    ...sample,
+    title: "Long lesson",
     steps: Array.from({ length: 30 }, (_, i) => ({
       ...sample.steps[0],
       note: Array.from({ length: 64 }, (_, j) => Math.sin(j * i))
@@ -77,3 +76,18 @@ test("simplify preserves turns", () =>
     simplify([0, 0, 4, 0, 10, 0, 10, 10]),
     [0, 0, 10, 0, 10, 10],
   ));
+test("all 64 slider pairs preserve their geometry and answer after recovery", () => {
+  for (let a = 2; a <= 9; a++)
+    for (let b = 2; b <= 9; b++) {
+      const lesson = triangleLesson(a, b);
+      const pieces = frames(encode(lesson));
+      const c = new Collector();
+      let restored;
+      for (const piece of pieces.slice(1)) restored = c.add(piece);
+      assert.deepEqual(restored, lesson);
+      assert.equal(
+        Number(restored!.steps[2].quiz!.answer),
+        Math.round(Math.hypot(a, b) * 100) / 100,
+      );
+    }
+});

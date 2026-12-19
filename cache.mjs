@@ -8,7 +8,6 @@ const files = [
   "index.html",
   "loop.svg",
   "triangle.pdf",
-  "moon.pdf",
   ...readdirSync("dist/assets").map((x) => "assets/" + x),
 ];
 const hash = createHash("sha256");

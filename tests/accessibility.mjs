@@ -1,0 +1,54 @@
+import AxeBuilder from "@axe-core/playwright";
+import { chromium } from "playwright";
+import { preview } from "vite";
+import assert from "node:assert/strict";
+const server = await preview({
+  preview: { host: "127.0.0.1", port: 4190, strictPort: true },
+});
+const browser = await chromium.launch({
+  channel: process.env.CHROME || "chrome",
+});
+const issues = [];
+try {
+  for (const width of [390, 1366]) {
+    const context = await browser.newContext({
+      viewport: { width, height: 844 },
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(4500);
+    await page.goto("http://127.0.0.1:4190/");
+    const click = (name) =>
+      page.getByRole("button", { name, exact: true }).click();
+    const audit = async (state) => {
+      const report = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      for (const violation of report.violations)
+        issues.push([
+          width,
+          state,
+          violation.id,
+          violation.nodes.map((n) => n.target),
+          violation.nodes[0].failureSummary,
+        ]);
+      console.log(width, state, report.violations.length);
+    };
+    await audit("lesson");
+    await click("Next step");
+    await audit("quiz");
+    await click("Edit");
+    await audit("editor");
+    await click("Library");
+    await audit("library");
+    await click("Close");
+    await click("Try offline sharing");
+    await audit("recovery");
+    await context.close();
+  }
+  if (issues.length) console.log(JSON.stringify(issues.slice(0, 4)));
+  assert.equal(issues.length, 0);
+} finally {
+  await browser.close();
+  server.httpServer.close();
+}
