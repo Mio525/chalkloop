@@ -47,6 +47,19 @@ try {
   const source = await page(1488, 1058);
   await source.screenshot({ path: out + "/moon.png" });
   await click(source, "Share lesson");
+  await click(source, "Test a missing code");
+  for (let i = 1; i <= 5; i++) {
+    if (i > 1) {
+      await click(source, "Restore code " + (i - 1));
+      await click(source, "Hide code " + i);
+    }
+    await click(source, "Recover lesson");
+    await source.getByText("Exact match").waitFor();
+    if (i === 2) await source.screenshot({ path: out + "/moon-recovery.png" });
+  }
+  await click(source, "Back to sharing");
+  await click(source, "Close");
+  await click(source, "Share lesson");
   await source.pdf({ path: out + "/moon-codes.pdf", format: "A4" });
   await click(source, "Close");
   await click(source, "My lessons");
@@ -92,6 +105,13 @@ try {
   await p.getByText("Ready offline", { exact: true }).waitFor();
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: out + "/mobile.png", fullPage: true });
+  for (const name of ["moon", "triangle"]) {
+    const magic = await p.evaluate(async (file) => {
+      const res = await fetch(file, { mode: "same-origin" });
+      return (await res.text()).slice(0, 5);
+    }, name + ".pdf");
+    assert.equal(magic, "%PDF-");
+  }
   await click(p, "Scan");
   await p.locator("#files").setInputFiles([frames[2]]);
   await p.getByText("1 of 2 collected").waitFor();
@@ -104,7 +124,7 @@ try {
   await p.waitForTimeout(1950);
   await p.screenshot({ path: out + "/answer.png", fullPage: true });
   await click(p, "New lesson");
-  await p.getByLabel("Lesson title").fill("Трикутник");
+  await p.getByLabel("Lesson title").fill("Geometry • Circle & line");
   await click(p, "Create lesson");
   let box = await p.locator(".canvas").boundingBox();
   await p.mouse.move(box.x + 15, box.y + 15);
@@ -117,7 +137,7 @@ try {
   await click(p, "Redo");
   await click(p, "Text");
   await p.locator(".canvas").click();
-  await p.getByLabel("Board text").fill("Сторона a");
+  await p.getByLabel("Board text").fill("Side a");
   await click(p, "Save");
   await click(p, "Circle");
   await p.mouse.move(box.x + 140, box.y + 45);
@@ -133,7 +153,7 @@ try {
   await p.getByLabel("Correct answer").fill("4");
   await click(p, "Save");
   await p.reload();
-  await p.getByText("Трикутник", { exact: true }).waitFor();
+  await p.getByText("Geometry • Circle & line", { exact: true }).waitFor();
   await click(p, "Watch");
   await click(p, "Next step");
   await p.getByPlaceholder("Your answer").fill("3");
@@ -141,6 +161,56 @@ try {
   await p.getByText(/Compare your answer/).waitFor();
   await click(p, "Try again");
   await p.getByPlaceholder("Your answer").waitFor();
+  // Prove the actual exported QR images work for a unique, freshly edited lesson.
+  await click(p, "Edit");
+  await click(p, "Share");
+  const originalFile = await p
+    .getByRole("link", { name: "Save file" })
+    .getAttribute("href");
+  const custom = [];
+  const count = await p.locator(".paper figure").count();
+  assert.ok(count >= 3);
+  for (let i = 0; i < count; i++) {
+    const data = await p.locator(".qr").getAttribute("src");
+    custom.push({
+      name: i + ".png",
+      mimeType: "image/png",
+      buffer: Buffer.from(data.split(",")[1], "base64"),
+    });
+    await click(p, "Next code");
+  }
+  await click(p, "Test a missing code");
+  await click(p, "Hide code 2");
+  assert.ok(
+    await p.getByRole("button", { name: "Recover lesson" }).isDisabled(),
+  );
+  await click(p, "Restore code 2");
+  await click(p, "Recover lesson");
+  await p.getByText("Exact match").waitFor();
+  await p.screenshot({ path: out + "/recovery-mobile.png" });
+  await click(p, "Replay copy");
+  await click(p, "Next step");
+  await p.getByPlaceholder("Your answer").fill("4");
+  await click(p, "Check answer");
+  await p.getByText(/Correct!/).waitFor();
+  const fresh = await page(1280, 900);
+  await click(fresh, "Scan");
+  await fresh.locator("#files").setInputFiles(custom.slice(1).reverse());
+  await fresh
+    .getByRole("heading", { name: "Geometry • Circle & line" })
+    .waitFor();
+  await click(fresh, "Share lesson");
+  assert.equal(
+    await fresh.getByRole("link", { name: "Save file" }).getAttribute("href"),
+    originalFile,
+  );
+  await click(fresh, "Test a missing code");
+  await click(fresh, "Recover lesson");
+  await fresh.getByText("Exact match").waitFor();
+  await fresh.screenshot({ path: out + "/recovery.png" });
+  console.log(
+    "PASS new lesson through isolated offline profiles, exact exported bytes, interactive erasure and replay",
+  );
   // A tilted, reduced QR sequence sent through the actual video decoder.
   const cam = await page(1280, 900);
   await click(cam, "New lesson");

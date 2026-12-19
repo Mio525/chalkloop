@@ -11,8 +11,11 @@ import {
   ChevronRight,
   Pause,
   Play,
+  ScanLine,
+  EyeOff,
+  CheckCircle2,
 } from "lucide-react";
-import { frames, Collector, decode } from "./pack";
+import { frames, Collector, decode, encode } from "./pack";
 import type { Lesson } from "./lesson";
 
 function tile(data: string) {
@@ -28,7 +31,158 @@ function tile(data: string) {
       if (m.get(r, c)) ctx.fillRect((c + 4) * 10, (r + 4) * 10, 10, 10);
   return cv.toDataURL();
 }
-export function Share({ code, title }: { code: string; title: string }) {
+function Recovery({
+  images,
+  original,
+  back,
+  replay,
+}: {
+  images: string[];
+  original: string;
+  back: () => void;
+  replay: (lesson: Lesson) => void;
+}) {
+  const [hidden, hide] = useState([0]);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Lesson>();
+  const [error, setError] = useState("");
+  const need = images.length - 1;
+  const available = images.length - hidden.length;
+  async function recover() {
+    setBusy(true);
+    setError("");
+    const collector = new Collector();
+    const canvas = document.createElement("canvas");
+    try {
+      for (const [i, url] of images.entries()) {
+        if (hidden.includes(i)) continue;
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const data = read(canvas, img, img.naturalWidth, img.naturalHeight);
+        if (!data) throw Error("Could not read code " + (i + 1) + ".");
+        const lesson = collector.add(data);
+        if (lesson) {
+          if (encode(lesson) !== original)
+            throw Error("The recovered bytes differ from the original.");
+          setResult(lesson);
+          return;
+        }
+      }
+      throw Error("Not enough codes to reconstruct this lesson.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Recovery failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <h2>Can you lose a code?</h2>
+      <p>
+        Tap a square to hide or restore it. This test reads the remaining QR
+        images right here, without a camera.
+      </p>
+      <div className="proof-grid">
+        {images.map((src, i) => (
+          <button
+            key={i}
+            disabled={busy}
+            className="proof-code"
+            aria-label={
+              (hidden.includes(i) ? "Restore" : "Hide") + " code " + (i + 1)
+            }
+            onClick={() => {
+              setResult(undefined);
+              setError("");
+              hide(
+                hidden.includes(i)
+                  ? hidden.filter((k) => k !== i)
+                  : [...hidden, i],
+              );
+            }}
+          >
+            {hidden.includes(i) ? (
+              <div>
+                <EyeOff />
+              </div>
+            ) : (
+              <img alt="" src={src} />
+            )}
+            {i + 1} ·{" "}
+            {hidden.includes(i) ? "Hidden" : i === need ? "Spare" : "Data"}
+          </button>
+        ))}
+      </div>
+      <div role="status" className="proof-status">
+        {result ? (
+          <>
+            <strong>
+              <CheckCircle2 /> Exact match
+            </strong>
+            <p>
+              {result.title} · {result.steps.length} steps ·{" "}
+              {result.steps.reduce((sum, s) => sum + s.marks.length, 0)} marks
+            </p>
+            <p>
+              {hidden.length && hidden[0] !== need
+                ? "The spare and the other data blocks rebuilt code " +
+                  (hidden[0] + 1) +
+                  "."
+                : "All data blocks were present."}{" "}
+              The compressed bytes match the original.
+            </p>
+          </>
+        ) : (
+          <>
+            <strong>
+              {available} visible · {need} needed
+            </strong>
+            <p>
+              {available < need
+                ? "Restore " +
+                  (need - available) +
+                  " more to recover the lesson. The spare can replace one missing block."
+                : busy
+                  ? "Decoding the visible images…"
+                  : error ||
+                    "The final square carries a spare. Try hiding a data code."}
+            </p>
+          </>
+        )}
+      </div>
+      <div className="row actions">
+        <button disabled={busy} className="outline" onClick={back}>
+          Back to sharing
+        </button>
+        {result ? (
+          <button className="dark" onClick={() => replay(result)}>
+            <Play />
+            Replay copy
+          </button>
+        ) : (
+          <button
+            className="dark"
+            disabled={busy || available < need}
+            onClick={recover}
+          >
+            Recover lesson
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+export function Share({
+  code,
+  title,
+  replay,
+}: {
+  code: string;
+  title: string;
+  replay: (l: Lesson) => void;
+}) {
+  const [test, setTest] = useState(false);
   const images = useMemo(() => frames(code).map(tile), [code]);
   const [index, set] = useState(0),
     [cycle, toggle] = useState(false);
@@ -38,6 +192,15 @@ export function Share({ code, title }: { code: string; title: string }) {
     const id = setInterval(() => set((i) => (i + 1) % n), 1250);
     return () => clearInterval(id);
   }, [cycle, n]);
+  if (test)
+    return (
+      <Recovery
+        images={images}
+        original={code}
+        replay={replay}
+        back={() => setTest(false)}
+      />
+    );
   return (
     <>
       <h2>Share lesson</h2>
@@ -54,6 +217,16 @@ export function Share({ code, title }: { code: string; title: string }) {
             </b>{" "}
             codes, in any order. Open the app once before going offline.
           </p>
+          <button
+            className="proof-link"
+            onClick={() => {
+              toggle(false);
+              setTest(true);
+            }}
+          >
+            <ScanLine />
+            Test a missing code
+          </button>
           <img
             className="qr"
             alt={"Lesson code " + (index + 1)}

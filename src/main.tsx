@@ -357,7 +357,14 @@ function App() {
     );
   }
   function describe() {
-    if (modal === "share") return <Share code={code} title={lesson.title} />;
+    if (modal === "share")
+      return (
+        <Share
+          code={code}
+          title={lesson.title}
+          replay={(l) => open(l, -1, true)}
+        />
+      );
     if (modal === "scan") return <Scan open={(l) => open(l, -1, true)} />;
     if (modal === "library")
       return (

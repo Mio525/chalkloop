@@ -716,3 +716,67 @@ video {
     font-size: 10pt;
   }
 }
+.proof-link {
+  width: 100%;
+  background: #fff1b4;
+  color: var(--green);
+}
+.proof-link:hover {
+  background: #ffe575;
+}
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.62rem;
+  margin-block: 1.1rem;
+}
+.proof-code {
+  display: grid;
+  padding: 0.36rem;
+  gap: 0.4rem;
+  justify-content: stretch;
+  border: 1px solid #c2bfb6;
+  font-size: 0.82em;
+}
+.proof-code img,
+.proof-code div {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.35rem;
+}
+.proof-code div {
+  display: grid;
+  place-items: center;
+  background: #eee9df;
+  color: #665f56;
+  border: 1px dashed currentColor;
+}
+.proof-code div svg {
+  width: 35%;
+  height: auto;
+}
+.proof-status {
+  background: var(--green);
+  color: white;
+  padding: 1rem;
+  border-radius: 0.8rem;
+}
+.proof-status strong {
+  color: var(--yellow);
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+.proof-status p {
+  font-size: 0.94em;
+  margin: 0.4rem 0 0;
+}
+@media (max-width: 450px) {
+  .proof-code {
+    font-size: 0.75em;
+    padding: 0.2rem;
+  }
+  .proof-grid {
+    gap: 0.35rem;
+  }
+}

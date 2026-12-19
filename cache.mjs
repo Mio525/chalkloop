@@ -7,6 +7,8 @@ import { createHash } from "node:crypto";
 const files = [
   "index.html",
   "loop.svg",
+  "triangle.pdf",
+  "moon.pdf",
   ...readdirSync("dist/assets").map((x) => "assets/" + x),
 ];
 const hash = createHash("sha256");
@@ -22,7 +24,10 @@ await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{
 if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
-e.respondWith(caches.open(key).then(async c=>await c.match(e.request.mode==='navigate'?'index.html':e.request,{ignoreVary:true})||fetch(e.request)))
+const path=new URL(e.request.url).pathname
+const root=new URL(self.registration.scope).pathname
+const request=path===root||path===root+'index.html'?'index.html':e.request
+e.respondWith(caches.open(key).then(async c=>await c.match(request,{ignoreVary:true})||fetch(e.request)))
 })`,
 );
 // Also ship a complete copy that runs from local storage or a USB drive.

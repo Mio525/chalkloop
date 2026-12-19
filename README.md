@@ -1,10 +1,16 @@
 # Chalkloop
 
+[Open the app](https://mio525.github.io/chalkloop/) · [Standalone HTML](https://mio525.github.io/chalkloop/Chalkloop.html) · [Printable triangle lesson](https://mio525.github.io/chalkloop/triangle.pdf) · [Printable Moon lesson](https://mio525.github.io/chalkloop/moon.pdf)
+
 **A worked example you can replay from a sheet of paper, even if one code is missing.**
 
 A final answer on the board can be easy to photograph and hard to learn from. Chalkloop lets a tutor share the intermediate drawings, short explanations and practice questions. A student with a copy of the app can receive and replay the lesson with no connection.
 
 ![The Moon in your hand in the Chalkloop editor](docs/lesson.png)
+
+## Try it on one screen
+
+Select **Share lesson → Test a missing code**. Hide two codes to see why recovery needs another block. Restore one and select **Recover lesson**. The app reads the visible full-resolution QR images through the same decoder as the camera, reconstructs the content and compares its re-encoded bytes with the original. Select **Replay copy** to open the result as a separate library entry. No camera or printer is needed for this check.
 
 ## Try the missing-code experiment
 
@@ -49,7 +55,7 @@ Open the local URL printed by preview. For development use npm run dev. Offline 
 
 Payload sizes exclude app, base64, headers, padding, parity and QR overhead. The Moon activity uses the approximate [half-degree angular diameter](https://science.nasa.gov/mission/hubble/multimedia/hubble-glossary/) of the Moon. A 5 mm dot at 570 mm spans about 0.503 degrees. The classroom sketch exaggerates the angle.
 
-The automated [transport tests](tests/pack.test.ts) rasterize QR codes and recover lessons in reverse order with every possible single omission. They cover Unicode, duplicates, corruption, mixed lessons and simplification. The [browser test](tests/ui.mjs) covers offline reload, standalone launch, editing, quiz feedback, a synthetic camera stream and code image imports. It writes screenshots and PDF samples to test-results. Physical phone and printer testing and learning outcomes remain unverified.
+The automated [transport tests](tests/pack.test.ts) rasterize QR codes and recover lessons in reverse order with every possible single omission. They cover Unicode, duplicates, corruption, mixed lessons and simplification. The [browser test](tests/ui.mjs) covers offline reload, standalone launch, editing, quiz feedback, a synthetic camera stream and code image imports. It also creates a two-step lesson with Unicode punctuation, a pen stroke, a circle and a question. It drops a data code and imports the remaining images in reverse order in an isolated offline browser profile. The two file exports must match byte for byte. It writes screenshots and PDF samples to test-results. Physical phone and printer testing and learning outcomes remain unverified.
 
 A second missing packet means the scanner must wait for more data. Lessons above 9,216 compressed bytes use the file route. The editor limits lessons to 32 steps, 1,200 marks and 256,000 bytes of JSON. Print one code at a time in the camera view and avoid glare. The file importer expects a .loop file or individual QR images. A PDF is a print sheet. Camera support and permissions depend on browser and origin.
 
