@@ -1,6 +1,6 @@
 import {deflateSync,inflateSync,strToU8,strFromU8} from 'fflate'
 import {validate,type Lesson} from './lesson'
-const MAX=256000, WIDTH=256
+const MAX=256000, WIDTH=288
 // Detect accidental mixing and corruption. This is not sender authentication.
 function checksum(bytes:Uint8Array){
  let n=0x811c9dc5
@@ -31,17 +31,17 @@ export function frames(code:string){
  const parts=Array.from({length:n},(_,i)=>{const part=new Uint8Array(w);part.set(bytes.subarray(i*w,(i+1)*w));return part})
  const spare=new Uint8Array(w)
  for(const p of parts)xor(spare,p)
- return [...parts,spare].map((p,i)=>['CQ1',id,bytes.length,n,i,btoa(strFromU8(p,true))].join('.'))
+ return [...parts,spare].map((p,i)=>['CQ1',id,bytes.length,n,i,checksum(p),btoa(strFromU8(p,true))].join('.'))
 }
 export class Collector{
  key=''
  parts=new Map<number,Uint8Array>()
  need=0
  add(data:string){
- const [v,id,l,k,j,b,extra]=data.split('.'),len=Number(l),n=Number(k),idx=Number(j),w=Math.ceil(len/n)
- if(v!=='CQ1'||!/^[0-9a-f]{8}$/.test(id)||extra!==undefined||![len,n,idx].every(Number.isInteger)||n<2||n>32||idx<0||idx>n||len<1||w>WIDTH||!b||b.length>350)throw Error('Expected a Chalkloop QR code.')
+ const [v,id,l,k,j,check,b,extra]=data.split('.'),len=Number(l),n=Number(k),idx=Number(j),w=Math.ceil(len/n)
+ if(v!=='CQ1'||!/^[0-9a-f]{8}$/.test(id)||extra!==undefined||![len,n,idx].every(Number.isInteger)||n<2||n>32||idx<0||idx>n||len<1||w>WIDTH||!b||b.length>384)throw Error('Expected a Chalkloop QR code.')
  const part=strToU8(atob(b),true)
- if(part.length!==w)throw Error('Incomplete code.')
+ if(part.length!==w||checksum(part)!==check)throw Error('Incomplete code.')
  const key=[id,len,n].join('.')
  if(this.key&&this.key!==key)throw Error('Different lesson. Reset to start over.')
  this.key=key;this.need=n
@@ -54,3 +54,4 @@ export class Collector{
  return decode('CL1.'+id+'.'+btoa(strFromU8(all.slice(0,len),true)))
  }
 }
+
