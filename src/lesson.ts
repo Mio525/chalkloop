@@ -1,4 +1,4 @@
-export type Mark={c:number,p:number[],t?:string,size?:number}
+export type Mark={c:number,p:number[],t?:string,size?:number,r?:number}
 export type Quiz={prompt:string,answer:string,why:string}
 export type Step={name:string,note:string,marks:Mark[],quiz?:Quiz}
 export type Lesson={title:string,steps:Step[]}
@@ -24,7 +24,8 @@ export function validate(x:Lesson){
  if(!s||!isText(s.name,60)||!isText(s.note,300,true)||!Array.isArray(s.marks))fail()
  if(s.quiz!==undefined&&(!s.quiz||!isText(s.quiz.prompt,160)||!isText(s.quiz.answer,80)||!isText(s.quiz.why,300,true)))fail()
  for(const m of s.marks){
- if(!m||++count>1200||![0,1,2,3].includes(m.c)||!Array.isArray(m.p)||m.p.length<2||m.p.length>4096||m.p.length%2||!m.p.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=(i%2?510:1000)))fail()
+ if(!m||++count>1200||![0,1,2,3,4].includes(m.c)||!Array.isArray(m.p)||m.p.length<2||m.p.length>4096||m.p.length%2||!m.p.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=(i%2?510:1000)))fail()
+ if(m.r!==undefined&&(!Number.isInteger(m.r)||m.r<1||m.r>500||m.p.length!==2||m.t!==undefined))fail()
  if(m.t!==undefined&&(!isText(m.t,60)||m.p.length!==2||!Number.isInteger(m.size)||m.size!<12||m.size!>110))fail()
  }}
  return x

@@ -25,6 +25,12 @@ async function page(width,height,url=pathToFileURL('dist/Chalkloop.html').href){
 const click=(p,name)=>p.getByRole('button',{name,exact:true}).click()
 try{
  const source=await page(1488,1058)
+ await source.screenshot({path:out+'/moon.png'})
+ await click(source,'Share lesson')
+ await source.pdf({path:out+'/moon-codes.pdf',format:'A4'})
+ await click(source,'Close')
+ await click(source,'My lessons');await click(source,'The Pythagorean theorem')
+ await source.getByRole('button',{name:/Apply the formula/}).click()
  await source.screenshot({path:out+'/desktop.png'})
  await click(source,'Share lesson')
  await source.pdf({path:out+'/codes.pdf',format:'A4'})
@@ -72,6 +78,36 @@ try{
  await p.getByPlaceholder('Your answer').fill('3');await click(p,'Check answer')
  await p.getByText(/Compare your answer/).waitFor()
  await click(p,'Try again');await p.getByPlaceholder('Your answer').waitFor()
+ // A tilted, reduced QR sequence sent through the actual video decoder.
+ const cam=await page(1280,900)
+ await click(cam,'New lesson')
+ await cam.getByLabel('Lesson title').fill('Waiting for lesson')
+ await click(cam,'Create lesson')
+ await cam.evaluate(async urls=>{
+ const canvas=document.createElement('canvas')
+ canvas.width=960;canvas.height=720
+ const ctx=canvas.getContext('2d')
+ const images=await Promise.all(urls.map(async src=>{let im=new Image();im.src=src;await im.decode();return im}))
+ const stream=canvas.captureStream(15)
+ const id=setInterval(()=>{
+ ctx.fillStyle='#777';ctx.fillRect(0,0,960,720)
+ ctx.save();ctx.translate(480,360);ctx.rotate(.08);ctx.drawImage(images[window.nextFrame?1:0],-270,-270,540,540);ctx.restore()
+ if(!stream.active)clearInterval(id)
+ },80)
+ Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>stream}})
+ window.cameraStream=stream
+ },[frames[1],frames[2]].map(f=>'data:image/png;base64,'+f.buffer.toString('base64')))
+ await click(cam,'Scan');await click(cam,'Start camera')
+ await cam.getByText('1 of 2 collected').waitFor()
+ await cam.evaluate(()=>window.nextFrame=true)
+ await cam.getByRole('heading',{name:'The Pythagorean theorem'}).waitFor()
+ await cam.waitForFunction(()=>!window.cameraStream.active)
+ for(const width of [320,360,768,800,1024,1366]){
+ await cam.setViewportSize({width,height:820})
+ assert.equal(await cam.evaluate(()=>document.documentElement.scrollWidth),width)
+ assert.ok(await cam.evaluate(()=>{const a=document.querySelector('.switch').getBoundingClientRect(),b=document.querySelector('.bar>.row:last-child').getBoundingClientRect();return a.right<=b.left||a.top>=b.bottom}),'header collision at '+width)
+ }
+ console.log('PASS simulated camera recovery from tilted frames 2 + 3, camera shutdown, viewport checks')
  assert.deepEqual(errors,[])
  console.log('PASS standalone, desktop, mobile, offline reload, image recovery 3 + 1, quiz, authoring, undo/redo, persistence and retry')
 }finally{await browser.close();server.httpServer.close()}

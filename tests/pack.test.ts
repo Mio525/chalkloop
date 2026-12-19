@@ -1,3 +1,4 @@
+import {moon} from '../src/moon'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {encode,decode,Collector,frames} from '../src/pack'
@@ -13,7 +14,7 @@ function read(code:string){
  }
  return jsQR(rgba,size,size)?.data
 }
-for(const lesson of [blank('Квадрат і площа'),sample,{...sample,steps:Array.from({length:30},(_,i)=>({...sample.steps[0],note:Array.from({length:64},(_,j)=>Math.sin(j*i)).join('').slice(0,280)}))}]){
+for(const lesson of [blank('Квадрат і площа'),sample,moon,{...sample,steps:Array.from({length:30},(_,i)=>({...sample.steps[0],note:Array.from({length:64},(_,j)=>Math.sin(j*i)).join('').slice(0,280)}))}]){
  const code=encode(lesson),packets=frames(code)
  test(lesson.title+' / '+packets.length+' frames',()=>{
  console.log(JSON.stringify(lesson).length,atob(code.split('.')[2]).length,'bytes after compression')

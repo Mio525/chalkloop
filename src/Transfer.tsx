@@ -1,4 +1,5 @@
 import {useState,useMemo,useEffect,useRef} from 'react'
+import {createPortal} from 'react-dom'
 import QR from 'qrcode'
 import jsQR from 'jsqr'
 import {Printer,Download,Camera,FolderOpen,ChevronLeft,ChevronRight,Pause,Play} from 'lucide-react'
@@ -27,12 +28,12 @@ export function Share({code,title}:{code:string,title:string}){
  {n>0?<><p>In Chalkloop, choose <b>Scan</b> on a second device. Collect <b>any {n-1} of {n}</b> codes, in any order. Open the app once before going offline.</p>
  <img className="qr" alt={'Lesson code '+(index+1)} src={images[index]}/>
  <div className="row center"><button aria-label="Previous code" onClick={()=>{toggle(false);set((index+n-1)%n)}}><ChevronLeft/></button><strong>{index+1} / {n}</strong><button aria-label="Next code" onClick={()=>{toggle(false);set((index+1)%n)}}><ChevronRight/></button><button className="dark" onClick={()=>toggle(!cycle)}>{cycle?<><Pause/>Pause</>:<><Play/>Cycle codes</>}</button></div>
- <div className="paper"><h1>Chalkloop</h1><h2>{title}</h2><p>Open Chalkloop → Scan. Hold one code at a time in view. Any {n-1} of {n} work, even without internet once the app is loaded.</p>
- {images.map((url,i)=><figure key={url}><img alt="" src={url}/><figcaption>{i+1} / {n} · {code.split('.')[1]}</figcaption></figure>)}</div></>:<p>This lesson is too large for the QR strip. Send the lesson file or split it into parts.</p>}
+ {createPortal(<div className={n>4?'paper compact':'paper'}><h1>Chalkloop</h1><h2>{title}</h2><p>Open Chalkloop → Scan. Hold one code at a time in view. Any {n-1} of {n} work, even without internet once the app is loaded.</p>
+ {images.map((url,i)=><figure key={url}><img alt="" src={url}/><figcaption>{i+1} / {n} · {code.split('.')[1]}</figcaption></figure>)}</div>,document.body)}</>:<p>This lesson is too large for the QR strip. Send the lesson file or split it into parts.</p>}
  <div className="row actions">{n>0&&<button className="outline" onClick={()=>{toggle(false);window.print()}}><Printer/>Print codes</button>}<a className="outline" download="lesson.loop" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(code)}><Download/>Save file</a></div></>
 }
-function read(canvas:HTMLCanvasElement,source:CanvasImageSource,w:number,h:number){
- const ratio=Math.min(1,1152/Math.max(w,h))
+function read(canvas:HTMLCanvasElement,source:CanvasImageSource,w:number,h:number,scale=1){
+ const ratio=Math.min(scale,1152*scale/Math.max(w,h))
  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
  const ctx=canvas.getContext('2d',{willReadFrequently:true})!
  ctx.drawImage(source,0,0,canvas.width,canvas.height)
@@ -64,7 +65,7 @@ export function Scan({open}:{open:(l:Lesson)=>void}){
  function tick(){
  if(done)return
  if(v.readyState>=2){
- const data=read(cv,v,v.videoWidth,v.videoHeight)
+ const data=read(cv,v,v.videoWidth,v.videoHeight,v.currentTime%1<.65?1:.8)
  if(data&&receive.current(data)){stop();return}
  }
  timer=window.setTimeout(tick,180)
@@ -89,7 +90,8 @@ export function Scan({open}:{open:(l:Lesson)=>void}){
  open(decode((await file.text()).trim()));return
  }
  const bitmap=await createImageBitmap(file)
- const data=read(document.createElement('canvas'),bitmap,bitmap.width,bitmap.height)
+ const cv=document.createElement('canvas')
+ const data=read(cv,bitmap,bitmap.width,bitmap.height)??read(cv,bitmap,bitmap.width,bitmap.height,.85)??read(cv,bitmap,bitmap.width,bitmap.height,1.35)
  bitmap.close()
  if(!data)throw Error()
  if(accept(data))return

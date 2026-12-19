@@ -1,22 +1,23 @@
 import {useState,useEffect,useRef,useMemo,type PointerEvent,type ReactNode} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Pencil,Play,ScanLine,QrCode,CloudCheck,Plus,ChevronRight,CircleHelp,Undo2,Redo2,Eraser,Type,X,Pause,Library,Trash2,BookOpen,ArrowRight} from 'lucide-react'
+import {Circle,Pencil,Play,ScanLine,QrCode,CloudCheck,Plus,ChevronRight,CircleHelp,Undo2,Redo2,Eraser,Type,X,Pause,Library,Trash2,BookOpen,ArrowRight} from 'lucide-react'
 import '@fontsource-variable/dm-sans/index.css'
 import '@fontsource/caveat/latin-700.css'
 import '@fontsource/caveat/cyrillic-700.css'
 import './style.css'
 import {sample,blank,simplify,validate,type Lesson,type Mark,type Step} from './lesson'
+import {moon} from './moon'
 import {encode} from './pack'
 import {Scan,Share} from './Transfer'
 
-const colors=['#fff','#ffe94e','#a0f9d0','#ff9987']
+const colors=['#fff','#ffe94e','#a0f9d0','#ff9987','#093b2e']
 const key='chalkloop.v1'
 type Book={lessons:Lesson[],current:number}
 function load():Book{
  try{const b:Book=JSON.parse(localStorage.getItem(key)!)
  if(b.lessons[b.current]&&b.lessons.every(validate))return b
  }catch{}
- return {lessons:[sample],current:0}
+ return {lessons:[moon,sample],current:0}
 }
 function Modal({close,children}:{close:()=>void,children:ReactNode}){
  const d=useRef<HTMLDialogElement>(null)
@@ -27,6 +28,7 @@ function Ink({m,amount=1,remove}:{m:Mark,amount?:number,remove?:()=>void}){
  const [x,y]=m.p
  const props={className:remove?'removable':'',onPointerDown:remove?(e:PointerEvent)=>{e.stopPropagation();remove()}:undefined}
  if(amount<=0)return null
+ if(m.r)return <circle {...props} cx={x} cy={y} r={m.r*Math.min(1,amount*1.3)} fill={colors[m.c]}/>
  if(m.t)return <text {...props} x={x} y={y} fill={colors[m.c]} fontSize={m.size} opacity={Math.min(1,amount*3)}>{m.t}</text>
  if(m.p.length===2)return <circle {...props} cx={x} cy={y} fill={colors[m.c]} r="4"/>
  return <polyline {...props} points={m.p.join(' ')} stroke={colors[m.c]} fill="none" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" pathLength="1" strokeDasharray={amount<1?amount+' 1':undefined}/>
@@ -34,7 +36,7 @@ function Ink({m,amount=1,remove}:{m:Mark,amount?:number,remove?:()=>void}){
 function App(){
  const [book,setBook]=useState(load),[saved,save]=useState(true)
  const {lessons,current}=book,lesson=lessons[current]
- const [idx,select]=useState(lesson===sample?1:0),[watch,view]=useState(false),[modal,show]=useState('')
+ const [idx,select]=useState((lesson===sample||lesson===moon)?1:0),[watch,view]=useState(false),[modal,show]=useState('')
  const [past,undo]=useState<Lesson[]>([]),[future,redo]=useState<Lesson[]>([])
  const [color,paint]=useState(0),[tool,pick]=useState('Pen'),[line,draw]=useState<number[]>([]),[point,place]=useState([0,0])
  const [time,seek]=useState(1),[playing,play]=useState(false),[speed,rate]=useState(1)
@@ -82,11 +84,15 @@ function App(){
  const r=e.currentTarget.getBoundingClientRect()
  return [Math.round(Math.min(1000,Math.max(0,(e.clientX-r.left)*1000/r.width))),Math.round(Math.min(510,Math.max(0,(e.clientY-r.top)*510/r.height)))]
  }
+ function disk(p:number[]):Mark{
+ const [x,y,ex=x,ey=y]=p
+ return {c:color,p:[x,y],r:Math.max(1,Math.min(500,x,1000-x,y,510-y,Math.round(Math.hypot(ex-x,ey-y))))}
+ }
  function capture(e:PointerEvent<SVGSVGElement>){
  if(watch||!e.isPrimary||e.button!==0)return
  play(false);seek(1)
  if(tool==='Text'){place(xy(e));show('text')}
- if(tool==='Pen'){e.currentTarget.setPointerCapture(e.pointerId);draw(xy(e))}
+ if(tool==='Pen'||tool==='Circle'){e.currentTarget.setPointerCapture(e.pointerId);draw(xy(e))}
  }
  function form(fields:[string,string,number,boolean?][],onSave:(v:string[])=>void,extra?:ReactNode){
  return <form onSubmit={e=>{
@@ -101,7 +107,7 @@ function App(){
  function describe(){
  if(modal==='share')return <Share code={code} title={lesson.title}/>
  if(modal==='scan')return <Scan open={l=>open(l,-1,true)}/>
- if(modal==='library')return <><h2>My lessons</h2><p>Stored in this browser. Save a lesson file before clearing your data.</p>{lessons.map((l,i)=><div className="row item" key={i}><button onClick={()=>open(l,i)}>{l.title}{i===current?' •':''}</button>{i!==current&&<button aria-label={'Delete '+l.title} onClick={()=>{if(confirm('Delete this local lesson?'))setBook({lessons:lessons.filter((_,j)=>j!==i),current:current-(i<current?1:0)})}}><Trash2/></button>}</div>)}<button className="outline" onClick={()=>open(sample)}>Load fresh example</button></>
+ if(modal==='library')return <><h2>My lessons</h2><p>Stored in this browser. Save a lesson file before clearing your data.</p>{lessons.map((l,i)=><div className="row item" key={i}><button onClick={()=>open(l,i)}>{l.title}{i===current?' •':''}</button>{i!==current&&<button aria-label={'Delete '+l.title} onClick={()=>{if(confirm('Delete this local lesson?'))setBook({lessons:lessons.filter((_,j)=>j!==i),current:current-(i<current?1:0)})}}><Trash2/></button>}</div>)}<p>Fresh examples</p><div className="row actions"><button className="outline" onClick={()=>open(moon)}>Moon</button><button className="outline" onClick={()=>open(sample)}>Triangle</button></div></>
  if(modal==='help')return <><h2>How Chalkloop works</h2><p>Make a lesson with a pen or text. Select the highlighted step again to edit its caption. Each step adds to the board. Erase a mark on the step that created it.</p><p>Questions come before their step’s new marks. Watch to try one. Answers are stored in the lesson for self-checks, so use this for practice only.</p><p>Choose Share lesson to print or display codes. Each device needs Chalkloop loaded first. Use Scan to receive even if one code is missing. Anyone with the codes can read the lesson. Avoid personal data.</p><p>{ready?'This copy is ready offline.':'Keep the app open until offline setup finishes. If unavailable, use the standalone HTML.'}</p></>
  if(modal==='new'||modal==='title')return <><h2>{modal==='new'?'New lesson':'Rename lesson'}</h2>{form([['Lesson title',modal==='new'?'':lesson.title,80]],([title])=>modal==='new'?open(blank(title)):commit({...lesson,title}))}</>
  if(modal==='text')return <><h2>Place text</h2>{form([['Board text','',60]],([t])=>{
@@ -125,17 +131,18 @@ function App(){
  {!modal&&error&&<p role="alert">{error}</p>}
  <div className="layout"><section><div className="board">
  <svg className={'canvas '+(watch?'watch':tool)} viewBox="0 0 1000 510" aria-label={step.name+' '+step.note} onPointerDown={capture}
- onPointerMove={e=>{if(line.length&&line.length<4094&&e.currentTarget.hasPointerCapture(e.pointerId))draw([...line,...xy(e)])}}
+ onPointerMove={e=>{if(line.length&&line.length<4094&&e.currentTarget.hasPointerCapture(e.pointerId))draw([...(tool==='Circle'?line.slice(0,2):line),...xy(e)])}}
  onPointerCancel={()=>draw([])}
  onPointerUp={e=>{if(line.length&&e.currentTarget.hasPointerCapture(e.pointerId)){
+ if(tool==='Circle'){add(disk([...line.slice(0,2),...xy(e)]));draw([]);return}
  const p=simplify([...line,...xy(e)]);add({c:color,p:p.length===4&&p[0]===p[2]&&p[1]===p[3]?p.slice(0,2):p});draw([])
  }}}>
  {steps.slice(0,idx+1).map((s,i)=><g key={i}>{s.marks.map((m,j)=><Ink key={j} m={m} amount={i<idx?1:locked?0:Math.min(1,time*s.marks.length-j)} remove={!watch&&tool==='Eraser'&&i===idx?()=>update({marks:s.marks.filter((_,a)=>a!==j)}):undefined}/>)}</g>)}
- {line.length>0&&<Ink m={{c:color,p:line}}/>}
+ {line.length>0&&<Ink m={tool==='Circle'?disk(line):{c:color,p:line}}/>}
  </svg>
  {!watch?<div className="toolbar row">
- {[Pencil,Eraser,Type].map((Icon,i)=>{const t=['Pen','Eraser','Text'][i];return <button key={t} aria-pressed={tool===t} aria-label={t} title={['Draw','Erase a mark on this step','Tap the board to place text'][i]} onClick={()=>{pick(t);play(false);seek(1)}}><Icon/></button>})}
- <i/>{colors.map((c,i)=><button key={c} className="swatch" aria-label={['White','Yellow','Mint','Coral'][i]} aria-pressed={color===i} onClick={()=>{paint(i);if(tool==='Eraser')pick('Pen')}}><span style={{backgroundColor:c}}/></button>)}<i/>
+ {[Pencil,Eraser,Type,Circle].map((Icon,i)=>{const t=['Pen','Eraser','Text','Circle'][i];return <button key={t} aria-pressed={tool===t} aria-label={t} title={['Draw','Erase a mark on this step','Tap the board to place text','Drag from the center to draw a filled circle'][i]} onClick={()=>{pick(t);play(false);seek(1)}}><Icon/></button>})}
+ <i/>{colors.slice(0,4).map((c,i)=><button key={c} className="swatch" aria-label={['White','Yellow','Mint','Coral'][i]} aria-pressed={color===i} onClick={()=>{paint(i);if(tool==='Eraser')pick('Pen')}}><span style={{backgroundColor:c}}/></button>)}<i/>
  <button aria-label="Undo" disabled={!past.length} onClick={()=>{redo([lesson,...future]);undo(past.slice(0,-1));replace(past.at(-1)!)}}><Undo2/></button>
  <button aria-label="Redo" disabled={!future.length} onClick={()=>{undo([...past,lesson]);redo(future.slice(1));replace(future[0])}}><Redo2/></button>
  </div>:<div className="caption">{locked?'Predict the next step':step.note||step.name}</div>}
