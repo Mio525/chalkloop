@@ -80,6 +80,9 @@ try {
   await click(source, "Close");
   await click(source, "Share lesson");
   await source.pdf({ path: out + "/codes.pdf", format: "A4" });
+  const sampleFile = await source
+    .getByRole("link", { name: "Save file" })
+    .getAttribute("href");
   const frames = [];
   for (let i = 0; i < 3; i++) {
     const src = await source.locator(".qr").getAttribute("src");
@@ -91,18 +94,29 @@ try {
   await click(source, "Close");
   if (process.env.PRINT_PROOF) {
     const proof = await page(1024, 768);
-    await click(proof, "Scan");
-    await proof
-      .locator("#files")
-      .setInputFiles(
-        [1, 2].map((i) => process.env.PRINT_PROOF + "/tri" + i + ".png"),
+    for (let lost = 0; lost < 3; lost++) {
+      // Start with a different triangle so the built-in example cannot mask an import failure.
+      await proof.getByRole("slider", { name: "Side a" }).press("ArrowRight");
+      await click(proof, "Scan");
+      const files = [0, 1, 2]
+        .filter((i) => i !== lost)
+        .map((i) => process.env.PRINT_PROOF + "/tri" + i + ".png");
+      await proof.locator("#files").setInputFiles(files[1]);
+      await proof.getByText("1 of 2 collected").waitFor();
+      await proof.locator("#files").setInputFiles(files[0]);
+      await proof.getByRole("dialog").waitFor({ state: "hidden" });
+      assert.equal(
+        await proof.getByRole("slider", { name: "Side a" }).inputValue(),
+        "3",
       );
-    await proof
-      .getByRole("heading", { name: "The Pythagorean theorem" })
-      .waitFor();
-    console.log(
-      "PASS import from PDF raster crops with one missing frame each",
-    );
+      await click(proof, "Share lesson");
+      assert.equal(
+        await proof.getByRole("link", { name: "Save file" }).getAttribute("href"),
+        sampleFile,
+      );
+      await click(proof, "Close");
+    }
+    console.log("PASS all three PDF crop pairs, reverse order, exact file");
   }
   const p = await page(390, 844, "http://127.0.0.1:4189/");
   await p.context().setOffline(true);
