@@ -2,7 +2,35 @@
 
 [Open the app](https://mio525.github.io/chalkloop/) · [Standalone HTML](https://mio525.github.io/chalkloop/Chalkloop.html) · [Tear-off worksheet](docs/worksheet.pdf) · [Full-page QR codes](https://mio525.github.io/chalkloop/triangle.pdf)
 
-**Replay a lesson from paper. Send a question back in 12 characters.**
+## One teacher’s phone, up to 36 paper responses
+
+[Open Class check](https://mio525.github.io/chalkloop/#class) · [Triangle slips](docs/triangles.pdf) · [Fraction slips](docs/fractions.pdf) · [Discount slips](docs/discounts.pdf)
+
+A student writes **25** for the length of a missing side. How many others saw the area and stopped there? Chalkloop lets a teacher ask everyone, use a picture to discuss the mistake, and see who needs another explanation without requiring a phone or login for each learner. The teacher can load the app once or bring the standalone HTML file.
+
+**Try it in a minute.** Choose **Try six sample slips**. The app draws a simulated photo, compresses it to JPEG and runs its optical reader. Check the circles and change a letter to see how that changes the suggested explanation. Review the answers. Choose **Open mini-lesson** to draw the tile grid step by step. Return to class, ask the next question and choose **Read sample photo**. Both sample rounds are fictional. Their scores demonstrate the calculation and say nothing about student performance.
+
+<p><img src="docs/class-marks.png" alt="Checking six simulated slips against the photo" width="31%"> <img src="docs/class-teach.png" alt="Discussing area versus side length using a five by five grid" width="31%"> <img src="docs/class-result.png" alt="Simulated comparison showing changes in both directions" width="31%"></p>
+
+### Run it with a group
+
+1. **Start class check**. Choose a topic first. Cut six numbered slips from one printout, keeping white space around the black frames. Keep the questions at the top for yourself. Read out one question and its options at a time. Without a printer, use numbered scraps and **Enter by hand**.
+2. Use one set of six per group. Each learner fills one circle on row 1 in dark pencil. Photograph the slips together on a flat surface with all edges visible. Use **Open slip photo**. Verify against the paper and correct or clear uncertain marks. The camera roll may retain the photo. Keep faces and names out.
+3. Select **+ Group** for another set. Track the order on paper. The same number in a different group is a different slip. Before continuing, check the total for the whole class. Another photo in the same group replaces detected rows. The reader cannot determine who held a slip.
+4. Ask how people reasoned before picking an explanation. Chalkloop suggests the most frequent incorrect choice, flags ties and offers an extension if all are correct. Each topic has one diagram and four starting prompts. **Open mini-lesson** creates a replay that also works with the existing paper transfer.
+5. Keep the same slips and groups. Ask the second question and fill row 2. Use the group selector when reading each set. A conflicting readable first mark blocks automatic pairing. Results include changes in both directions for matched slips. Check the unpaired count. **Save summary** exports group totals without pictures, individual rows or names. Close and return in the same tab, or reset to clear. Reloading clears the class check. Lessons saved to Library stay in this browser.
+
+### What the reader actually measured
+
+The [worker](src/slips.worker.ts) runs [frame detection and optical mark reading](src/slips.ts) locally. It finds connected dark borders, estimates four corners and maps the printed circle positions into the photo. A corner square orients each slip. A second marker encodes the slip number. It compares the fill with nearby paper. Duplicate IDs and ambiguous marks require review.
+
+In a deterministic Chrome test, the app printed an A4 PDF. Poppler rasterized it and the test drew six known responses per sheet. The test varied rotation in 15° increments, shear, mark position, shading, blur and JPEG quality. The four image sizes each had 24 cases. **573 of 576 marks matched, three went unread, and zero were assigned a wrong letter.** All six were recovered together in 93 of 96 images. All three omissions came from 512 × 512 images. A separate check excluded a double mark, a blank and a faint mark. [Raw synthetic results](docs/optics.json) · [Reproduce the test](tests/classroom.mjs)
+
+These are development fixtures, including cases used to tune handling of small images. They do not measure phone cameras, handwriting, real classrooms or learning gains. The tool is for low-stakes discussion. Keep a manual count if photos are unclear.
+
+[UNICEF Ukraine](https://www.unicef.org/ukraine/en/media/53936/file/2025_Better%20Learning%20and%20Skills%20brief.pdf.pdf) describes limited access to devices, power and connectivity. The [Education Endowment Foundation](https://educationendowmentfoundation.org.uk/news/eef-blog-five-ways-to-use-diagnostic-assessment-in-the-mathematics-classroom) describes using wrong answers to guide a follow-up question. [Plickers](https://help.plickers.com/hc/en-us/articles/360009395854-What-is-Plickers) already supports a teacher scanning paper cards and [ZipGrade](https://support.zipgrade.com/hc/en-us/articles/202512589-How-do-I-get-started-with-ZipGrade) scans answer sheets. The contribution explored here is connecting a reviewed response to a shareable offline explanation and a second check on the same paper.
+
+## When someone misses class
 
 A final answer on the board can be easy to photograph and hard to learn from. Chalkloop lets a tutor share the intermediate drawings, short explanations and practice questions. A student with a copy of the app can replay the lesson offline, circle the confusing part and hand back a short code. The tutor can send an explanation attached to that exact spot.
 
@@ -64,13 +92,14 @@ npx playwright install firefox webkit
 npm run browsers
 node tests/return.mjs
 node tests/worksheet.mjs
+node tests/classroom.mjs
 node tests/mobile.mjs
 npm run preview
 ~~~
 
 Open the local URL printed by preview. For development use npm run dev. Offline caching applies to production builds. Deploy dist to an HTTPS static host. No secrets, accounts, database or server API are required.
 
-With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
+With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. With the same utilities, run **node tests/classroom.mjs** to exercise class mode. Set STRESS to 1 and run **node tests/classroom.mjs chrome** to generate the 96-image report in test-results/optics.json. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
 
 ## How a drawing survives a missing code
 

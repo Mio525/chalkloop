@@ -60,6 +60,7 @@ import { tile } from "./codec";
 import { Scan, Share } from "./Transfer";
 import "./studio.css";
 
+import { Classroom, freshClass } from "./Classroom";
 import { Ink, colors } from "./Ink";
 
 function Modal({
@@ -145,6 +146,11 @@ function App() {
     [saved, save] = useState(true);
   const { lessons, current, ids } = book,
     lesson = lessons[current];
+  const [session, setSession] = useState(freshClass);
+  const launchClass = () => {
+    play(false);
+    show("class");
+  };
   const [paper, setPaper] = useState(
     () =>
       location.hash !== "#lesson" &&
@@ -161,7 +167,7 @@ function App() {
         ids[current].startsWith("received:"),
     ),
     [focus, zoom] = useState(false),
-    [modal, show] = useState("");
+    [modal, show] = useState(location.hash === "#class" ? "class" : "");
   const [past, undo] = useState<Lesson[]>([]),
     [future, redo] = useState<Lesson[]>([]);
   const [color, paint] = useState(0),
@@ -517,6 +523,14 @@ function App() {
     );
   }
   function describe() {
+    if (modal === "class")
+      return (
+        <Classroom
+          session={session}
+          set={setSession}
+          open={(l) => open(l, -1, true)}
+        />
+      );
     if (modal === "ask" || (modal === "received" && asked)) {
       const incoming = modal === "received" ? asked : undefined;
       const source = incoming ? lessons[incoming.index] : lesson;
@@ -633,6 +647,9 @@ function App() {
       return (
         <>
           <h2>Library</h2>
+          <button className="outline full" onClick={launchClass}>
+            {session.stage === "start" ? "Teach a class" : "Return to class"}
+          </button>
           <button className="dark full" onClick={() => show("new")}>
             <Plus />
             New lesson
@@ -1012,7 +1029,14 @@ function App() {
         {scanButton}
       </nav>
       {paper ? (
-        <Paper key={code} code={code} lesson={lesson} enter={openBoard} />
+        <Paper
+          launchClass={launchClass}
+          active={session.stage !== "start"}
+          key={code}
+          code={code}
+          lesson={lesson}
+          enter={openBoard}
+        />
       ) : (
         <main tabIndex={-1} id="lesson" className={focus ? "focused" : ""}>
           {!saved && (
@@ -1524,6 +1548,11 @@ function App() {
                   </button>
                 </>
               )}
+              {session.stage !== "start" && (
+                <button className="outline full" onClick={launchClass}>
+                  Return to class
+                </button>
+              )}
               <button
                 className="try"
                 onClick={() => {
@@ -1551,11 +1580,13 @@ function App() {
       {modal && (
         <Modal
           labelledBy={
-            modal === "rearrange"
-              ? "why-title"
-              : modal === "ask" || modal === "received"
-                ? "question-title"
-                : undefined
+            modal === "class"
+              ? "class-title"
+              : modal === "rearrange"
+                ? "why-title"
+                : modal === "ask" || modal === "received"
+                  ? "question-title"
+                  : undefined
           }
           close={close}
         >

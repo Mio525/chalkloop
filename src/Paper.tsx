@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
+  UsersRound,
   ArrowDown,
   Download,
   Play,
@@ -106,7 +107,11 @@ export function Paper({
   code,
   lesson,
   enter,
+  launchClass,
+  active,
 }: {
+  launchClass: () => void;
+  active: boolean;
   code: string;
   lesson: Lesson;
   enter: (copy?: Lesson) => void;
@@ -370,6 +375,10 @@ export function Paper({
               </button>
             )}
           </div>
+          <button className="in-class" onClick={launchClass}>
+            <UsersRound />
+            {active ? "Return to class" : "Teach a class with one phone"}
+          </button>
           <button
             className="print-sheet"
             disabled={!images.length}
