@@ -10,7 +10,7 @@ A final answer on the board can be easy to photograph and hard to learn from. Ch
 
 ## Can you lose a code and keep the lesson?
 
-1. [Open Chalkloop](https://mio525.github.io/chalkloop/) and wait for **Ready offline**. The example opens on the second step so you can compare the squares immediately. The white corner marks the right angle.
+1. [Open Chalkloop](https://mio525.github.io/chalkloop/) and wait for **Ready offline**. The example opens on the second step so you can compare the squares immediately. The white corner marks the right angle. Tap any colored square to see the calculation behind its area. Tap again to restore the equation. With a keyboard, Tab to a square, press Enter to explore and Escape to return. This works on the unmarked comparison step so it never covers a drawing.
 2. Select **See the proof**. Press **Move the triangles** or drag the slider by hand. The four triangles slide inside a fixed square without changing shape. A single gold square becomes two smaller squares with the same total area. Select **Back to lesson** or close the diagram.
 3. Move the sliders from 3 and 4 to 6 and 8. Doubling the lengths quadruples the areas. Select **Reset**. A changed triangle also changes the practice question's answer.
 4. Choose **Try offline sharing**. One code is already hidden. Tap a second code to see why one is insufficient. Restore one, then choose **Recover lesson**. The app decodes the remaining QR images and compares the reconstructed lesson with the original.

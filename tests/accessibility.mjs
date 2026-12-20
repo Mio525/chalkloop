@@ -35,6 +35,9 @@ try {
       console.log(width, state, report.violations.length);
     };
     await audit("lesson");
+    await click("Explore square b, 16 square units");
+    await audit("area");
+    await click("Explore square b, 16 square units");
     await click("See the proof");
     await audit("proof");
     await click("Move the triangles");

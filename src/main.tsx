@@ -26,8 +26,6 @@ import {
   BookOpen,
   Trash2,
   Check,
-  Maximize2,
-  Minimize2,
   SkipBack,
   SkipForward,
   Expand,
@@ -46,7 +44,7 @@ import {
 } from "./lesson";
 import { Proof } from "./Proof";
 import { mathHint } from "./rearrange";
-import { Theorem, Dimensions } from "./Theorem";
+import { Theorem, Dimensions, ExploreAreas } from "./Theorem";
 import { initialBook, libraryKey, newId, LibraryWriter } from "./library";
 import { encode } from "./pack";
 import { Scan, Share } from "./Transfer";
@@ -665,7 +663,7 @@ function App() {
           show("rearrange");
         }}
       >
-        See the proof <ArrowRight />
+        See the proof <ChevronRight />
       </button>
     ) : null;
   const libraryButton = (
@@ -705,7 +703,10 @@ function App() {
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <path d="M4 20L29 4L45 29L20 44Z M39 6L66 19L53 44L26 31Z" />
+              <path
+                strokeLinecap="round"
+                d="M41 16 51 7Q54 4 57 8L67 22Q69 25 65 28L51 40Q48 43 45 39L24 9Q21 5 18 8L4 20Q1 23 4 27L15 41Q18 44 21 41L30 32"
+              />
             </svg>
             Chalkloop
           </button>
@@ -781,20 +782,6 @@ function App() {
         <div className="layout">
           <section>
             <div className="board">
-              {watch && (
-                <>
-                  <span className="cross top" aria-hidden="true" />
-                  <span className="cross bottom" aria-hidden="true" />
-                  <button
-                    className="expand"
-                    aria-label={focus ? "Exit focus view" : "Focus view"}
-                    disabled={locked}
-                    onClick={() => zoom(!focus)}
-                  >
-                    {focus ? <Minimize2 /> : <Maximize2 />}
-                  </button>
-                </>
-              )}
               <svg
                 className={"canvas " + (watch ? "watch" : tool)}
                 role="img"
@@ -889,6 +876,11 @@ function App() {
                   />
                 )}
               </svg>
+              {!marked &&
+                proofButton &&
+                lesson.triangle &&
+                time === 1 &&
+                !playing && <ExploreAreas sides={lesson.triangle} />}
               {!marked && proofButton}
               {!watch && (
                 <div className="toolbar row">
@@ -1143,12 +1135,20 @@ function App() {
                     !watch && i === idx ? show("step") : go(i, watch)
                   }
                 >
-                  <b aria-hidden="true">
-                    {watch && i < idx ? <Check /> : i + 1}
-                  </b>
+                  <b aria-hidden="true">{i + 1}</b>
                   <span>
                     {s.name}
                     {s.note && idx === i && !locked && <em>{s.note}</em>}
+                    {idx === i &&
+                      i === 1 &&
+                      !marked &&
+                      lesson.triangle &&
+                      watch &&
+                      !locked && (
+                        <span className="guide">
+                          Tap a square to see the calculation.
+                        </span>
+                      )}
                   </span>
                   {!watch && i === idx ? (
                     <Pencil />

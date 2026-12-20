@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ArrowRight, Pause, MoveRight, Undo2 } from "lucide-react";
 import { pieces } from "./rearrange";
 import "./proof.css";
+import { sky, peach, gold } from "./Theorem";
 
 export function Proof({
   sides: [a, b],
@@ -48,9 +49,6 @@ export function Proof({
       seek(reverseNext ? 0 : 1);
     else setPlaying(true);
   }
-  const gold = "#ffcb41",
-    teal = "#3ce9dc",
-    violet = "#cfadff";
   const original = Math.max(0, 1 - t * 6),
     final = Math.max(0, t * 6 - 5);
   const text = atStart
@@ -92,16 +90,16 @@ export function Proof({
               x={ax}
               width={by}
               height={by}
-              fill="#332952"
-              stroke={violet}
+              fill="#653a30"
+              stroke={peach}
               strokeWidth="3"
             />
             <rect
               y={by}
               width={ax}
               height={ax}
-              fill="#0b454b"
-              stroke={teal}
+              fill="#204763"
+              stroke={sky}
               strokeWidth="3"
             />
           </g>
@@ -115,8 +113,8 @@ export function Proof({
             <g key={i}>
               <polygon
                 points={p.map(([x, y]) => xy(x) + "," + xy(y)).join(" ")}
-                fill="#182c50"
-                stroke="#bed8ff"
+                fill="#235749"
+                stroke="#b5dfcf"
                 strokeWidth="1.8"
                 strokeLinejoin="round"
               />
@@ -124,7 +122,7 @@ export function Proof({
                 cx={xy(p[0][0] * 0.56 + p[1][0] * 0.22 + p[2][0] * 0.22)}
                 cy={xy(p[0][1] * 0.56 + p[1][1] * 0.22 + p[2][1] * 0.22)}
                 r="4"
-                fill="#9abdeb"
+                fill="#93cbbb"
               />
             </g>
           ))}
@@ -185,7 +183,7 @@ export function Proof({
             <text
               x={ax / 2}
               y={by + ax / 2}
-              fill={teal}
+              fill={sky}
               fontSize={Math.min(55, ax * 0.5)}
             >
               {a * a}
@@ -193,7 +191,7 @@ export function Proof({
             <text
               x={ax + by / 2}
               y={by / 2}
-              fill={violet}
+              fill={peach}
               fontSize={Math.min(55, by * 0.5)}
             >
               {b * b}

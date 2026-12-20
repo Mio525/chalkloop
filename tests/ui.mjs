@@ -54,6 +54,52 @@ const click = (p, name) =>
 try {
   const source = await page(1518, 1036);
   await source.screenshot({ path: out + "/desktop.png" });
+  const square = source.getByRole("button", { name: /Explore square b,/ });
+  await square.press("Enter");
+  const reading = source.locator(".reading");
+  await reading.getByText("4 × 4 = 16").waitFor();
+  await source.keyboard.press("Escape");
+  assert.equal(await reading.innerText(), "");
+  const phone = await page(320, 568);
+  const hits = await phone.evaluate(async () => {
+    const set = async (name, value) => {
+      const input = document.querySelector(
+        'input[aria-label="Side ' + name + '"]',
+      );
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      ).set.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await new Promise(requestAnimationFrame);
+    };
+    let count = 0;
+    for (let a = 2; a <= 9; a++) {
+      await set("a", a);
+      for (let b = 2; b <= 9; b++) {
+        await set("b", b);
+        const targets = [...document.querySelectorAll(".explore button")];
+        for (const [i, tile] of [
+          ...document.querySelectorAll(".tile text"),
+        ].entries()) {
+          const { x, y, width, height } = tile.getBoundingClientRect();
+          const target = targets[i];
+          if (
+            document.elementFromPoint(x + width / 2, y + height / 2) !==
+              target ||
+            parseFloat(getComputedStyle(target, "::before").width) < 24 ||
+            Number(tile.textContent) !== [a * a, b * b, a * a + b * b][i]
+          )
+            throw Error("Missed square " + i + " at " + a + ", " + b);
+          count++;
+        }
+      }
+    }
+    return count;
+  });
+  assert.equal(hits, 192);
+  await phone.close();
+  console.log("PASS 192 phone target centers and values, keyboard and Escape");
   const why = source.getByRole("button", { name: "See the proof" });
   await why.focus();
   await source.keyboard.press("Enter");

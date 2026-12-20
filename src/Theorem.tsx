@@ -1,8 +1,77 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { RotateCcw } from "lucide-react";
-const cyan = "#3ce9dc",
-  violet = "#cfadff",
-  gold = "#ffcb41";
+export const sky = "#91d7ff",
+  peach = "#ffa98c",
+  gold = "#ffdb78";
+
+function geometry(a: number, b: number) {
+  const c = Math.hypot(a, b);
+  const unit = Math.min(457 / (a + 2 * b), 455 / (2 * a + b));
+  const x = 267 - (b * unit) / 2,
+    y = 255 + (a * unit) / 2;
+  const left = x - a * unit,
+    top = y - a * unit,
+    right = x + b * unit;
+  const squares = [
+    { x: left, y: top, length: a, angle: 0, color: sky },
+    { x, y, length: b, angle: 0, color: peach },
+    {
+      x,
+      y: top,
+      length: c,
+      angle: (-Math.atan2(b, a) * 180) / Math.PI,
+      color: gold,
+    },
+  ];
+  return { unit, x, y, top, right, squares };
+}
+
+export function ExploreAreas({ sides: [a, b] }: { sides: [number, number] }) {
+  const [active, select] = useState(-1);
+  const { squares, unit } = geometry(a, b);
+  const values = [a * a, b * b, a * a + b * b];
+  const factors = [a + " × " + a, b + " × " + b, a * a + " + " + b * b];
+  const letters = ["a", "b", "c"];
+  return (
+    <div
+      className="explore"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && active >= 0) {
+          e.stopPropagation();
+          select(-1);
+        }
+      }}
+    >
+      {squares.map(({ x, y, length, angle }, i) => (
+        <button
+          key={i}
+          aria-label={
+            "Explore square " + letters[i] + ", " + values[i] + " square units"
+          }
+          aria-pressed={i === active}
+          style={{
+            left: x / 10 + "%",
+            top: y / 10 + "cqw",
+            width: (length * unit) / 10 + "%",
+            transform: "rotate(" + angle + "deg)",
+          }}
+          onClick={() => select(i === active ? -1 : i)}
+        />
+      ))}
+      <div role="status" className="reading">
+        {active >= 0 && (
+          <div key={active} style={{ color: squares[active].color }}>
+            <span>Area on {letters[active]}</span>
+            <strong>
+              {factors[active]} = {values[active]}
+            </strong>
+            <span>{values[active]} square units</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 const ramp = (t: number) => Math.min(1, Math.max(0, t));
 function Square({
   x,
@@ -31,22 +100,29 @@ function Square({
   );
   const d = divisions.map((n) => `M${n},0V${side}M0,${n}H${side}`).join("");
   return (
-    <g opacity={ramp(t * 3)} fill={color}>
+    <g className="tile" opacity={ramp(t * 3)} fill={color}>
       <g
         transform={`translate(${x} ${y}) rotate(${angle}) scale(1 ${ramp(t * 1.5)})`}
         stroke={color}
       >
-        <rect width={side} height={side} fillOpacity=".21" strokeWidth="3.6" />
-        <path d={d} opacity=".72" strokeWidth="1.8" fill="none" />
+        <rect width={side} height={side} fillOpacity=".93" strokeWidth="3.6" />
+        <path
+          d={d}
+          stroke="#0e3531"
+          opacity=".46"
+          strokeWidth="1.85"
+          fill="none"
+        />
       </g>
       <text
         x={cx}
         y={cy}
         dy=".34em"
         opacity={ramp(3 * t - 2)}
-        fontSize={Math.min(67, side * 0.57)}
-        stroke="#0b1424"
-        strokeWidth="8"
+        fontSize={Math.min(78, side * 0.65)}
+        fill="#0b2926"
+        stroke={color}
+        strokeWidth="12"
         paintOrder="stroke"
         strokeLinejoin="round"
       >
@@ -65,13 +141,8 @@ export const Theorem = memo(function Theorem({
   time: number;
 }) {
   const area = a * a + b * b,
-    c = Math.sqrt(area),
-    unit = Math.min(457 / (a + 2 * b), 455 / (2 * a + b));
-  const x = 267 - (b * unit) / 2,
-    y = 255 + (a * unit) / 2;
-  const left = x - a * unit,
-    top = y - a * unit,
-    right = x + b * unit;
+    c = Math.sqrt(area);
+  const { x, y, unit, top, right, squares } = geometry(a, b);
   const corner = Math.min(22, 0.26 * (y - top), 0.26 * (right - x));
   const t = stage > 1 ? 1 : stage === 1 ? time : 0;
   const u = stage > 0 ? 1 : time;
@@ -80,42 +151,20 @@ export const Theorem = memo(function Theorem({
   const centers = [570, 654, 742, 829, 915];
   return (
     <g className="math" textAnchor="middle" fill="#f7f9ff" pointerEvents="none">
-      {t > 0 && (
-        <>
+      {t > 0 &&
+        squares.map((sq, i) => (
           <Square
-            x={left}
-            y={top}
-            length={a}
-            angle={0}
+            key={i}
+            {...sq}
             unit={unit}
-            t={ramp(t * 3.5)}
-            color={cyan}
+            t={ramp((t - [0, 0.18, 0.41][i]) * 3.5)}
           />
-          <Square
-            x={x}
-            y={y}
-            length={b}
-            angle={0}
-            unit={unit}
-            t={ramp((t - 0.18) * 3.5)}
-            color={violet}
-          />
-          <Square
-            x={x}
-            y={top}
-            length={c}
-            angle={(-Math.atan2(b, a) * 180) / Math.PI}
-            unit={unit}
-            t={ramp((t - 0.41) * 3.5)}
-            color={gold}
-          />
-        </>
-      )}
+        ))}
       <path
         d={`M${x} ${top}V${y}H${right}Z`}
         pathLength="1"
         strokeDasharray={u < 1 ? ramp(u * 1.4) + " 1" : undefined}
-        fill="#101c32"
+        fill="#10352f"
         fillOpacity={u}
         stroke="white"
         strokeWidth="4.4"
@@ -129,44 +178,46 @@ export const Theorem = memo(function Theorem({
         opacity={ramp(u * 4 - 2)}
       />
       <g opacity={ramp(u * 4 - 2) * (1 - ramp(t * 6))} fontSize="43">
-        <text x={x - 58} y={(top + y) / 2 + 13} fill={cyan}>
+        <text x={x - 58} y={(top + y) / 2 + 13} fill={sky}>
           a = {a}
         </text>
-        <text x={(x + right) / 2} y={y + 54} fill={violet}>
+        <text x={(x + right) / 2} y={y + 54} fill={peach}>
           b = {b}
         </text>
         <text x={(x + right) / 2 + 30} y={(y + top) / 2 - 14} fill={gold}>
           c
         </text>
       </g>
-      <g opacity={ramp(u * 4 - 3)} fontSize="86">
-        {["a", "+", "b", "=", "c"].map((label, i) => (
-          <text
-            key={i}
-            x={centers[i] - (i % 2 === 0 ? 11 : 0)}
-            y={215}
-            fill={[cyan, "white", violet, "white", gold][i]}
-          >
-            {label}
-            {i % 2 === 0 && (
-              <tspan fontSize="46" dy="-35" fill="#fff">
-                2
-              </tspan>
-            )}
-          </text>
-        ))}
-      </g>
-      <g opacity={ramp((t - 0.68) * 3.2)} fontSize={area > 99 ? 55 : 70}>
-        {[a * a, "+", b * b, "=", area].map((v, i) => (
-          <text
-            key={i}
-            x={centers[i]}
-            y={320}
-            fill={[cyan, "white", violet, "white", gold][i]}
-          >
-            {v}
-          </text>
-        ))}
+      <g className="formula">
+        <g opacity={ramp(u * 4 - 3)} fontSize="98">
+          {["a", "+", "b", "=", "c"].map((label, i) => (
+            <text
+              key={i}
+              x={centers[i] - (i % 2 === 0 ? 11 : 0)}
+              y={207}
+              fill={[sky, "white", peach, "white", gold][i]}
+            >
+              {label}
+              {i % 2 === 0 && (
+                <tspan fontSize="51" dy="-40">
+                  2
+                </tspan>
+              )}
+            </text>
+          ))}
+        </g>
+        <g opacity={ramp((t - 0.68) * 3.2)} fontSize={area > 99 ? 57 : 74}>
+          {[a * a, "+", b * b, "=", area].map((v, i) => (
+            <text
+              key={i}
+              x={centers[i]}
+              y={312}
+              fill={[sky, "white", peach, "white", gold][i]}
+            >
+              {v}
+            </text>
+          ))}
+        </g>
       </g>
       {reveal > 0 && (
         <text
@@ -193,7 +244,7 @@ export function Dimensions({
     <div className="dimensions row">
       {sides.map((value, i) => (
         <label key={i}>
-          <em>{i ? "b" : "a"}</em>
+          <em>{i ? "b" : "a"}</em> <span>=</span>
           <output>{value}</output>
           <input
             type="range"

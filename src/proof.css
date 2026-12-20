@@ -3,10 +3,10 @@
   left: 74%;
   top: 41.6cqw;
   transform: translate(-50%, -50%);
-  border: 1px solid #7082a3;
-  background: #111d35;
-  border-radius: 2rem;
-  color: #f4f7ff;
+  border: 1px solid #b8d9cd99;
+  background: #ffffff0d;
+  border-radius: 0.48rem;
+  color: #f8fffc;
   padding: 0.44em 1em;
   letter-spacing: -0.01em;
   gap: 0.47em;
@@ -14,8 +14,8 @@
   min-height: 34px;
 }
 .board .why:hover {
-  background: #20345e;
-  border-color: #aec6f2;
+  background: #316457;
+  border-color: #d3eee3;
 }
 .board .why svg {
   width: 1.06em;
@@ -32,7 +32,7 @@ dialog:has(.proof) {
   grid-template-columns: 1.18fr 1fr;
 }
 .proof-art {
-  background: #070e1f;
+  background: #10362f;
   color: white;
   padding: 1.7em 1.5em 1.2em;
   display: flex;
@@ -54,14 +54,14 @@ dialog:has(.proof) {
   white-space: nowrap;
 }
 .proof-track span:first-child {
-  color: #ffce52;
+  color: #ffdb78;
 }
 .proof-track input {
   margin: 0;
   min-width: 0;
   flex: 1;
   cursor: pointer;
-  accent-color: #83a4ff;
+  accent-color: #abdec7;
   height: 36px;
   border: 0;
   padding: 0;
@@ -82,7 +82,7 @@ dialog:has(.proof) {
 .proof-caption {
   min-height: 8.7em;
   margin: 1em 0 0.45em;
-  color: #37435a;
+  color: #40594f;
   line-height: 1.44;
 }
 .proof-formula {
@@ -104,7 +104,7 @@ dialog:has(.proof) {
   width: 1.1em;
 }
 .proof-story .proof-exit {
-  color: #384764;
+  color: #40594f;
   font-size: 0.94em;
 }
 @media (max-width: 730px) {
@@ -113,7 +113,7 @@ dialog:has(.proof) {
   }
   dialog:has(.proof) .close {
     color: white;
-    background: #192745;
+    background: #254c42;
     z-index: 1;
     padding: 0.54rem;
   }
@@ -159,7 +159,7 @@ dialog:has(.proof) {
 .question .hint {
   font-size: 1rem;
   font-weight: 550;
-  color: #1c3c7b;
+  color: #145448;
   margin: 0.65rem 0;
 }
 .question .hint-actions {
@@ -180,12 +180,12 @@ dialog:has(.proof) {
   font-size: 0.78em;
   letter-spacing: -0.01em;
   font-weight: 500;
-  color: #49536d;
+  color: #52645c;
   white-space: normal;
   margin-top: 0.18em;
 }
 .try > svg:first-child {
-  color: var(--blue);
+  color: var(--ink);
   width: 1.45em;
   height: 1.45em;
 }
@@ -229,7 +229,7 @@ dialog:has(.proof) {
   }
 }
 .why-annotated {
-  color: var(--blue);
+  color: var(--ink);
   margin: 0.45rem 0 0 auto;
   font-size: 1rem;
 }
