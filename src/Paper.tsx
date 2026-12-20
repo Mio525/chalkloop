@@ -189,6 +189,16 @@ export function Paper({
             <div className="print-only">
               Load mio525.github.io/chalkloop/ before going offline. Choose Scan
               and read the codes one at a time.
+              <div className="write-back">
+                <b>
+                  Stuck? Choose “Ask about this step” and write the code here.
+                </b>
+                <div>
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <span key={i} />
+                  ))}
+                </div>
+              </div>
             </div>
           </article>
           <div className="strip">

@@ -67,11 +67,18 @@ try {
     });
     assert.equal(layout, true, "primary action visible at " + width);
   }
-  await p.pdf({
-    path: out + "/tear-sheet.pdf",
-    format: "A4",
-    printBackground: true,
-  });
+  for (const width of [390, 1366]) {
+    await p.setViewportSize({ width, height: 844 });
+    await p.pdf({
+      path: out + "/tear-sheet.pdf",
+      format: "A4",
+      printBackground: true,
+    });
+    assert.match(
+      execFileSync("pdfinfo", [out + "/tear-sheet.pdf"], { encoding: "utf8" }),
+      /Pages:\s+1\b/,
+    );
+  }
   execFileSync("pdftoppm", [
     "-singlefile",
     "-r",
@@ -105,20 +112,18 @@ try {
         const ctx = cv.getContext("2d");
         ctx.drawImage(image, 0, 0, cv.width, cv.height);
         ctx.fillStyle = "#b3a897";
-        ctx.fillRect(68 + i * 369, 1020, 365, 640);
+        ctx.fillRect(68 + i * 369, 1020, 365, 710);
         return cv.toDataURL("image/jpeg", 0.89).split(",")[1];
       },
       { raw, i },
     );
     await p.getByLabel("Side a").press("ArrowRight");
     await click("Scan");
-    await p
-      .locator("#files")
-      .setInputFiles({
-        name: "sheet.jpg",
-        mimeType: "image/jpeg",
-        buffer: Buffer.from(base64, "base64"),
-      });
+    await p.locator("#files").setInputFiles({
+      name: "sheet.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from(base64, "base64"),
+    });
     await p.getByText("Recovered from 2 of 3 codes").waitFor();
     assert.equal(await save(), sample);
     console.log("PASS print export with tab", i + 1, "covered, exact match");

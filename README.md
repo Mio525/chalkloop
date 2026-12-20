@@ -1,10 +1,10 @@
 # Chalkloop
 
-[Open the app](https://mio525.github.io/chalkloop/) · [Standalone HTML](https://mio525.github.io/chalkloop/Chalkloop.html) · [Printable triangle lesson](https://mio525.github.io/chalkloop/triangle.pdf)
+[Open the app](https://mio525.github.io/chalkloop/) · [Standalone HTML](https://mio525.github.io/chalkloop/Chalkloop.html) · [Tear-off worksheet](docs/worksheet.pdf) · [Full-page QR codes](https://mio525.github.io/chalkloop/triangle.pdf)
 
-**A worked example you can replay from a sheet of paper, even if one code is missing.**
+**Replay a lesson from paper. Send a question back in 12 characters.**
 
-A final answer on the board can be easy to photograph and hard to learn from. Chalkloop lets a tutor share the intermediate drawings, short explanations and practice questions. A student with a copy of the app can receive and replay the lesson with no connection.
+A final answer on the board can be easy to photograph and hard to learn from. Chalkloop lets a tutor share the intermediate drawings, short explanations and practice questions. A student with a copy of the app can replay the lesson offline, circle the confusing part and hand back a short code. The tutor can send an explanation attached to that exact spot.
 
 ![A printed lesson with three tear-off QR tabs](docs/paper.png)
 
@@ -19,6 +19,16 @@ A final answer on the board can be easy to photograph and hard to learn from. Ch
 3. Move the sliders from 3 and 4 to 6 and 8. Doubling the lengths quadruples the areas. Select **Reset**. A changed triangle also changes the practice question's answer.
 4. Choose **Try offline sharing**. One code is already hidden. Tap a second code to see why one is insufficient. Restore one, then choose **Recover lesson**. The app decodes the remaining QR images and compares the reconstructed lesson with the original.
 5. Choose **Replay copy** and advance twice. Try **25**. That's the area of the gold square. The hint leaves the solution hidden. Select **Try again** and enter **5** for its side length.
+
+## What if a student gets stuck at 25?
+
+Try this on a fresh copy of the app. Select **Scan → Enter question code** and type **6PSF T9CB T8WT**. The tutor sees the student's ring around 25, on the step before the solution. Choose **Explain in a copy**, write a hint about counting tiles along one edge, then **Create reply copy**. The original stays in the library. Send the new copy with **Paper** or **Share**.
+
+![Question about the number 25 and a tutor's hint beside the same spot](docs/reply.png)
+
+To start from the student side, choose **Ask about this step**, tap the drawing, select one of four questions and choose **Make question code**. Show the QR or write the characters in the boxes on the printed sheet. On one shared device, use **Preview tutor view → Reply on this device**.
+
+The tutor needs the same version of the lesson. If you changed the example, choose **Library → New Pythagoras example** to restore a fresh copy for the code above. Changing a drawing or its steps clears the pin. A question about a revealed solution keeps the reply hidden until the solution is visible again.
 
 ## Import a whole page
 
@@ -42,12 +52,13 @@ npm run ui
 npm run accessibility
 npx playwright install firefox webkit
 npm run browsers
+node tests/return.mjs
 npm run preview
 ~~~
 
 Open the local URL printed by preview. For development use npm run dev. Offline caching applies to production builds. Deploy dist to an HTTPS static host. No secrets, accounts, database or server API are required.
 
-With Poppler's pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
+With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
 
 ## How a drawing survives a missing code
 
@@ -59,6 +70,7 @@ With Poppler's pdftoppm on your PATH, run **node tests/paper.mjs** to check keyb
 - [Geometry and validation](src/lesson.ts) simplify pointer paths. For a segment, keep the point farthest from the straight line if it is over 1.5 units away, then repeat on the two shorter segments. This reduces the number of coordinates.
 - [Transport](src/pack.ts) encodes UTF-8 JSON with raw DEFLATE. The file contains a version, checksum and base64 data. The QR encoder splits the compressed bytes into equal parts up to 288 bytes each, pads the last part and adds a spare. For two pieces A and B the spare is A XOR B. If A is missing, B XOR spare gives A because B XOR B is zero. The same idea works with more parts.
 - [Receiver](src/Transfer.tsx) scans locally, checks each packet, ignores duplicates and prevents mixed lesson IDs. It reconstructs the missing block, trims padding, checks the combined bytes, inflates with a size limit and validates the lesson. FNV-1a checksums flag accidental corruption only. They cannot authenticate a sender.
+- [Question codes](src/question.ts) pack the 32-bit lesson checksum, step index, quiz state, two coordinates on a 128 × 128 grid and a prompt number into 11 base-32 characters. A twelfth character detects a single mistyped digit. The code omits names, attempts and answers. Anyone with the code and matching lesson can read the question. Checksums can collide. The code provides no authentication or encryption.
 - [Sheet reader](src/sheet.ts) marks high-contrast cells on a small grid, joins adjacent cells, then checks roughly square regions at several scales. The same collector receives codes from photos and the live camera. A partial scan can be completed with another photo.
 - [Offline build](cache.mjs) precaches the app shell and inlines the production JS, CSS and fonts into a second portable copy. Lesson data stays in browser storage unless exported by the user.
 
@@ -71,6 +83,8 @@ With Poppler's pdftoppm on your PATH, run **node tests/paper.mjs** to check keyb
 Payload size excludes the viewer, base64, headers, padding, parity and QR overhead. The default example has two data blocks and one spare. Longer lessons can require more codes.
 
 The automated [transport tests](tests/pack.test.ts) rasterize QR codes and recover lessons in reverse order with every possible single omission. They cover Unicode, duplicates, corruption, mixed lessons and simplification. The [browser test](tests/ui.mjs) covers offline reload, standalone launch, editing, quiz feedback, a synthetic camera stream and code image imports. It also creates a two-step lesson with Unicode punctuation, a pen stroke, a circle and a question. It drops a data code and imports the remaining images in reverse order in an isolated offline browser profile. The two file exports must match byte for byte. It writes screenshots and PDF samples to test-results. The [whole-sheet test](tests/sheets.mjs) uses four combinations of page rotation, resolution and JPEG quality. Each of the three codes is covered in turn. Chrome, Firefox and WebKit recovered the exact file in all 36 simulated cases. Physical phone and printer testing and learning outcomes remain unverified.
+
+The [question and reply test](tests/return.mjs) uses two isolated offline profiles. One sends the pin by QR. The other also opens the written code, adds a hint and returns two of three QR images. The first profile reloads the reply and tries the question again. Chrome, Firefox and WebKit passed. It also checks the shared-device path after the solution is visible.
 
 A second missing packet means the scanner must wait for more data. Lessons above 9,216 compressed bytes use the file route. The editor limits lessons to 32 steps, 1,200 marks and 256,000 bytes of JSON. Frame one code at a time and avoid glare. The file importer expects a .loop file, photos of full sheets or individual QR images. A PDF is a print sheet. Camera support and permissions depend on browser and origin.
 

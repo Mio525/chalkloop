@@ -31,6 +31,7 @@ import {
   Expand,
   ArrowRight,
   Scissors,
+  MapPin,
 } from "lucide-react";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
@@ -44,6 +45,8 @@ import {
   type Mark,
   type Step,
 } from "./lesson";
+import { QuestionSlip } from "./QuestionSlip";
+import { readQuestion, locate, type Pin } from "./question";
 import { Paper } from "./Paper";
 import { Proof } from "./Proof";
 import { mathHint } from "./rearrange";
@@ -160,8 +163,11 @@ function App() {
       ids[current] === "example-triangle" &&
       JSON.stringify(lesson) === JSON.stringify(sample),
   );
-  const [idx, select] = useState(lesson.triangle ? 1 : 0),
-    [watch, view] = useState(!!lesson.triangle),
+  const [asked, setAsked] = useState<{ index: number; pin: Pin }>();
+  const [idx, select] = useState(
+      lesson.reply?.step ?? (lesson.triangle ? 1 : 0),
+    ),
+    [watch, view] = useState(!!lesson.triangle || !!lesson.reply),
     [focus, zoom] = useState(false),
     [modal, show] = useState("");
   const [past, undo] = useState<Lesson[]>([]),
@@ -189,6 +195,7 @@ function App() {
     step = steps[idx],
     quiz = step.quiz;
   const locked = watch && !!quiz && !result;
+  const reply = watch && lesson.reply?.step === idx ? lesson.reply : undefined;
   const duration =
     lesson.triangle && idx < 3
       ? [1350, 2050, 1100][idx]
@@ -318,8 +325,9 @@ function App() {
     undo([]);
     redo([]);
     zoom(false);
-    view(asStudent || !!l.triangle);
-    go(!asStudent && l.triangle ? 1 : 0, asStudent, l.steps[0].quiz ?? null);
+    view(asStudent || !!l.triangle || !!l.reply);
+    const start = l.reply?.step ?? (!asStudent && l.triangle ? 1 : 0);
+    go(start, asStudent && !l.reply, l.steps[start].quiz ?? null);
   }
   function replace(l: Lesson, i = idx) {
     setBook({
@@ -330,6 +338,9 @@ function App() {
     go(Math.min(i, l.steps.length - 1));
   }
   function commit(l: Lesson, i = idx) {
+    // A pin points at the exact drawing. Clear it on edits that could move the target.
+    if (l.reply && (l.steps !== lesson.steps || l.triangle !== lesson.triangle))
+      l = { ...l, reply: undefined };
     try {
       // Validate the same JSON size limit without compressing every slider change.
       if (new TextEncoder().encode(JSON.stringify(validate(l))).length > 256000)
@@ -447,6 +458,68 @@ function App() {
     );
   }
   function describe() {
+    if (modal === "ask" || (modal === "received" && asked)) {
+      const incoming = modal === "received" ? asked : undefined;
+      const source = incoming ? lessons[incoming.index] : lesson;
+      const pin = incoming?.pin ?? {
+        x: 64,
+        y: 64,
+        step: idx,
+        kind: 0,
+        hidden: locked,
+      };
+      const end = pin.step - (pin.hidden ? 1 : 0);
+      const preview = (
+        <>
+          {end >= 0 && source.triangle && (
+            <Theorem sides={source.triangle} stage={end} time={1} />
+          )}
+          {source.steps.slice(0, end + 1).map((s, i) => (
+            <g key={i}>
+              {s.marks.map((m, j) => (
+                <Ink key={j} m={m} />
+              ))}
+            </g>
+          ))}
+        </>
+      );
+      return (
+        <QuestionSlip
+          initial={pin}
+          lesson={source}
+          board={preview}
+          incoming={!!incoming}
+          edit={(pin, note) => {
+            const updated = {
+              ...source,
+              title: ("Reply · " + source.title.replace(/^Reply · /, "")).slice(
+                0,
+                80,
+              ),
+              reply: {
+                step: pin.step,
+                x: pin.x,
+                y: pin.y,
+                note,
+                afterQuiz: !!source.steps[pin.step].quiz && !pin.hidden,
+              },
+            };
+            try {
+              encode(updated);
+            } catch {
+              warn(
+                "This lesson is full. Shorten the note or make a smaller lesson.",
+              );
+              return;
+            }
+            open(updated);
+            setReceived({
+              message: "Reply ready. Use Share to send it.",
+            });
+          }}
+        />
+      );
+    }
     if (modal === "rearrange" && lesson.triangle)
       return <Proof sides={lesson.triangle} close={close} />;
     if (sharing)
@@ -461,6 +534,13 @@ function App() {
     if (modal === "scan")
       return (
         <Scan
+          question={(code) => {
+            const pin = readQuestion(code);
+            const index = locate(lessons, pin);
+            play(false);
+            setAsked({ index, pin });
+            show("received");
+          }}
           open={(l, message) => {
             open(l, -1, true);
             setReceived({ message });
@@ -511,6 +591,12 @@ function App() {
       return (
         <>
           <h2>How Chalkloop works</h2>
+          <p>
+            Choose Ask about this step to mark the board. A tutor with the same
+            lesson can use Scan to open the question QR or enter its 12
+            characters. Creating a reply keeps the original lesson. Editing the
+            drawing or steps removes the pin from the edited copy.
+          </p>
           <p>
             Paper turns a short lesson into a sheet with three tabs. Tear one
             off to test the remaining codes. For longer lessons, Paper opens the
@@ -653,7 +739,8 @@ function App() {
         ...book,
         lessons: lessons.map((l, i) => (i === current ? copy : l)),
       });
-      go(0, true, copy.steps[0].quiz ?? null);
+      const target = copy.reply?.step ?? 0;
+      go(target, !copy.reply, copy.steps[target].quiz ?? null);
       setReceived({ message: "Recovered from 2 of 3 codes" });
     }
     requestAnimationFrame(() =>
@@ -947,12 +1034,23 @@ function App() {
                     />
                   )}
                 </svg>
-                {!marked &&
+                {reply && !(locked && reply.afterQuiz) && (
+                  <span
+                    aria-hidden="true"
+                    className="target"
+                    style={{
+                      left: (reply.x / 127) * 100 + "%",
+                      top: (reply.y / 127) * 51 + "cqw",
+                    }}
+                  />
+                )}
+                {!reply &&
+                  !marked &&
                   proofButton &&
                   lesson.triangle &&
                   time === 1 &&
                   !playing && <ExploreAreas sides={lesson.triangle} />}
-                {!marked && proofButton}
+                {!reply && !marked && proofButton}
                 {!watch && (
                   <div className="toolbar row">
                     {[Pencil, Eraser, Type, Circle].map((Icon, i) => {
@@ -1094,7 +1192,31 @@ function App() {
               {lesson.triangle && (
                 <Dimensions sides={lesson.triangle} change={resizeTriangle} />
               )}
-              {marked && proofButton}
+              {reply && (
+                <div className="reply-note">
+                  <b>
+                    <MapPin />
+                    Tutor’s note
+                  </b>
+                  {locked && reply.afterQuiz
+                    ? "Your tutor marked the solution. Try the question first to reveal their note."
+                    : reply.note}
+                </div>
+              )}
+              {(reply || marked) && proofButton}
+              {watch && (
+                <button
+                  className="ask"
+                  onClick={() => {
+                    play(false);
+                    seek(1);
+                    show("ask");
+                  }}
+                >
+                  <MapPin />
+                  Ask about this step
+                </button>
+              )}
             </section>
             <aside>
               <h2>
@@ -1214,6 +1336,7 @@ function App() {
                       {idx === i &&
                         i === 1 &&
                         !marked &&
+                        !reply &&
                         lesson.triangle &&
                         watch &&
                         !locked && (
@@ -1278,7 +1401,13 @@ function App() {
       )}
       {modal && (
         <Modal
-          labelledBy={modal === "rearrange" ? "why-title" : undefined}
+          labelledBy={
+            modal === "rearrange"
+              ? "why-title"
+              : modal === "ask" || modal === "received"
+                ? "question-title"
+                : undefined
+          }
           close={close}
         >
           {describe()}

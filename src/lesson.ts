@@ -9,6 +9,13 @@ export type Quiz = { prompt: string; answer: string; why: string };
 export type Step = { name: string; note: string; marks: Mark[]; quiz?: Quiz };
 export type Lesson = {
   title: string;
+  reply?: {
+    step: number;
+    x: number;
+    y: number;
+    note: string;
+    afterQuiz?: boolean;
+  };
   triangle?: [number, number];
   steps: Step[];
 };
@@ -73,6 +80,19 @@ export function validate(x: Lesson) {
       x.steps.length < 3)
   )
     fail();
+  if (x.reply !== undefined) {
+    const p = x.reply;
+    if (
+      !p ||
+      !Number.isInteger(p.step) ||
+      p.step < 0 ||
+      p.step >= x.steps.length ||
+      ![p.x, p.y].every((v) => Number.isInteger(v) && v >= 0 && v <= 127) ||
+      (p.afterQuiz !== undefined && typeof p.afterQuiz !== "boolean") ||
+      !isText(p.note, 220)
+    )
+      fail();
+  }
   let count = 0;
   for (const s of x.steps) {
     if (

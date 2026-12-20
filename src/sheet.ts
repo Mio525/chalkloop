@@ -92,7 +92,7 @@ export async function* sheetCodes(image: ImageBitmap) {
       const text = await decodePixels(
         crop.getImageData(0, 0, tile.width, tile.height),
       );
-      if (text?.startsWith("CQ1.")) {
+      if (text?.startsWith("CQ1.") || text?.startsWith("Q1.")) {
         yield text;
         break;
       }

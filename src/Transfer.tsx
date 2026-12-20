@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { frames, Collector, decode } from "./pack";
+import { prefix } from "./question";
 import { sheetCodes } from "./sheet";
 import type { Lesson } from "./lesson";
 
@@ -364,7 +365,14 @@ export function Share({
     </>
   );
 }
-export function Scan({ open }: { open: (l: Lesson, message: string) => void }) {
+export function Scan({
+  open,
+  question,
+}: {
+  open: (l: Lesson, message: string) => void;
+  question: (code: string) => void;
+}) {
+  const [typing, setTyping] = useState(false);
   const [busy, setBusy] = useState(false);
   const canceled = useRef(false);
   useEffect(() => {
@@ -380,6 +388,11 @@ export function Scan({ open }: { open: (l: Lesson, message: string) => void }) {
     [progress, setProgress] = useState("");
   function accept(data: string) {
     try {
+      if (data.startsWith(prefix)) {
+        question(data);
+        start(false);
+        return true;
+      }
       const c = collector.current,
         lesson = c.add(data);
       if (lesson) {
@@ -463,113 +476,170 @@ export function Scan({ open }: { open: (l: Lesson, message: string) => void }) {
   }, [active]);
   return (
     <>
-      <h2>Receive a lesson</h2>
-      <p>
-        Scan one code at a time, or open a clear photo of the whole sheet. You
-        can skip any one code.
-      </p>
-      {active && <video ref={video} playsInline muted />}
-      <strong role="status">{progress}</strong>
-      <p role="status">{status}</p>
-      <div className="row actions">
-        <button
-          className="dark"
-          disabled={busy}
-          onClick={() => {
-            report("");
-            start(!active);
-          }}
-        >
-          <Camera />
-          {active ? "Stop camera" : "Start camera"}
-        </button>
-        <button
-          className="outline"
-          disabled={busy}
-          onClick={() => document.getElementById("files")?.click()}
-        >
-          <FolderOpen />
-          {busy ? "Reading…" : "Open file or image"}
-        </button>
-        <input
-          hidden
-          id="files"
-          type="file"
-          multiple
-          accept=".loop,image/*"
-          onChange={async (e) => {
-            const files = Array.from(e.target.files ?? []);
-            e.target.value = "";
-            if (!files.length) return;
-            start(false);
-            setBusy(true);
-            report("Reading on this device…");
+      <h2>{typing ? "Read a question" : "Scan a lesson or question"}</h2>
+      {typing ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
             try {
-              for (const file of files) {
-                if (canceled.current) return;
-                try {
-                  if (file.name.toLowerCase().endsWith(".loop")) {
-                    if (file.size > 400100) throw Error();
-                    const lesson = decode((await file.text()).trim());
-                    if (!canceled.current) open(lesson, "Lesson file opened");
-                    return;
-                  }
-                  const bitmap = await createImageBitmap(file);
-                  try {
-                    if (canceled.current) return;
-                    let found = false;
-                    for await (const code of sheetCodes(bitmap)) {
-                      if (canceled.current) return;
-                      found = true;
-                      if (accept(code)) return;
-                    }
-                    if (found) continue;
-                    const cv = document.createElement("canvas");
-                    const data =
-                      (await read(cv, bitmap, bitmap.width, bitmap.height)) ??
-                      (await read(
-                        cv,
-                        bitmap,
-                        bitmap.width,
-                        bitmap.height,
-                        0.85,
-                      )) ??
-                      (await read(
-                        cv,
-                        bitmap,
-                        bitmap.width,
-                        bitmap.height,
-                        1.35,
-                      ));
-                    if (canceled.current) return;
-                    if (!data) throw Error();
-                    if (accept(data)) return;
-                  } finally {
-                    bitmap.close();
-                  }
-                } catch {
-                  report(
-                    "Could not read this file. Try a .loop file or a closer photo of one code.",
-                  );
-                }
-              }
-            } finally {
-              if (!canceled.current) setBusy(false);
+              question(String(new FormData(e.currentTarget).get("code")));
+            } catch (err) {
+              report(err instanceof Error ? err.message : "Check your code.");
             }
           }}
-        />
-        {progress && !busy && (
+        >
+          <label>
+            Question code
+            <input
+              name="code"
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoFocus
+              required
+              maxLength={22}
+              placeholder="12 characters"
+            />
+          </label>
+          <p role="status">{status}</p>
+          <button className="dark full">Open question</button>
           <button
+            type="button"
+            className="full"
             onClick={() => {
-              collector.current = new Collector();
+              setTyping(false);
               report("");
-              setProgress("");
             }}
           >
-            Reset scan
+            Back to scan
           </button>
-        )}
-      </div>
+        </form>
+      ) : (
+        <>
+          <p>
+            Scan a question QR or collect lesson codes one at a time. You can
+            also open a photo of the sheet.
+          </p>
+          {active && <video ref={video} playsInline muted />}
+          <strong role="status">{progress}</strong>
+          <p role="status">{status}</p>
+          <div className="row actions">
+            <button
+              className="dark"
+              disabled={busy}
+              onClick={() => {
+                report("");
+                start(!active);
+              }}
+            >
+              <Camera />
+              {active ? "Stop camera" : "Start camera"}
+            </button>
+            <button
+              className="outline"
+              disabled={busy}
+              onClick={() => document.getElementById("files")?.click()}
+            >
+              <FolderOpen />
+              {busy ? "Reading…" : "Open file or image"}
+            </button>
+            <input
+              hidden
+              id="files"
+              type="file"
+              multiple
+              accept=".loop,image/*"
+              onChange={async (e) => {
+                const files = Array.from(e.target.files ?? []);
+                e.target.value = "";
+                if (!files.length) return;
+                start(false);
+                setBusy(true);
+                report("Reading on this device…");
+                try {
+                  for (const file of files) {
+                    if (canceled.current) return;
+                    try {
+                      if (file.name.toLowerCase().endsWith(".loop")) {
+                        if (file.size > 400100) throw Error();
+                        const lesson = decode((await file.text()).trim());
+                        if (!canceled.current)
+                          open(lesson, "Lesson file opened");
+                        return;
+                      }
+                      const bitmap = await createImageBitmap(file);
+                      try {
+                        if (canceled.current) return;
+                        let found = false;
+                        for await (const code of sheetCodes(bitmap)) {
+                          if (canceled.current) return;
+                          found = true;
+                          if (accept(code)) return;
+                        }
+                        if (found) continue;
+                        const cv = document.createElement("canvas");
+                        const data =
+                          (await read(
+                            cv,
+                            bitmap,
+                            bitmap.width,
+                            bitmap.height,
+                          )) ??
+                          (await read(
+                            cv,
+                            bitmap,
+                            bitmap.width,
+                            bitmap.height,
+                            0.85,
+                          )) ??
+                          (await read(
+                            cv,
+                            bitmap,
+                            bitmap.width,
+                            bitmap.height,
+                            1.35,
+                          ));
+                        if (canceled.current) return;
+                        if (!data) throw Error();
+                        if (accept(data)) return;
+                      } finally {
+                        bitmap.close();
+                      }
+                    } catch {
+                      report(
+                        "Could not read this file. Try a .loop file or a closer photo of one code.",
+                      );
+                    }
+                  }
+                } finally {
+                  if (!canceled.current) setBusy(false);
+                }
+              }}
+            />
+            <button
+              className="full"
+              disabled={busy}
+              onClick={() => {
+                start(false);
+                report("");
+                setTyping(true);
+              }}
+            >
+              Enter question code
+            </button>
+            {progress && !busy && (
+              <button
+                onClick={() => {
+                  collector.current = new Collector();
+                  report("");
+                  setProgress("");
+                }}
+              >
+                Reset scan
+              </button>
+            )}
+          </div>
+        </>
+      )}
     </>
   );
 }
