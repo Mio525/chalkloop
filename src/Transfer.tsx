@@ -19,6 +19,12 @@ import { frames, Collector, decode, encode } from "./pack";
 import { sheetCodes } from "./sheet";
 import type { Lesson } from "./lesson";
 
+// Allow progress and cancel controls to paint between CPU-heavy QR operations.
+const nextPaint = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => setTimeout(resolve, 0)),
+  );
+
 function tile(data: string) {
   const m = QR.create(data, { errorCorrectionLevel: "M" }).modules;
   const cv = document.createElement("canvas");
@@ -47,6 +53,7 @@ function Recovery({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Lesson>();
   const [error, setError] = useState("");
+  const preparing = images.some((src) => !src);
   const need = images.length - 1;
   const available = images.length - hidden.length;
   async function recover() {
@@ -60,7 +67,10 @@ function Recovery({
         const img = new Image();
         img.src = url;
         await img.decode();
-        const data = read(canvas, img, img.naturalWidth, img.naturalHeight);
+        await nextPaint();
+        const data =
+          read(canvas, img, img.naturalWidth, img.naturalHeight, 0.5) ??
+          read(canvas, img, img.naturalWidth, img.naturalHeight);
         if (!data) throw Error("Could not read code " + (i + 1) + ".");
         const lesson = collector.add(data);
         if (lesson) {
@@ -79,16 +89,16 @@ function Recovery({
   }
   return (
     <>
-      <h2>Can you lose a code?</h2>
+      <h2>A lesson on paper</h2>
       <p>
-        Tap a square to hide or restore it. This test reads the remaining QR
-        images right here, without a camera.
+        These codes carry the lesson itself. Tap one to cover or uncover it,
+        then recover the lesson from the visible codes offline.
       </p>
       <div className="proof-grid">
         {images.map((src, i) => (
           <button
             key={i}
-            disabled={busy}
+            disabled={busy || preparing}
             className="proof-code"
             aria-label={
               (hidden.includes(i) ? "Restore" : "Hide") +
@@ -111,6 +121,8 @@ function Recovery({
               <div>
                 <EyeOff />
               </div>
+            ) : !src ? (
+              <div aria-hidden="true" />
             ) : (
               <img alt="" src={src} />
             )}
@@ -134,9 +146,7 @@ function Recovery({
             </p>
             <p>
               {hidden.length && hidden[0] !== need
-                ? "The spare and the other data blocks rebuilt code " +
-                  (hidden[0] + 1) +
-                  "."
+                ? "The visible codes rebuilt code " + (hidden[0] + 1) + "."
                 : "All data blocks were present."}{" "}
               The compressed bytes match the original.
             </p>
@@ -147,14 +157,20 @@ function Recovery({
               {available} visible · {need} needed
             </strong>
             <p>
-              {available < need
-                ? "Restore " +
-                  (need - available) +
-                  " more to recover the lesson. The spare can replace one missing block."
-                : busy
-                  ? "Decoding the visible images…"
-                  : error ||
-                    "The final square carries a spare. Try hiding a data code."}
+              {preparing
+                ? "Preparing the codes on this device…"
+                : available < need
+                  ? "Restore " +
+                    (need - available) +
+                    " more to recover the lesson. The spare can replace one missing block."
+                  : busy
+                    ? "Decoding the visible images…"
+                    : error ||
+                      (hidden.length === 0
+                        ? "Hide one code to test the spare."
+                        : hidden[0] === need
+                          ? "All the data codes are visible. You can recover the lesson without the spare."
+                          : "One code is missing. The spare has enough information to rebuild it.")}
             </p>
           </>
         )}
@@ -171,7 +187,7 @@ function Recovery({
         ) : (
           <button
             className="dark"
-            disabled={busy || available < need}
+            disabled={busy || preparing || available < need}
             onClick={recover}
           >
             Recover lesson
@@ -193,7 +209,27 @@ export function Share({
   replay: (l: Lesson) => void;
 }) {
   const [test, setTest] = useState(initialTest);
-  const images = useMemo(() => frames(code).map(tile), [code]);
+  const packets = useMemo(() => frames(code), [code]);
+  const [images, setImages] = useState<string[]>([]);
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    let canceled = false;
+    async function generate() {
+      const produced: string[] = [];
+      for (const packet of packets) {
+        await nextPaint();
+        if (canceled) return;
+        produced.push(tile(packet));
+        setImages([...produced]);
+      }
+    }
+    generate().catch(() => {
+      if (!canceled) fail(true);
+    });
+    return () => {
+      canceled = true;
+    };
+  }, [packets]);
   const [index, set] = useState(0),
     [cycle, toggle] = useState(false);
   const n = images.length;
@@ -202,14 +238,27 @@ export function Share({
     const id = setInterval(() => set((i) => (i + 1) % n), 1250);
     return () => clearInterval(id);
   }, [cycle, n]);
-  if (test && n > 0)
+  if (test && packets.length && !failed)
     return (
       <Recovery
-        images={images}
+        images={packets.map((_, i) => images[i] ?? "")}
         original={code}
         replay={replay}
         back={() => setTest(false)}
       />
+    );
+  if (!failed && images.length < packets.length)
+    return (
+      <>
+        <h2>Share lesson</h2>
+        <p role="status">Preparing {packets.length} codes on this device…</p>
+        <progress
+          aria-label="Codes prepared"
+          style={{ width: "100%" }}
+          max={packets.length}
+          value={images.length}
+        />
+      </>
     );
   return (
     <>
@@ -218,7 +267,11 @@ export function Share({
         {title} · {atob(code.split(".")[2]).length.toLocaleString()} compressed
         bytes
       </p>
-      {n > 0 ? (
+      {failed ? (
+        <p role="alert">
+          Could not create the codes. You can still save the lesson file.
+        </p>
+      ) : n > 0 ? (
         <>
           <p>
             In Chalkloop, choose <b>Scan</b> on a second device. Collect{" "}
@@ -322,7 +375,7 @@ export function Share({
         </p>
       )}
       <div className="row actions">
-        {n > 0 && (
+        {n > 0 && !failed && (
           <button
             className="outline"
             onClick={() => {

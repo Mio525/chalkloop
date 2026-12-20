@@ -108,7 +108,15 @@ for (const name of requested.length ? requested : Object.keys(engines)) {
       await p.getByText("Exact match").waitFor();
       await click("Replay copy");
       await click("Next step");
+      await click("See the proof");
+      await p.getByRole("slider", { name: "Move the triangles" }).press("End");
+      await p.getByText("9 + 16 = 25", { exact: true }).waitFor();
+      await click("Back to lesson");
       await click("Next step");
+      await p.getByPlaceholder("Your answer").fill("25");
+      await click("Check answer");
+      await p.getByText(/25 is the area/).waitFor();
+      await click("Try again");
       await p.getByPlaceholder("Your answer").fill("5");
       await click("Check answer");
       await p.getByText(/Correct!/).waitFor();

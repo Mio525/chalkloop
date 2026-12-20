@@ -54,10 +54,41 @@ const click = (p, name) =>
 try {
   const source = await page(1518, 1036);
   await source.screenshot({ path: out + "/desktop.png" });
+  const why = source.getByRole("button", { name: "See the proof" });
+  await why.focus();
+  await source.keyboard.press("Enter");
+  const move = source.getByRole("slider", { name: "Move the triangles" });
+  await source.getByRole("dialog", { name: "Why the areas match" }).waitFor();
+  await move.press("End");
+  await source.getByText("9 + 16 = 25", { exact: true }).waitFor();
+  await move.press("Home");
+  await source.screenshot({ path: out + "/proof-start.png" });
+  await click(source, "Move the triangles");
+  await source.waitForFunction(
+    () => +document.querySelector(".proof-track input").value > 5,
+  );
+  await click(source, "Pause");
+  const stopped = await move.inputValue();
+  await source.waitForTimeout(100);
+  assert.equal(await move.inputValue(), stopped);
+  await click(source, "Continue");
+  await source.getByText("9 + 16 = 25", { exact: true }).waitFor();
+  await source.screenshot({ path: out + "/proof-end.png" });
+  await source.keyboard.press("Escape");
+  await source.getByRole("dialog").waitFor({ state: "hidden" });
+  assert.ok(
+    await why.evaluate((el) => document.activeElement === el),
+    "escape restores proof focus",
+  );
   const lengthA = source.getByRole("slider", { name: "Side a" });
   await lengthA.press("ArrowRight");
   assert.equal(await lengthA.inputValue(), "4");
   await click(source, "Next step");
+  await source.getByLabel("Your answer").fill("32");
+  await click(source, "Check answer");
+  await source.getByText(/32 is the area/).waitFor();
+  assert.equal(await source.getByText(/5\.66/).count(), 0);
+  await click(source, "Try again");
   await source.getByLabel("Your answer").fill("5.66");
   await click(source, "Check answer");
   await source.getByText(/Correct!/).waitFor();
@@ -79,6 +110,7 @@ try {
   await click(source, "Back to sharing");
   await click(source, "Close");
   await click(source, "Share lesson");
+  await source.getByRole("button", { name: "Print codes" }).waitFor();
   await source.pdf({ path: out + "/codes.pdf", format: "A4" });
   const sampleFile = await source
     .getByRole("link", { name: "Save file" })

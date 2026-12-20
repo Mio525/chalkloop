@@ -35,8 +35,19 @@ try {
       console.log(width, state, report.violations.length);
     };
     await audit("lesson");
+    await click("See the proof");
+    await audit("proof");
+    await click("Move the triangles");
+    await page
+      .getByRole("button", { name: "Move back", exact: true })
+      .waitFor();
+    await audit("rearranged");
+    await click("Back to lesson");
     await click("Next step");
     await audit("quiz");
+    await page.getByPlaceholder("Your answer").fill("25");
+    await click("Check answer");
+    await audit("hint");
     await click("Edit");
     await audit("editor");
     await click("Library");
@@ -45,7 +56,10 @@ try {
     await click("Scan");
     await audit("scanner");
     await click("Close");
-    await click("Try offline sharing");
+    await page.getByRole("button", { name: /^Try offline sharing/ }).click();
+    await page
+      .getByRole("button", { name: "Recover lesson", exact: true })
+      .waitFor();
     await audit("recovery");
     await context.close();
   }

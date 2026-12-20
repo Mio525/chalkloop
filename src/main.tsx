@@ -44,6 +44,8 @@ import {
   type Mark,
   type Step,
 } from "./lesson";
+import { Proof } from "./Proof";
+import { mathHint } from "./rearrange";
 import { Theorem, Dimensions } from "./Theorem";
 import { initialBook, libraryKey, newId, LibraryWriter } from "./library";
 import { encode } from "./pack";
@@ -52,20 +54,32 @@ import { Scan, Share } from "./Transfer";
 const colors = ["#fff", "#ffe94e", "#a0f9d0", "#ff9987", "#093b2e"];
 
 function Modal({
+  labelledBy,
   close,
   children,
 }: {
   close: () => void;
+  labelledBy?: string;
   children: ReactNode;
 }) {
   const d = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = d.current!;
+    const trigger = document.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
+    };
   }, []);
   return (
-    <dialog aria-label="Lesson tools" ref={d} onCancel={close}>
+    <dialog
+      aria-labelledby={labelledBy}
+      aria-label={labelledBy ? undefined : "Lesson tools"}
+      ref={d}
+      onCancel={close}
+    >
       <button className="close" aria-label="Close" onClick={close}>
         <X />
       </button>
@@ -155,11 +169,13 @@ function App() {
   const [answer, respond] = useState(""),
     [result, grade] = useState(""),
     [ready, setReady] = useState(location.protocol === "file:");
+  const [hint, giveHint] = useState("");
   const [error, warn] = useState("");
-  const [received, setReceived] = useState("");
+  // Two imports can produce identical status text. Each one gets its own timer.
+  const [received, setReceived] = useState<{ message: string } | null>(null);
   useEffect(() => {
     if (!received) return;
-    const timer = window.setTimeout(() => setReceived(""), 5500);
+    const timer = window.setTimeout(() => setReceived(null), 5500);
     return () => window.clearTimeout(timer);
   }, [received]);
   const { steps } = lesson,
@@ -276,6 +292,7 @@ function App() {
     select(i);
     respond("");
     grade("");
+    giveHint("");
     seek(replay ? 0 : 1);
     play(replay && !question);
     draw([]);
@@ -283,7 +300,7 @@ function App() {
     close();
   }
   function open(l: Lesson, i = -1, asStudent = false) {
-    setReceived("");
+    setReceived(null);
     setBook({
       ids: i < 0 ? [...ids, newId()] : ids,
       lessons: i < 0 ? [...lessons, l] : lessons,
@@ -419,6 +436,8 @@ function App() {
     );
   }
   function describe() {
+    if (modal === "rearrange" && lesson.triangle)
+      return <Proof sides={lesson.triangle} close={close} />;
     if (sharing)
       return (
         <Share
@@ -433,7 +452,7 @@ function App() {
         <Scan
           open={(l, message) => {
             open(l, -1, true);
-            setReceived(message);
+            setReceived({ message });
           }}
         />
       );
@@ -635,6 +654,20 @@ function App() {
       </button>
     </>
   );
+  const marked = steps[0].marks.length > 0 || !!steps[1]?.marks.length;
+  const proofButton =
+    watch && !locked && idx === 1 && lesson.triangle ? (
+      <button
+        className={marked ? "why-annotated" : "why"}
+        onClick={() => {
+          play(false);
+          seek(1);
+          show("rearrange");
+        }}
+      >
+        See the proof <ArrowRight />
+      </button>
+    ) : null;
   const libraryButton = (
     <button onClick={() => show("library")}>
       <BookOpen />
@@ -692,7 +725,7 @@ function App() {
             {received ? (
               <>
                 <Check />
-                {received}
+                {received.message}
               </>
             ) : ready ? (
               <>
@@ -769,6 +802,15 @@ function App() {
                 aria-label={[
                   step.name,
                   locked ? "" : step.note,
+                  lesson.triangle && idx >= 1 && !(locked && idx === 1)
+                    ? "Square areas: " +
+                      lesson.triangle[0] ** 2 +
+                      " plus " +
+                      lesson.triangle[1] ** 2 +
+                      " equals " +
+                      (lesson.triangle[0] ** 2 + lesson.triangle[1] ** 2) +
+                      "."
+                    : "",
                   lesson.triangle
                     ? "A right triangle with sides " +
                       lesson.triangle.join(" and ")
@@ -847,6 +889,7 @@ function App() {
                   />
                 )}
               </svg>
+              {!marked && proofButton}
               {!watch && (
                 <div className="toolbar row">
                   {[Pencil, Eraser, Type, Circle].map((Icon, i) => {
@@ -988,6 +1031,7 @@ function App() {
             {lesson.triangle && (
               <Dimensions sides={lesson.triangle} change={resizeTriangle} />
             )}
+            {marked && proofButton}
           </section>
           <aside>
             <h2>
@@ -999,21 +1043,60 @@ function App() {
             {watch && quiz && (
               <div className="question">
                 <h2>{quiz.prompt}</h2>
-                {locked ? (
+                {locked && hint ? (
+                  <>
+                    <p role="status" className="hint">
+                      {hint}
+                    </p>
+                    <div className="hint-actions">
+                      <button
+                        className="dark"
+                        onClick={() => {
+                          giveHint("");
+                          respond("");
+                          requestAnimationFrame(() =>
+                            document
+                              .querySelector<HTMLInputElement>(
+                                ".question input",
+                              )
+                              ?.focus(),
+                          );
+                        }}
+                      >
+                        Try again
+                      </button>
+                      <button
+                        className="outline"
+                        onClick={() => {
+                          giveHint("");
+                          grade("Solution");
+                          seek(1);
+                        }}
+                      >
+                        Show answer
+                      </button>
+                    </div>
+                  </>
+                ) : locked ? (
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
                       if (!answer.trim()) return;
-                      grade(
+                      const correct =
                         (mathQuiz && /^[0-9]+([.,][0-9]+)?$/.test(answer.trim())
                           ? String(Number(answer.trim().replace(",", ".")))
                           : answer.trim().normalize().toLowerCase()) ===
-                          quiz.answer.normalize().toLowerCase()
-                          ? "Correct!"
-                          : "Compare your answer",
-                      );
-                      seek(0);
-                      play(true);
+                        quiz.answer.normalize().toLowerCase();
+                      if (mathQuiz && !correct && lesson.triangle) {
+                        giveHint(mathHint(...lesson.triangle, answer));
+                        return;
+                      }
+                      grade(correct ? "Correct!" : "Compare your answer");
+                      const animate = !matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                      ).matches;
+                      seek(animate ? 0 : 1);
+                      play(animate);
                     }}
                   >
                     <input
@@ -1097,9 +1180,18 @@ function App() {
                 </button>
               </>
             )}
-            <button className="try" onClick={() => show("proof")}>
-              <ScanLine />
-              Try offline sharing
+            <button
+              className="try"
+              onClick={() => {
+                play(false);
+                show("proof");
+              }}
+            >
+              <QrCode />
+              <span>
+                Try offline sharing
+                <small>Hide one code. Recover the lesson.</small>
+              </span>
               <ChevronRight />
             </button>
             {!watch && (
@@ -1112,7 +1204,10 @@ function App() {
         </div>
       </main>
       {modal && (
-        <Modal close={close}>
+        <Modal
+          labelledBy={modal === "rearrange" ? "why-title" : undefined}
+          close={close}
+        >
           {describe()}
           {error && <p role="alert">{error}</p>}
         </Modal>
