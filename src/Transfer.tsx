@@ -16,6 +16,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { frames, Collector, decode, encode } from "./pack";
+import { sheetCodes } from "./sheet";
 import type { Lesson } from "./lesson";
 
 function tile(data: string) {
@@ -285,8 +286,8 @@ export function Share({
               <div className="web-address">mio525.github.io/chalkloop/</div>
               <h2>{title}</h2>
               <p>
-                Open Chalkloop once before going offline. Choose Scan and point
-                your camera at one square at a time. Collect any{" "}
+                Load Chalkloop before going offline. Choose Scan to open a photo
+                of this page or scan one code at a time. Collect any{" "}
                 <b>
                   {n - 1} of {n}
                 </b>{" "}
@@ -364,7 +365,15 @@ function read(
     { inversionAttempts: "dontInvert" },
   )?.data;
 }
-export function Scan({ open }: { open: (l: Lesson) => void }) {
+export function Scan({ open }: { open: (l: Lesson, message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const canceled = useRef(false);
+  useEffect(() => {
+    canceled.current = false;
+    return () => {
+      canceled.current = true;
+    };
+  }, []);
   const video = useRef<HTMLVideoElement>(null),
     collector = useRef(new Collector());
   const [active, start] = useState(false),
@@ -376,7 +385,10 @@ export function Scan({ open }: { open: (l: Lesson) => void }) {
         lesson = c.add(data);
       if (lesson) {
         start(false);
-        open(lesson);
+        open(
+          lesson,
+          "Recovered from " + c.need + " of " + (c.need + 1) + " codes",
+        );
         return true;
       }
       setProgress(c.parts.size + " of " + c.need + " collected");
@@ -453,8 +465,8 @@ export function Scan({ open }: { open: (l: Lesson) => void }) {
     <>
       <h2>Receive a lesson</h2>
       <p>
-        Scan one Chalkloop code at a time. You can skip any one code. Your
-        current lesson stays in your library.
+        Scan one code at a time, or open a clear photo of the whole sheet. You
+        can skip any one code.
       </p>
       {active && <video ref={video} playsInline muted />}
       <strong role="status">{progress}</strong>
@@ -462,6 +474,7 @@ export function Scan({ open }: { open: (l: Lesson) => void }) {
       <div className="row actions">
         <button
           className="dark"
+          disabled={busy}
           onClick={() => {
             report("");
             start(!active);
@@ -472,10 +485,11 @@ export function Scan({ open }: { open: (l: Lesson) => void }) {
         </button>
         <button
           className="outline"
+          disabled={busy}
           onClick={() => document.getElementById("files")?.click()}
         >
           <FolderOpen />
-          Open file or image
+          {busy ? "Reading…" : "Open file or image"}
         </button>
         <input
           hidden
@@ -486,32 +500,51 @@ export function Scan({ open }: { open: (l: Lesson) => void }) {
           onChange={async (e) => {
             const files = Array.from(e.target.files ?? []);
             e.target.value = "";
+            if (!files.length) return;
             start(false);
-            for (const file of files) {
-              try {
-                if (file.name.toLowerCase().endsWith(".loop")) {
-                  if (file.size > 400100) throw Error();
-                  open(decode((await file.text()).trim()));
-                  return;
+            setBusy(true);
+            report("Reading on this device…");
+            try {
+              for (const file of files) {
+                if (canceled.current) return;
+                try {
+                  if (file.name.toLowerCase().endsWith(".loop")) {
+                    if (file.size > 400100) throw Error();
+                    const lesson = decode((await file.text()).trim());
+                    if (!canceled.current) open(lesson, "Lesson file opened");
+                    return;
+                  }
+                  const bitmap = await createImageBitmap(file);
+                  try {
+                    if (canceled.current) return;
+                    let found = false;
+                    for (const code of sheetCodes(bitmap)) {
+                      found = true;
+                      if (accept(code)) return;
+                    }
+                    if (found) continue;
+                    const cv = document.createElement("canvas");
+                    const data =
+                      read(cv, bitmap, bitmap.width, bitmap.height) ??
+                      read(cv, bitmap, bitmap.width, bitmap.height, 0.85) ??
+                      read(cv, bitmap, bitmap.width, bitmap.height, 1.35);
+                    if (!data) throw Error();
+                    if (accept(data)) return;
+                  } finally {
+                    bitmap.close();
+                  }
+                } catch {
+                  report(
+                    "Could not read this file. Try a .loop file or a closer photo of one code.",
+                  );
                 }
-                const bitmap = await createImageBitmap(file);
-                const cv = document.createElement("canvas");
-                const data =
-                  read(cv, bitmap, bitmap.width, bitmap.height) ??
-                  read(cv, bitmap, bitmap.width, bitmap.height, 0.85) ??
-                  read(cv, bitmap, bitmap.width, bitmap.height, 1.35);
-                bitmap.close();
-                if (!data) throw Error();
-                if (accept(data)) return;
-              } catch {
-                report(
-                  "Could not read this file. Choose a .loop lesson or a clear image of one code.",
-                );
               }
+            } finally {
+              if (!canceled.current) setBusy(false);
             }
           }}
         />
-        {progress && (
+        {progress && !busy && (
           <button
             onClick={() => {
               collector.current = new Collector();

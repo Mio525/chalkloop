@@ -94,13 +94,40 @@ try {
   await click(source, "Close");
   if (process.env.PRINT_PROOF) {
     const proof = await page(1024, 768);
+    const { execFileSync } = await import("node:child_process");
+    // The shipped A4 sheet is measured on a 432 x 610 coordinate grid.
+    const ratio = ((297 / 25.4) * 240) / 610;
+    const crops = [
+      [46, 118],
+      [233, 118],
+      [46, 300],
+    ];
+    const px = (v) => String(Math.round(v * ratio));
+    crops.forEach(([x, y], i) =>
+      execFileSync("pdftoppm", [
+        "-png",
+        "-singlefile",
+        "-r",
+        "240",
+        "-x",
+        px(x - 13),
+        "-y",
+        px(y - 13),
+        "-W",
+        px(170),
+        "-H",
+        px(170),
+        "public/triangle.pdf",
+        out + "/tri" + i,
+      ]),
+    );
     for (let lost = 0; lost < 3; lost++) {
       // Start with a different triangle so the built-in example cannot mask an import failure.
       await proof.getByRole("slider", { name: "Side a" }).press("ArrowRight");
       await click(proof, "Scan");
       const files = [0, 1, 2]
         .filter((i) => i !== lost)
-        .map((i) => process.env.PRINT_PROOF + "/tri" + i + ".png");
+        .map((i) => out + "/tri" + i + ".png");
       await proof.locator("#files").setInputFiles(files[1]);
       await proof.getByText("1 of 2 collected").waitFor();
       await proof.locator("#files").setInputFiles(files[0]);
@@ -111,7 +138,9 @@ try {
       );
       await click(proof, "Share lesson");
       assert.equal(
-        await proof.getByRole("link", { name: "Save file" }).getAttribute("href"),
+        await proof
+          .getByRole("link", { name: "Save file" })
+          .getAttribute("href"),
         sampleFile,
       );
       await click(proof, "Close");
@@ -187,6 +216,31 @@ try {
   const originalFile = await p
     .getByRole("link", { name: "Save file" })
     .getAttribute("href");
+  if (process.env.PRINT_PROOF) {
+    const { execFileSync } = await import("node:child_process");
+    await p.pdf({ path: out + "/custom.pdf", format: "A4" });
+    execFileSync("pdftoppm", [
+      "-singlefile",
+      "-r",
+      "155",
+      "-jpeg",
+      out + "/custom.pdf",
+      out + "/custom-sheet",
+    ]);
+    const other = await page(390, 844);
+    await click(other, "Scan");
+    await other.locator("#files").setInputFiles(out + "/custom-sheet.jpg");
+    await other
+      .getByRole("heading", { name: "Geometry • Circle & line" })
+      .waitFor();
+    await click(other, "Share");
+    assert.equal(
+      await other.getByRole("link", { name: "Save file" }).getAttribute("href"),
+      originalFile,
+    );
+    console.log("PASS custom drawing through entire printed sheet, exact file");
+    await other.close();
+  }
   const custom = [];
   const count = await p.locator(".paper figure").count();
   assert.ok(count >= 3);
@@ -277,7 +331,7 @@ try {
   await cam.evaluate(() => (window.nextFrame = true));
   await cam.getByRole("heading", { name: "The Pythagorean theorem" }).waitFor();
   await cam.waitForFunction(() => !window.cameraStream.active);
-  for (const width of [320, 360, 768, 800, 1024, 1366]) {
+  for (const width of [320, 360, 768, 800, 801, 920, 1024, 1366]) {
     await cam.setViewportSize({ width, height: 820 });
     assert.equal(
       await cam.evaluate(() => document.documentElement.scrollWidth),
@@ -286,8 +340,15 @@ try {
     assert.ok(
       await cam.evaluate(() => {
         const a = document.querySelector(".help").getBoundingClientRect(),
-          b = document.querySelector(".bar .share").getBoundingClientRect();
-        return a.right <= b.left + 1;
+          b = document.querySelector(".bar .share").getBoundingClientRect(),
+          status = document
+            .querySelector(".bar .ready")
+            .getBoundingClientRect(),
+          bar = document.querySelector(".bar").getBoundingClientRect();
+        return (
+          a.right <= b.left + 1 &&
+          (innerWidth <= 800 || status.height < bar.height)
+        );
       }),
       "header collision at " + width,
     );

@@ -156,6 +156,12 @@ function App() {
     [result, grade] = useState(""),
     [ready, setReady] = useState(location.protocol === "file:");
   const [error, warn] = useState("");
+  const [received, setReceived] = useState("");
+  useEffect(() => {
+    if (!received) return;
+    const timer = window.setTimeout(() => setReceived(""), 5500);
+    return () => window.clearTimeout(timer);
+  }, [received]);
   const { steps } = lesson,
     step = steps[idx],
     quiz = step.quiz;
@@ -277,6 +283,7 @@ function App() {
     close();
   }
   function open(l: Lesson, i = -1, asStudent = false) {
+    setReceived("");
     setBook({
       ids: i < 0 ? [...ids, newId()] : ids,
       lessons: i < 0 ? [...lessons, l] : lessons,
@@ -421,7 +428,15 @@ function App() {
           replay={(l) => open(l, -1, true)}
         />
       );
-    if (modal === "scan") return <Scan open={(l) => open(l, -1, true)} />;
+    if (modal === "scan")
+      return (
+        <Scan
+          open={(l, message) => {
+            open(l, -1, true);
+            setReceived(message);
+          }}
+        />
+      );
     if (modal === "library")
       return (
         <>
@@ -674,7 +689,12 @@ function App() {
             <span>Help</span>
           </button>
           <span role="status" className="ready row">
-            {ready ? (
+            {received ? (
+              <>
+                <Check />
+                {received}
+              </>
+            ) : ready ? (
               <>
                 <Check />
                 Ready offline

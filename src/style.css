@@ -1204,3 +1204,12 @@ input[type="range"]::-moz-range-thumb {
     padding-bottom: calc(65px + env(safe-area-inset-bottom));
   }
 }
+@media (min-width: 801px) and (max-width: 946px) {
+  .bar .ready {
+    font-size: 0.84rem;
+    padding-right: 0.5rem;
+  }
+  .bar .share span {
+    display: none;
+  }
+}

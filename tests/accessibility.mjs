@@ -42,6 +42,9 @@ try {
     await click("Library");
     await audit("library");
     await click("Close");
+    await click("Scan");
+    await audit("scanner");
+    await click("Close");
     await click("Try offline sharing");
     await audit("recovery");
     await context.close();

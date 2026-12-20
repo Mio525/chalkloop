@@ -15,10 +15,14 @@ A final answer on the board can be easy to photograph and hard to learn from. Ch
 3. Choose **Try offline sharing**. One code is already hidden. Tap a second code to see why one is insufficient. Restore one, then choose **Recover lesson**. The app decodes the remaining QR images and compares the reconstructed lesson with the original.
 4. Choose **Replay copy** and advance twice. Try **25**. That's the area of the gold square. Try **5** for its side length.
 
+## Import a whole page
+
+Save [this simulated photo with one covered code](docs/covered-sheet.jpg) to your device. Change a side in the app, then select **Scan → Open file or image** and choose the photo. The recovered lesson starts at step one with lengths 3 and 4. All image processing runs on your device. No camera permission is needed to open a saved photo.
+
 ## Try a real transfer
 
 - Load the app on a second device before going offline. You can also save [the standalone HTML](https://mio525.github.io/chalkloop/Chalkloop.html) and transfer it by USB. The QR codes carry the data for a lesson. A compatible viewer is still required.
-- Print [the example sheet](https://mio525.github.io/chalkloop/triangle.pdf) or use **Share lesson** on the first device. Cover one code. Use **Scan** on the second device and aim at each remaining code separately. Allow camera access when prompted. If unavailable, import individual code images.
+- Print [the example sheet](https://mio525.github.io/chalkloop/triangle.pdf) or use **Share lesson** on the first device. Cover one code. Use **Scan** on the second device and aim at each remaining code separately. Allow camera access when prompted. Alternatively, open a clear photo of the page. If a code remains unreadable, take a closer photo of that code.
 - For a stronger test, use **Library → New lesson**. Give it a unique title, draw with the pen, add a step and write a question. Use **Watch** to try it, then share it and check your drawing on the other device. Export important work as .loop files. Local browser storage can be cleared or unavailable, especially for local files.
 
 ## Build and check
@@ -38,6 +42,8 @@ npm run preview
 
 Open the local URL printed by preview. For development use npm run dev. Offline caching applies to production builds. Deploy dist to an HTTPS static host. No secrets, accounts, database or server API are required.
 
+With Poppler's pdftoppm on your PATH, run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
+
 ## How a drawing survives a missing code
 
 - [Editor and player](src/main.tsx) store strokes, text and circles in a 1000 × 510 coordinate space. The player draws marks in order using SVG path lengths. Replay timing is synthesized, so pauses during writing do not extend the lesson.
@@ -45,6 +51,7 @@ Open the local URL printed by preview. For development use npm run dev. Offline 
 - [Geometry and validation](src/lesson.ts) simplify pointer paths. For a segment, keep the point farthest from the straight line if it is over 1.5 units away, then repeat on the two shorter segments. This reduces the number of coordinates.
 - [Transport](src/pack.ts) encodes UTF-8 JSON with raw DEFLATE. The file contains a version, checksum and base64 data. The QR encoder splits the compressed bytes into equal parts up to 288 bytes each, pads the last part and adds a spare. For two pieces A and B the spare is A XOR B. If A is missing, B XOR spare gives A because B XOR B is zero. The same idea works with more parts.
 - [Receiver](src/Transfer.tsx) scans locally, checks each packet, ignores duplicates and prevents mixed lesson IDs. It reconstructs the missing block, trims padding, checks the combined bytes, inflates with a size limit and validates the lesson. FNV-1a checksums flag accidental corruption only. They cannot authenticate a sender.
+- [Sheet reader](src/sheet.ts) marks high-contrast cells on a small grid, joins adjacent cells, then checks roughly square regions at several scales. The same collector receives codes from photos and the live camera. A partial scan can be completed with another photo.
 - [Offline build](cache.mjs) precaches the app shell and inlines the production JS, CSS and fonts into a second portable copy. Lesson data stays in browser storage unless exported by the user.
 
 ## Measured results and limitations
@@ -55,9 +62,9 @@ Open the local URL printed by preview. For development use npm run dev. Offline 
 
 Payload size excludes the viewer, base64, headers, padding, parity and QR overhead. The default example has two data blocks and one spare. Longer lessons can require more codes.
 
-The automated [transport tests](tests/pack.test.ts) rasterize QR codes and recover lessons in reverse order with every possible single omission. They cover Unicode, duplicates, corruption, mixed lessons and simplification. The [browser test](tests/ui.mjs) covers offline reload, standalone launch, editing, quiz feedback, a synthetic camera stream and code image imports. It also creates a two-step lesson with Unicode punctuation, a pen stroke, a circle and a question. It drops a data code and imports the remaining images in reverse order in an isolated offline browser profile. The two file exports must match byte for byte. It writes screenshots and PDF samples to test-results. Physical phone and printer testing and learning outcomes remain unverified.
+The automated [transport tests](tests/pack.test.ts) rasterize QR codes and recover lessons in reverse order with every possible single omission. They cover Unicode, duplicates, corruption, mixed lessons and simplification. The [browser test](tests/ui.mjs) covers offline reload, standalone launch, editing, quiz feedback, a synthetic camera stream and code image imports. It also creates a two-step lesson with Unicode punctuation, a pen stroke, a circle and a question. It drops a data code and imports the remaining images in reverse order in an isolated offline browser profile. The two file exports must match byte for byte. It writes screenshots and PDF samples to test-results. The [whole-sheet test](tests/sheets.mjs) uses four combinations of page rotation, resolution and JPEG quality. Each of the three codes is covered in turn. Chrome, Firefox and WebKit recovered the exact file in all 36 simulated cases. Physical phone and printer testing and learning outcomes remain unverified.
 
-A second missing packet means the scanner must wait for more data. Lessons above 9,216 compressed bytes use the file route. The editor limits lessons to 32 steps, 1,200 marks and 256,000 bytes of JSON. Frame one code at a time and avoid glare. The file importer expects a .loop file or individual QR images. A PDF is a print sheet. Camera support and permissions depend on browser and origin.
+A second missing packet means the scanner must wait for more data. Lessons above 9,216 compressed bytes use the file route. The editor limits lessons to 32 steps, 1,200 marks and 256,000 bytes of JSON. Frame one code at a time and avoid glare. The file importer expects a .loop file, photos of full sheets or individual QR images. A PDF is a print sheet. Camera support and permissions depend on browser and origin.
 
 Anyone with a copy can see the answer key. Use short, unambiguous practice answers. Grading ignores case and outer whitespace. The built-in question also accepts decimal points or commas and trailing zeros. It cannot evaluate equivalent expressions. Avoid personal information on shared devices. A device with no app and no connection needs the standalone file transferred first.
 
