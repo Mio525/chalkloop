@@ -60,7 +60,8 @@ import { tile } from "./codec";
 import { Scan, Share } from "./Transfer";
 import "./studio.css";
 
-import { Classroom, freshClass } from "./Classroom";
+import { Classroom } from "./Classroom";
+import { useClassSession, freshClass } from "./classSession";
 import { Ink, colors } from "./Ink";
 
 function Modal({
@@ -146,7 +147,7 @@ function App() {
     [saved, save] = useState(true);
   const { lessons, current, ids } = book,
     lesson = lessons[current];
-  const [session, setSession] = useState(freshClass);
+  const [session, setSession, protectedTab] = useClassSession();
   const launchClass = () => {
     play(false);
     show("class");
@@ -167,7 +168,9 @@ function App() {
         ids[current].startsWith("received:"),
     ),
     [focus, zoom] = useState(false),
-    [modal, show] = useState(location.hash === "#class" ? "class" : "");
+    [modal, show] = useState(
+      location.hash === "#class" || session.stage !== "start" ? "class" : "",
+    );
   const [past, undo] = useState<Lesson[]>([]),
     [future, redo] = useState<Lesson[]>([]);
   const [color, paint] = useState(0),
@@ -393,6 +396,8 @@ function App() {
     go(Math.min(i, l.steps.length - 1));
   }
   function commit(l: Lesson, i = idx) {
+    if (l.plan && (l.steps !== lesson.steps || l.title !== lesson.title))
+      l = { ...l, plan: undefined };
     // A pin points at the exact drawing. Clear it on edits that could move the target.
     if (l.reply && (l.steps !== lesson.steps || l.triangle !== lesson.triangle))
       l = { ...l, reply: undefined };
@@ -408,7 +413,11 @@ function App() {
     redo([]);
     // Editing a received lesson or a pinned reply must leave the source
     // available for question codes, even after the tab closes.
-    if (ids[current].startsWith("received:") || (lesson.reply && !l.reply)) {
+    if (
+      ids[current].startsWith("received:") ||
+      (lesson.reply && !l.reply) ||
+      (lesson.plan && !l.plan)
+    ) {
       setBook({
         ids: [...ids, "draft:" + newId()],
         lessons: [...lessons, l],
@@ -528,6 +537,13 @@ function App() {
         <Classroom
           session={session}
           set={setSession}
+          lessons={lessons}
+          protectedTab={protectedTab}
+          savePlan={(l) => {
+            open(l, -1, true);
+            setSession({ ...freshClass(), plan: l });
+            show("class");
+          }}
           open={(l) => open(l, -1, true)}
         />
       );
@@ -565,6 +581,7 @@ function App() {
           edit={(pin, note) => {
             const updated = {
               ...source,
+              plan: undefined,
               title: ("Reply · " + source.title.replace(/^Reply · /, "")).slice(
                 0,
                 80,
@@ -599,6 +616,7 @@ function App() {
       return (
         <Share
           initialTest={modal === "proof"}
+          teacher={!!lesson.plan}
           code={code}
           title={lesson.title}
           replay={(l) => open(l, -1, true)}
@@ -705,6 +723,12 @@ function App() {
       return (
         <>
           <h2>How Chalkloop works</h2>
+          <p>
+            In Class check, choose Create a check to write your own questions.
+            Library stores it as a lesson. Share it with another teacher, who
+            can scan it and choose Teach this check. Use Adapt to change
+            questions. Editing the drawing in Edit creates a separate lesson.
+          </p>
           <p>
             Try a second lesson with Scan → Try a damaged sheet. You can also
             open a photo there, or scan the codes on a printout.
@@ -887,7 +911,7 @@ function App() {
           return;
         }
         play(false);
-        if (frames(encode(lesson)).length !== 3) {
+        if (lesson.plan || frames(encode(lesson)).length !== 3) {
           show("share");
           return;
         }
@@ -1398,6 +1422,35 @@ function App() {
                   {idx + 1} of {steps.length}
                 </small>
               </h2>
+              {lesson.plan && session.stage === "start" && (
+                <div className="check-controls">
+                  <button
+                    className="outline full"
+                    onClick={() => {
+                      setSession({ ...freshClass(), plan: lesson });
+                      launchClass();
+                    }}
+                  >
+                    Teach this check
+                  </button>
+                  <small>Teacher copy · Includes both answers.</small>
+                  <button
+                    className="outline full"
+                    onClick={() =>
+                      open(
+                        {
+                          title: "Practice · " + lesson.title,
+                          steps: lesson.steps,
+                        },
+                        -1,
+                        true,
+                      )
+                    }
+                  >
+                    Open student copy
+                  </button>
+                </div>
+              )}
               {watch && quiz && (
                 <div className="question">
                   <h2>{quiz.prompt}</h2>

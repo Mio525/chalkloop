@@ -7,7 +7,15 @@ export type Mark = {
 };
 export type Quiz = { prompt: string; answer: string; why: string };
 export type Step = { name: string; note: string; marks: Mark[]; quiz?: Quiz };
+export type Check = { question: string; options: string[]; key: number };
+export type Plan = {
+  checks: [Check, Check];
+  prompts: string[];
+  why: string;
+  secondWhy: string;
+};
 export type Lesson = {
+  plan?: Plan;
   title: string;
   reply?: {
     step: number;
@@ -80,6 +88,39 @@ export function validate(x: Lesson) {
       x.steps.length < 3)
   )
     fail();
+  if (x.plan !== undefined) {
+    const p = x.plan;
+    if (
+      !p ||
+      x.title.length > 50 ||
+      x.triangle !== undefined ||
+      x.reply !== undefined ||
+      x.steps.length < 2 ||
+      !Array.isArray(p.checks) ||
+      p.checks.length !== 2 ||
+      !Array.isArray(p.prompts) ||
+      p.prompts.length !== 4 ||
+      !p.prompts.every((v) => isText(v, 160)) ||
+      !isText(p.why, 200) ||
+      !isText(p.secondWhy, 200)
+    )
+      fail();
+    for (const check of p.checks) {
+      if (
+        !check ||
+        !isText(check.question, 105) ||
+        !Number.isInteger(check.key) ||
+        check.key < 0 ||
+        check.key > 3 ||
+        !Array.isArray(check.options) ||
+        check.options.length !== 4 ||
+        !check.options.every((v) => isText(v, 22)) ||
+        new Set(check.options.map((v) => v.trim())).size !== 4
+      )
+        fail();
+    }
+    if (p.checks[0].question.trim() === p.checks[1].question.trim()) fail();
+  }
   if (x.reply !== undefined) {
     const p = x.reply;
     if (

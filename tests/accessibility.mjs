@@ -38,6 +38,9 @@ try {
     await audit("sheet");
     await click("Teach a class with one phone");
     await audit("class start");
+    await click("Create a check");
+    await audit("editor first question");
+    await click("Cancel");
     await click("Try six sample slips");
     await page.getByRole("button", { name: "Review 6 answers" }).waitFor();
     await audit("class marks");
@@ -48,6 +51,9 @@ try {
     await click("Read sample photo");
     await click("Review 6 answers");
     await audit("class result");
+    await click("Feedback cards");
+    await audit("class cards");
+    await click("Results");
     await click("Start a real session");
     await click("Close");
     await click("Tear off code 1");

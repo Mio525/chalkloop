@@ -62,7 +62,9 @@ for (const engine of process.argv.length > 2
       await p.locator("dialog select").first().selectOption(String(k));
       if (engine === "chrome") {
         const path = out + "/slips-" + k + ".pdf";
+        await p.emulateMedia({ media: "print" });
         await p.pdf({ path, format: "A4", printBackground: true });
+        await p.emulateMedia({ media: null });
         assert.match(
           execFileSync("pdfinfo", [path], { encoding: "utf8" }),
           /Pages:\s+1\b/,
@@ -101,6 +103,39 @@ for (const engine of process.argv.length > 2
         assert.match(report, /Changed to correct — 3/);
         assert.match(report, /Changed to incorrect — 1/);
       }
+      await click("Feedback cards");
+      assert.equal(await dialog.locator("article").count(), 6);
+      await dialog
+        .getByText(/Simulated/)
+        .first()
+        .waitFor();
+      if (engine === "chrome") {
+        if (!k) await shot("sample-cards");
+        const path = out + "/sample-feedback-" + k + ".pdf";
+        await p.emulateMedia({ media: "print" });
+        await p.pdf({ path, format: "A4", printBackground: true });
+        assert.match(
+          execFileSync("pdfinfo", [path], { encoding: "utf8" }),
+          /Pages:\s+1\b/,
+        );
+        await p.setViewportSize({ width: 794, height: 1123 });
+        assert.match(
+          await p.locator(".feedback-pages").innerText(),
+          /Simulated/,
+        );
+        assert.ok(
+          await p
+            .locator(".feedback-pages article")
+            .evaluateAll(
+              (cards) =>
+                cards.length === 6 &&
+                cards.every((c) => c.clientHeight >= c.scrollHeight - 1),
+            ),
+        );
+        await p.setViewportSize({ width: 390, height: 844 });
+        await p.emulateMedia({ media: null });
+      }
+      await click("Results");
       await click("Start a real session");
     }
     console.log(
@@ -133,6 +168,14 @@ for (const engine of process.argv.length > 2
       engine,
       "PASS two groups, same slot number, missing slips and separate reports",
     );
+    await p.reload();
+    await dialog.getByText("0 → 2 correct").waitFor();
+    await click("Feedback cards");
+    await shot("cards");
+    await dialog.getByText("Group 2 · Slip 1", { exact: true }).waitFor();
+    await click("Results");
+    p.once("dialog", (d) => d.accept());
+    await click("Finish and clear");
     if (engine !== "chrome") continue;
     await p.reload();
     await click("Start class check");

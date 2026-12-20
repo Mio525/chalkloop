@@ -30,25 +30,25 @@ import { PrintBatch, Slip, sampleMarks, samplePhoto, readPhoto } from "./Slip";
 import type { Lesson } from "./lesson";
 import { Ink } from "./Ink";
 import "./classroom.css";
-export const freshClass = () => ({
-  topic: 0,
-  round: 0,
-  group: 0,
-  groups: [emptyRows()],
-  demo: false,
-  stage: "start",
-  choice: -1,
-});
-type Session = ReturnType<typeof freshClass>;
+import { freshClass, type Session } from "./classSession";
+import { Support } from "./Support";
+import { PlanBuilder } from "./PlanBuilder";
+import { customTopic } from "./topics";
 const total = (values: number[]) => values.reduce((n, x) => n + x, 0);
 export function Classroom({
   session: s,
   set,
+  lessons,
+  savePlan,
+  protectedTab,
   open,
 }: {
   session: Session;
   set: Dispatch<SetStateAction<Session>>;
   open: (lesson: Lesson) => void;
+  lessons: Lesson[];
+  savePlan: (l: Lesson) => void;
+  protectedTab: boolean;
 }) {
   const change = (partial: Partial<Session>) =>
     set((prev) => ({ ...prev, ...partial }));
@@ -78,7 +78,12 @@ export function Classroom({
     el?.focus({ preventScroll: true });
     el?.closest("dialog")?.scrollTo(0, 0);
   }, [s.stage, s.round, s.group]);
-  const t = topics[s.topic],
+  const [editing, compose] = useState<"new" | "adapt">();
+  const plans = lessons.filter((l) => l.plan && !l.reply);
+  const index = s.plan
+    ? plans.findIndex((l) => JSON.stringify(l) === JSON.stringify(s.plan))
+    : -1;
+  const t = s.plan ? customTopic(s.plan) : topics[s.topic],
     r = s.round,
     q = t.checks[r],
     rows = s.groups.flat(),
@@ -111,7 +116,7 @@ export function Classroom({
     )
       return;
     clear();
-    set({ ...freshClass(), topic: s.topic });
+    set({ ...freshClass(), topic: s.topic, plan: s.plan });
   };
   const update = (answers: number[]) => {
     const groups = s.groups.map((group, j) =>
@@ -181,17 +186,19 @@ export function Classroom({
     </button>
   );
   const name =
-    s.stage === "start"
-      ? "One phone for the class"
-      : s.stage === "review"
-        ? "Check the marks"
-        : s.stage === "teach"
-          ? "Where to focus"
-          : s.stage === "result"
-            ? "What changed?"
-            : r
-              ? "Ask a new question"
-              : "Ask the first question";
+    s.stage === "support"
+      ? "Feedback cards"
+      : s.stage === "start"
+        ? "One phone for the class"
+        : s.stage === "review"
+          ? "Check the marks"
+          : s.stage === "teach"
+            ? "Where to focus"
+            : s.stage === "result"
+              ? "What changed?"
+              : r
+                ? "Ask a new question"
+                : "Ask the first question";
   const stats = (values: number[], key: number, opts: string[]) => (
     <div className="distribution">
       {values.map((n, i) => (
@@ -237,12 +244,27 @@ export function Classroom({
     "Unpaired — " + unpaired,
     "Blank and unclear answers omitted. Each pair uses the same group and slip number. Different questions, no causal inference. No names or photos included.",
   ].join("\n");
+  if (editing)
+    return (
+      <section className="classroom">
+        <PlanBuilder
+          source={editing === "adapt" ? t : undefined}
+          lessons={lessons}
+          cancel={() => compose(undefined)}
+          save={(l) => {
+            clear();
+            compose(undefined);
+            savePlan(l);
+          }}
+        />
+      </section>
+    );
   return (
     <section className="classroom">
-      <PrintBatch topic={s.topic} />
+      {s.stage !== "support" && <PrintBatch topic={t} />}
       <div hidden ref={samples}>
         {group.map((_, i) => (
-          <Slip key={i} id={i} marks={sampleMarks(s.topic, r, i)} />
+          <Slip key={i} id={i} marks={sampleMarks(t, r, i)} />
         ))}
       </div>
       <input
@@ -282,17 +304,45 @@ export function Classroom({
             <label>
               Choose a topic
               <select
-                value={s.topic}
+                value={s.plan ? "plan-" + index : s.topic}
                 disabled={busy}
-                onChange={(e) => change({ topic: +e.target.value })}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  change(
+                    v.startsWith("plan-")
+                      ? { plan: plans[+v.slice(5)] }
+                      : { topic: +v, plan: undefined },
+                  );
+                }}
               >
                 {topics.map((t, i) => (
                   <option key={i} value={i}>
                     {t.name}
                   </option>
                 ))}
+                {s.plan && index < 0 && (
+                  <option value="plan--1">{s.plan.title}</option>
+                )}
+                {plans.map((l, i) => (
+                  <option value={"plan-" + i} key={i}>
+                    {l.title} · My check {i + 1}
+                  </option>
+                ))}
               </select>
             </label>
+            <div className="plan-links">
+              <button disabled={busy} onClick={() => compose("new")}>
+                <Plus /> Create a check
+              </button>
+              <button disabled={busy} onClick={() => compose("adapt")}>
+                Adapt
+              </button>
+              {s.plan && (
+                <button disabled={busy} onClick={() => open(s.plan!)}>
+                  View lesson
+                </button>
+              )}
+            </div>
             <button
               className="dark full"
               disabled={busy}
@@ -323,7 +373,12 @@ export function Classroom({
       )}
       {s.stage === "question" && (
         <>
-          <div className="class-board">
+          <div
+            className={
+              "class-board" +
+              (q.options.some((o) => o.length > 4) ? " word-options" : "")
+            }
+          >
             <span>
               Question {r + 1} · Fill one circle on row {r + 1}
             </span>
@@ -575,6 +630,7 @@ export function Classroom({
               <p>
                 Correct answer · {letters[q.key]} · {q.options[q.key]}
               </p>
+              <p className="exit-why">{t.secondWhy}</p>
               <small>
                 {s.demo ? "These are simulated responses. " : ""}Bars count all
                 valid second answers. Only matching slips enter the comparison.
@@ -597,17 +653,30 @@ export function Classroom({
             >
               <Download /> Save summary
             </a>
-            <button className="dark" onClick={reset}>
+            <button className="dark" onClick={() => step("support")}>
+              Feedback cards <ArrowRight />
+            </button>
+            <button onClick={reset}>
               {s.demo ? "Start a real session" : "Finish and clear"}
             </button>
           </div>
         </>
       )}
+      {s.stage === "support" && (
+        <Support
+          t={t}
+          groups={s.groups}
+          demo={s.demo}
+          back={() => step("result")}
+        />
+      )}
       {error && <p role="alert">{error}</p>}
       {!s.demo && (
         <small className="class-foot">
-          No names or uploads. Responses stay in this tab until reset or reload.
-          Keep faces out of photos.
+          {protectedTab
+            ? "Reload keeps this session in this tab. Clear it before sharing the device."
+            : "Storage is unavailable. Reloading will lose these answers."}{" "}
+          Photos stay on this device. Keep faces out of photos.
         </small>
       )}
     </section>

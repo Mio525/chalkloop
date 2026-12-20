@@ -1,8 +1,17 @@
-import type { Lesson, Mark } from "./lesson";
+import {
+  validate,
+  type Check,
+  type Lesson,
+  type Mark,
+  type Plan,
+} from "./lesson";
 import { blank, uncertain, type Reading } from "./slips";
 export const letters = "ABCD";
-type Check = { question: string; options: string[]; key: number };
-type Topic = {
+export type Topic = {
+  secondWhy: string;
+  custom?: boolean;
+  hints?: string[];
+  challenge?: [string, string];
   name: string;
   checks: [Check, Check];
   ideas: [string, string][];
@@ -23,6 +32,18 @@ const label = (x: number, y: number, t: string, c = 0, size = 64): Mark => ({
 export const topics: Topic[] = [
   {
     name: "Right triangles",
+    hints: [
+      "",
+      "What units do you get from 5 × 12? The diagonal is a length.",
+      "If 169 tiles form a square, how many touch just one edge?",
+      "Is a straight shortcut as long as walking along both edges?",
+    ],
+    challenge: [
+      "A ladder reaches a window 8 m up. Its foot is 6 m from the wall. How long is the ladder? Draw the triangle.",
+      "Check · 6² + 8² = 100. A square with 100 tiles has 10 along one edge. The ladder is 10 m long.",
+    ],
+    secondWhy:
+      "A 5 by 12 field has diagonal √(25 + 144) = 13 m. Trace the shortcut, then compare it with walking along both edges.",
     checks: [
       {
         question:
@@ -74,6 +95,18 @@ export const topics: Topic[] = [
   },
   {
     name: "Adding fractions",
+    hints: [
+      "Are halves and thirds the same size? Try making equal pieces.",
+      "",
+      "Where are the extra pieces from the half metre?",
+      "Could the new ribbon be shorter than the original third?",
+    ],
+    challenge: [
+      "You mix ⅓ cup of oats with ¼ cup of seeds. How many cups in all? Draw equal pieces.",
+      "Check · A third is 4 twelfths and a quarter is 3 twelfths. The mixture fills 7/12 cup.",
+    ],
+    secondWhy:
+      "Cut the ribbon into sixths. One third is two sixths and one half is three sixths. Together they make five sixths.",
     checks: [
       {
         question: "You pour ½ cup and then ¼ cup. How much is in the bowl?",
@@ -123,6 +156,18 @@ export const topics: Topic[] = [
   },
   {
     name: "Discounts",
+    hints: [
+      "Is $12 the saving or the amount to pay?",
+      "Should a sale price be higher than the price tag?",
+      "",
+      "Does 20% mean $20 on every price tag?",
+    ],
+    challenge: [
+      "A $45 backpack is 20% off. You pay with $40. How much change do you get?",
+      "Check · One fifth of $45 is $9. You pay $36. Your change is $4.",
+    ],
+    secondWhy:
+      "A fifth of $60 is $12. That is the saving. Taking it away from $60 leaves $48 to pay.",
     checks: [
       {
         question: "A $40 backpack is 25% off. How much do you pay?",
@@ -172,8 +217,65 @@ export const topics: Topic[] = [
     reason: "Half of 18 is 9. Subtract 9 from 18.",
   },
 ];
+export function createPlan(title: string, plan: Plan, sketch?: Mark[]): Lesson {
+  const q = plan.checks[0];
+  const marks = sketch?.length
+    ? sketch
+    : q.options.flatMap((o, i) => [
+        label(54, 105 + i * 105, letters[i], 1, 60),
+        label(
+          160,
+          105 + i * 105,
+          o,
+          0,
+          Math.min(60, Math.floor(800 / Math.max(1, o.length))),
+        ),
+      ]);
+  return validate({
+    title,
+    plan,
+    steps: [
+      { name: "First question", note: q.question, marks },
+      {
+        name: "Reasoning",
+        note: plan.why,
+        marks: sketch?.length
+          ? []
+          : [line(2, 39, 124 + q.key * 105, 121, 124 + q.key * 105)],
+      },
+    ],
+  });
+}
+export function customTopic(l: Lesson): Topic {
+  const p = l.plan!;
+  return {
+    name: l.title,
+    custom: true,
+    checks: p.checks,
+    ideas: p.prompts.map((x, i) => [l.title + " · " + letters[i], x]),
+    drawing: l.steps[0].marks,
+    reveal: l.steps[1].marks,
+    why: p.why,
+    secondWhy: p.secondWhy,
+    quiz: "",
+    answer: "",
+    reason: "",
+  };
+}
 export function followUp(t: Topic, choice: number): Lesson {
   const [title, note] = t.ideas[choice];
+  if (t.custom)
+    return {
+      title,
+      steps: [
+        {
+          name: "Think aloud",
+          note: t.checks[0].question + " " + note,
+          marks: t.drawing,
+        },
+        { name: "Look again", note: t.why, marks: t.reveal },
+      ],
+    };
   return {
     title,
     steps: [

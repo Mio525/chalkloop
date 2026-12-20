@@ -4,7 +4,7 @@
 
 ## One teacher’s phone, up to 36 paper responses
 
-[Open Class check](https://mio525.github.io/chalkloop/#class) · [Triangle slips](docs/triangles.pdf) · [Fraction slips](docs/fractions.pdf) · [Discount slips](docs/discounts.pdf)
+[Open Class check](https://mio525.github.io/chalkloop/#class) · [Triangle slips](docs/triangles.pdf) · [Fraction slips](docs/fractions.pdf) · [Discount slips](docs/discounts.pdf) · [Printable trial record](docs/trial.pdf)
 
 A student writes **25** for the length of a missing side. How many others saw the area and stopped there? Chalkloop lets a teacher ask everyone, use a picture to discuss the mistake, and see who needs another explanation without requiring a phone or login for each learner. The teacher can load the app once or bring the standalone HTML file.
 
@@ -18,7 +18,20 @@ A student writes **25** for the length of a missing side. How many others saw th
 2. Use one set of six per group. Each learner fills one circle on row 1 in dark pencil. Photograph the slips together on a flat surface with all edges visible. Use **Open slip photo**. Verify against the paper and correct or clear uncertain marks. The camera roll may retain the photo. Keep faces and names out.
 3. Select **+ Group** for another set. Track the order on paper. The same number in a different group is a different slip. Before continuing, check the total for the whole class. Another photo in the same group replaces detected rows. The reader cannot determine who held a slip.
 4. Ask how people reasoned before picking an explanation. Chalkloop suggests the most frequent incorrect choice, flags ties and offers an extension if all are correct. Each topic has one diagram and four starting prompts. **Open mini-lesson** creates a replay that also works with the existing paper transfer.
-5. Keep the same slips and groups. Ask the second question and fill row 2. Use the group selector when reading each set. A conflicting readable first mark blocks automatic pairing. Results include changes in both directions for matched slips. Check the unpaired count. **Save summary** exports group totals without pictures, individual rows or names. Close and return in the same tab, or reset to clear. Reloading clears the class check. Lessons saved to Library stay in this browser.
+5. Keep the same slips and groups. Ask the second question and fill row 2. Use the group selector when reading each set. A conflicting readable first mark blocks automatic pairing. Results include changes in both directions for matched slips. Check the unpaired count. **Save summary** exports group totals without pictures, individual rows or names. Choose **Feedback cards** to make a [paper follow-up](docs/sample-feedback.pdf) for each slip with a recorded answer. Fold the check under. A student who selected 169 for a length gets a question about the edge of a square. A student who got the diagonal right can try a ladder problem.
+6. Clear responses with **Finish and clear** before sharing the device. Where session storage works, live entries survive reloads in that tab. Photos and sample sessions are excluded. Browser restoration can preserve tabs. Library lessons persist separately. Treat any downloaded summary or printed feedback as private.
+
+### Write a check in another subject
+
+[English teacher sheet](docs/grammar-teacher.pdf) · [English slips](docs/grammar-slips.pdf) · [Teacher file](docs/grammar.loop)
+
+Try **Create a check** or **Adapt**. Give each question four distinct choices, select the correct answer and explain it. Write a prompt for each first answer, or keep the suggestions. Use the choices as your board or select the first drawing from a saved lesson. **Save check** adds it to Library. Adapt creates a new version when you change the content.
+
+For example, try “___ backpack is on the bus?” If someone chooses “who’s”, try substituting “who is” aloud. The follow-up, “___ coming to rehearsal?”, tests whether the same substitution works in a different sentence.
+
+- **For teachers** select **View lesson → Share**. The printed codes and file include the keys. In another copy of Chalkloop use **Scan**, then **Teach this check**. The English example needs two of three codes.
+- **For students** choose **Open student copy** or share the mini-lesson from the discussion. They include the first explanation and omit the check data. Read your own text and drawings before sharing. The viewer does not protect secrets or restrict who can read a file.
+- **For a field test** print the [one-page record](docs/trial.pdf) and triangle slips. Compare the time to verify a hand tally with the full photo workflow, including retries. Record missed and incorrect reads separately. Keep the filled record private.
 
 ### What the reader actually measured
 
@@ -93,13 +106,14 @@ npm run browsers
 node tests/return.mjs
 node tests/worksheet.mjs
 node tests/classroom.mjs
+node tests/teacher.mjs
 node tests/mobile.mjs
 npm run preview
 ~~~
 
 Open the local URL printed by preview. For development use npm run dev. Offline caching applies to production builds. Deploy dist to an HTTPS static host. No secrets, accounts, database or server API are required.
 
-With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. With the same utilities, run **node tests/classroom.mjs** to exercise class mode. Set STRESS to 1 and run **node tests/classroom.mjs chrome** to generate the 96-image report in test-results/optics.json. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
+With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. With the same utilities, run **node tests/classroom.mjs** to exercise class mode. The [teacher test](tests/teacher.mjs) writes a new English check through the UI, drops the first QR, and compares the restored file byte for byte in another offline profile. It verifies the second question is absent from student exports, then checks two groups, missing responses, reloads, card printing in Chrome, and explicit clearing. Chrome, WebKit and Firefox passed. Set STRESS to 1 and run **node tests/classroom.mjs chrome** to generate the 96-image report in test-results/optics.json. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
 
 ## How a drawing survives a missing code
 
@@ -122,6 +136,7 @@ With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** t
 |---|---:|---:|---:|
 |Pythagorean theorem, legs 3 and 4|329 bytes|3|2|
 |Courtyard shortcut, drawn map and quiz|520 bytes|3|2|
+|English check, two questions and four prompts|424 bytes|3|2|
 
 Payload size excludes the viewer, base64, headers, padding, parity and QR overhead. The default example has two data blocks and one spare. Longer lessons can require more codes.
 

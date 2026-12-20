@@ -1,5 +1,5 @@
 import { choiceX, idX, rowY, type Reading, blank } from "./slips";
-import { letters, topics } from "./topics";
+import { letters, type Topic } from "./topics";
 import Reader from "./slips.worker?worker&inline";
 import { createPortal } from "react-dom";
 
@@ -60,8 +60,7 @@ export function Slip({ id, marks = [] }: { id: number; marks?: number[] }) {
   );
 }
 
-export function PrintBatch({ topic }: { topic: number }) {
-  const t = topics[topic];
+export function PrintBatch({ topic: t }: { topic: Topic }) {
   return createPortal(
     <article className="batch-print">
       <h1>Chalkloop · {t.name}</h1>
@@ -96,9 +95,10 @@ export function PrintBatch({ topic }: { topic: number }) {
   );
 }
 
-export function sampleMarks(topic: number, round: number, id: number) {
-  const [a, b] = topics[topic].checks;
-  const wrong = [1, 0, 1][topic],
+export function sampleMarks(topic: Topic, round: number, id: number) {
+  const [a, b] = topic.checks;
+  const wrong =
+      topic.name === "Right triangles" && a.key === 2 ? 1 : (a.key + 1) % 4,
     other = [0, 1, 2, 3].find((x) => x !== wrong && x !== a.key)!;
   return [
     [wrong, a.key, wrong, other, wrong, a.key][id],
@@ -149,7 +149,8 @@ export async function readPhoto(file: Blob) {
   // Enlarge small previews before sampling the alignment marks. Never
   // increase the dimensions of a full-resolution phone photo.
   const edge = Math.max(im.width, im.height);
-  const scale = edge < 700 ? Math.min(2, 1024 / edge) : Math.min(1, 1750 / edge);
+  const scale =
+    edge < 700 ? Math.min(2, 1024 / edge) : Math.min(1, 1750 / edge);
   canvas.width = Math.round(im.width * scale);
   canvas.height = Math.round(im.height * scale);
   const ctx = canvas.getContext("2d")!;

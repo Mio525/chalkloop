@@ -7,7 +7,14 @@ dialog:has(.classroom) {
   max-height: 94dvh;
   overscroll-behavior: contain;
 }
+.check-controls small {
+  display: block;
+  text-align: center;
+  margin: 0.54em 0;
+  color: #52617b;
+}
 .classroom {
+  overflow-wrap: anywhere;
   font-size: clamp(15px, 1.22vw, 18px);
   line-height: 1.35;
 }
@@ -83,6 +90,11 @@ dialog:has(.classroom) {
   display: block;
   font-size: 0.92em;
   font-weight: 650;
+}
+.classroom select,
+.classroom .class-split > div {
+  min-width: 0;
+  max-width: 100%;
 }
 .classroom select {
   display: block;
@@ -245,7 +257,7 @@ dialog:has(.classroom) {
 }
 .distribution > div {
   display: grid;
-  grid-template-columns: 4.4em 1fr 1.6em;
+  grid-template-columns: min(42%, 9em) 1fr 1.6em;
   align-items: center;
   gap: 10px;
   font-weight: 620;
@@ -469,5 +481,247 @@ dialog:has(.classroom) {
   }
   .classroom .teach + .class-actions {
     padding-top: 0.6em;
+  }
+}
+
+.plan-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 0.25em;
+  color: var(--ink);
+}
+.classroom .plan-links button {
+  font-size: 0.88em;
+  padding: 0.45em 0.5em;
+}
+.plan-links button:first-child {
+  margin-right: auto;
+}
+.plan-form {
+  margin: auto;
+  max-width: 40rem;
+}
+.plan-form .plan-track {
+  display: flex;
+  gap: 6px;
+  margin: 1em 0;
+}
+.plan-track i {
+  background: #e3e9f6;
+  height: 4px;
+  border-radius: 4px;
+  flex: 1;
+}
+.plan-track i.filled {
+  background: var(--ink);
+}
+.plan-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0.9em 0;
+  min-width: 0;
+}
+.plan-form legend {
+  font-size: 0.94em;
+  margin-bottom: 0.35em;
+  font-weight: 550;
+}
+.plan-form input:not([type="radio"]),
+.plan-form textarea {
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 430;
+  min-height: 44px;
+  margin: 0.3em 0;
+  padding: 0.56em 0.65em;
+  border: 1px solid #adb9cc;
+  border-radius: 0.5em;
+  color: #142240;
+}
+.plan-form textarea {
+  min-height: 4em;
+}
+.plan-form label {
+  margin-top: 0.6em;
+}
+.plan-option {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+}
+.plan-form .plan-option label {
+  display: flex;
+  margin: 0;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0 0.5em;
+  min-height: 44px;
+}
+.plan-form input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.plan-form .class-actions {
+  margin-top: 0.9em;
+}
+.classroom .exit-why {
+  font-size: 0.95em;
+}
+.feedback-pages {
+  display: none;
+}
+.feedback-set h3 {
+  grid-column: 1/-1;
+  margin: 1em 0 0.56em;
+  overflow-wrap: anywhere;
+}
+.feedback-set > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.78em;
+}
+.feedback-set article {
+  background: #eff4fc;
+  padding: 1.1em;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.feedback-set b {
+  color: var(--ink);
+  font-size: 0.83em;
+}
+.feedback-set h4 {
+  font: 560 1.3em var(--serif);
+  letter-spacing: -0.026em;
+  margin: 0.58em 0 0.33em;
+}
+.feedback-set article p {
+  margin: 0;
+}
+.support-list {
+  margin-bottom: 1.3em;
+}
+@media (max-width: 650px) {
+  .feedback-set > div {
+    grid-template-columns: 1fr;
+  }
+  .classroom .plan-option label {
+    padding: 0 0.1em;
+  }
+  .plan-form .plan-option input:not([type="radio"]) {
+    margin: 0.15em 0;
+  }
+}
+@media print {
+  body:has(.feedback-pages) #root {
+    display: none !important;
+  }
+  .feedback-pages {
+    display: block;
+    color: #142240;
+  }
+  .feedback-set {
+    break-inside: avoid;
+    break-after: page;
+    width: min(100%, 180mm);
+    margin: auto;
+  }
+  .feedback-set:last-child {
+    break-after: auto;
+  }
+  .feedback-set h3 {
+    margin: 0 0 5mm;
+    font-size: 15pt;
+  }
+  .feedback-set > div {
+    gap: 0;
+    grid-template-columns: 1fr 1fr;
+  }
+  .feedback-set article {
+    border: 1px dashed #66748d;
+    background: white;
+    padding: 4mm;
+    height: 72mm;
+    line-height: 1.22;
+    border-radius: 0;
+    font-size: 10pt;
+  }
+  .feedback-set article.dense {
+    font-size: 8.7pt;
+    line-height: 1.14;
+    padding: 3mm;
+  }
+  .feedback-set .dense small {
+    font-size: 8.5pt;
+    margin-top: 1.4mm;
+    padding-top: 1.4mm;
+  }
+  .feedback-set h4 {
+    font-size: 13pt;
+    margin: 2mm 0;
+  }
+  .feedback-set small {
+    font-size: 9pt;
+    display: block;
+    border-top: 1px solid #bec6d3;
+    margin-top: 2.5mm;
+    padding-top: 2mm;
+  }
+  .batch-print section div {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2mm;
+    overflow-wrap: anywhere;
+  }
+  .batch-print section,
+  .batch-print h1 {
+    overflow-wrap: anywhere;
+  }
+}
+
+.classroom .feedback-set h3 {
+  margin: 1em 0 0.6em;
+}
+.classroom .feedback-set article {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.classroom .feedback-set article p {
+  margin-bottom: 0.6em;
+}
+.classroom .feedback-set article small {
+  border-top: 1px dashed #9aa9c2;
+  padding-top: 0.7em;
+  margin-top: auto;
+  color: #324566;
+}
+.class-board.word-options > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media screen and (max-width: 590px) {
+  .class-board.word-options > div {
+    grid-template-columns: 1fr;
+  }
+  .class-board.word-options > div span {
+    font-size: 1.17em;
+  }
+}
+@media print {
+  .feedback-pages .feedback-set article {
+    display: flex;
+    flex-direction: column;
+  }
+  .feedback-pages .feedback-set small {
+    border-top: 1px dashed #61718a;
+    margin-top: auto;
+    color: #172a4a;
+  }
+  .feedback-pages .feedback-set p {
+    margin: 0 0 1.5mm;
   }
 }

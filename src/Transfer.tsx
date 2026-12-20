@@ -164,11 +164,13 @@ function Recovery({
   );
 }
 export function Share({
+  teacher,
   initialTest,
   code,
   title,
   replay,
 }: {
+  teacher: boolean;
   initialTest: boolean;
   code: string;
   title: string;
@@ -229,6 +231,12 @@ export function Share({
   return (
     <>
       <h2>Share lesson</h2>
+      {teacher && (
+        <p>
+          <b>Teacher copy · Includes both answer keys.</b> For learners, close
+          this window and choose Open student copy.
+        </p>
+      )}
       <p>
         {title} · {atob(code.split(".")[2]).length.toLocaleString()} compressed
         bytes
@@ -303,7 +311,10 @@ export function Share({
             <div className={n > 4 ? "paper compact" : "paper"}>
               <h1>Chalkloop</h1>
               <div className="web-address">mio525.github.io/chalkloop/</div>
-              <h2>{title}</h2>
+              <h2>
+                {teacher ? "Teacher copy · " : ""}
+                {title}
+              </h2>
               <p>
                 Load Chalkloop before going offline. Choose Scan to open a photo
                 of this page or scan one code at a time. Collect any{" "}
@@ -355,7 +366,7 @@ export function Share({
         )}
         <a
           className="outline"
-          download="lesson.loop"
+          download={teacher ? "teacher-check.loop" : "lesson.loop"}
           href={"data:text/plain;charset=utf-8," + encodeURIComponent(code)}
         >
           <Download />
