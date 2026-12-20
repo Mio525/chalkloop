@@ -410,6 +410,67 @@ export function Scan({
     }
     return false;
   }
+  const [example, preview] = useState(false);
+  const sampleImage = "./courtyard.png";
+  async function importFiles(files: File[]) {
+    start(false);
+    setBusy(true);
+    report("Reading on this device…");
+    try {
+      for (const file of files) {
+        if (canceled.current) return;
+        try {
+          if (file.name.toLowerCase().endsWith(".loop")) {
+            if (file.size > 400100) throw Error();
+            const lesson = decode((await file.text()).trim());
+            if (!canceled.current) open(lesson, "Lesson file opened");
+            return;
+          }
+          const bitmap = await createImageBitmap(file);
+          try {
+            if (canceled.current) return;
+            let found = false;
+            for await (const code of sheetCodes(bitmap)) {
+              if (canceled.current) return;
+              found = true;
+              if (accept(code)) return;
+            }
+            if (found) continue;
+            const cv = document.createElement("canvas");
+            const data =
+              (await read(cv, bitmap, bitmap.width, bitmap.height)) ??
+              (await read(cv, bitmap, bitmap.width, bitmap.height, 0.85)) ??
+              (await read(cv, bitmap, bitmap.width, bitmap.height, 1.35));
+            if (canceled.current) return;
+            if (!data) throw Error();
+            if (accept(data)) return;
+          } finally {
+            bitmap.close();
+          }
+        } catch {
+          report(
+            "Could not read this file. Try a .loop file or a closer photo of one code.",
+          );
+        }
+      }
+    } finally {
+      if (!canceled.current) setBusy(false);
+    }
+  }
+  async function tryImage() {
+    setBusy(true);
+    try {
+      const response = await fetch(sampleImage);
+      if (!response.ok) throw Error();
+      const file = new File([await response.blob()], "worksheet.png", {
+        type: "image/png",
+      });
+      if (!canceled.current) await importFiles([file]);
+    } catch {
+      report("Could not load the example. Open a saved photo instead.");
+      setBusy(false);
+    }
+  }
   const receive = useRef(accept);
   useEffect(() => {
     receive.current = accept;
@@ -440,9 +501,33 @@ export function Scan({
         }
         v.srcObject = stream;
         await v.play();
+        let count = 0;
         async function tick() {
           if (done) return;
           if (v.readyState >= 2) {
+            // One wide shot can contain all the codes. Periodically inspect
+            // individual regions even when the single-code decoder keeps
+            // returning the same tab or cannot pick a target.
+            if (++count % 4 === 0 && typeof createImageBitmap === "function") {
+              try {
+                const snapshot = await createImageBitmap(v);
+                try {
+                  if (done) return;
+                  for await (const packet of sheetCodes(snapshot)) {
+                    if (done) return;
+                    if (receive.current(packet)) {
+                      stop();
+                      return;
+                    }
+                  }
+                } finally {
+                  snapshot.close();
+                }
+              } catch {
+                /* Continue single-code scanning if video snapshots fail. */
+              }
+              if (done) return;
+            }
             const data = await read(
               cv,
               v,
@@ -516,8 +601,8 @@ export function Scan({
       ) : (
         <>
           <p>
-            Scan a question QR or collect lesson codes one at a time. You can
-            also open a photo of the sheet.
+            Point at the sheet or a question code. If the camera stalls, move
+            closer and scan one tab at a time.
           </p>
           {active && <video ref={video} playsInline muted />}
           <strong role="status">{progress}</strong>
@@ -552,67 +637,7 @@ export function Scan({
                 const files = Array.from(e.target.files ?? []);
                 e.target.value = "";
                 if (!files.length) return;
-                start(false);
-                setBusy(true);
-                report("Reading on this device…");
-                try {
-                  for (const file of files) {
-                    if (canceled.current) return;
-                    try {
-                      if (file.name.toLowerCase().endsWith(".loop")) {
-                        if (file.size > 400100) throw Error();
-                        const lesson = decode((await file.text()).trim());
-                        if (!canceled.current)
-                          open(lesson, "Lesson file opened");
-                        return;
-                      }
-                      const bitmap = await createImageBitmap(file);
-                      try {
-                        if (canceled.current) return;
-                        let found = false;
-                        for await (const code of sheetCodes(bitmap)) {
-                          if (canceled.current) return;
-                          found = true;
-                          if (accept(code)) return;
-                        }
-                        if (found) continue;
-                        const cv = document.createElement("canvas");
-                        const data =
-                          (await read(
-                            cv,
-                            bitmap,
-                            bitmap.width,
-                            bitmap.height,
-                          )) ??
-                          (await read(
-                            cv,
-                            bitmap,
-                            bitmap.width,
-                            bitmap.height,
-                            0.85,
-                          )) ??
-                          (await read(
-                            cv,
-                            bitmap,
-                            bitmap.width,
-                            bitmap.height,
-                            1.35,
-                          ));
-                        if (canceled.current) return;
-                        if (!data) throw Error();
-                        if (accept(data)) return;
-                      } finally {
-                        bitmap.close();
-                      }
-                    } catch {
-                      report(
-                        "Could not read this file. Try a .loop file or a closer photo of one code.",
-                      );
-                    }
-                  }
-                } finally {
-                  if (!canceled.current) setBusy(false);
-                }
+                await importFiles(files);
               }}
             />
             <button
@@ -626,6 +651,36 @@ export function Scan({
             >
               Enter question code
             </button>
+            {!progress && !active && !busy && !example && (
+              <button
+                className="outline full"
+                onClick={() => {
+                  report("");
+                  preview(true);
+                }}
+              >
+                Try a damaged sheet
+              </button>
+            )}
+            {example && !progress && !active && (
+              <section className="scan-example">
+                <img
+                  src={sampleImage}
+                  alt="Sample sheet with the first code digitally covered"
+                />
+                <p>
+                  One tab is covered in this sample image. Read the other two to
+                  try a different lesson.
+                </p>
+                <button
+                  className="dark full"
+                  disabled={busy}
+                  onClick={tryImage}
+                >
+                  Read the two visible codes
+                </button>
+              </section>
+            )}
             {progress && !busy && (
               <button
                 onClick={() => {

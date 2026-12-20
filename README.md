@@ -8,6 +8,14 @@ A final answer on the board can be easy to photograph and hard to learn from. Ch
 
 ![A printed lesson with three tear-off QR tabs](docs/paper.png)
 
+## Try a lesson that isn't in the starting library
+
+Load the [viewer](https://mio525.github.io/chalkloop/) once. Wait for **Ready offline**, disconnect, then choose **Scan → Try a damaged sheet → Read the two visible codes**. The example is a [PNG with one code digitally covered](public/courtyard.png). It goes through the photo importer. The app reads the two remaining QR symbols to recover an editable map and question about walking across a courtyard. The sample image is bundled so the test can run offline.
+
+For an independent check, draw your own route in **Library → New lesson**. For a short lesson, **Paper → Save image** exports all three codes together. On a second device with Chalkloop already loaded, use **Scan → Open file or image**. Compare **Share → Save file** on the two devices. The [automated check](tests/worksheet.mjs) compares the exported text with [the source lesson](docs/courtyard.loop), then tests a stationary simulated camera, reopening the lesson and editing a separate copy.
+
+[Print the courtyard challenge](docs/courtyard.pdf) or [print the triangle challenge](docs/worksheet.pdf). Each has room to work with a pencil, even without the viewer. Wait for the app to finish loading before taking the viewer offline. The [portable HTML file](https://mio525.github.io/chalkloop/Chalkloop.html) can also travel by USB.
+
 ## Can you lose a code and keep the lesson?
 
 1. [Open Chalkloop](https://mio525.github.io/chalkloop/) and wait for **Ready offline**. On a fresh device, pull down on one tab or press **Tear off code 1**. The app decodes the two remaining images and checks what it recovered. Choose **Play recovered lesson**, then **Next step**. To go straight to the board, choose **Open lesson**. If a saved lesson is already open, choose **Paper** to try that lesson instead.
@@ -18,7 +26,7 @@ A final answer on the board can be easy to photograph and hard to learn from. Ch
 
     The white corner marks the right angle. Tap any colored square to see the calculation behind its area. Tap again to restore the equation. With a keyboard, Tab to a square, press Enter to explore and Escape to return. This works on the unmarked comparison step so it never covers a drawing.
 2. Select **See the proof**. Press **Move the triangles** or drag the slider by hand. The four triangles slide inside a fixed square without changing shape. A single gold square becomes two smaller squares with the same total area. Select **Back to lesson** or close the diagram.
-3. Move the sliders from 3 and 4 to 6 and 8. Doubling the lengths quadruples the areas. Select **Reset**. A changed triangle also changes the practice question's answer.
+3. Move the sliders from 3 and 4 to 6 and 8. Doubling the lengths quadruples the areas. Select **Reset**. A changed triangle also changes the practice question's answer. The sliders start a separate experiment so the source stays in Library. Drawings and tutor replies keep their original dimensions. Choose **Explore a fresh triangle** to change the lengths on a clean board.
 4. Choose **Try offline sharing**. One code is already hidden. Tap a second code to see why one is insufficient. Restore one, then choose **Recover lesson**. The app decodes the remaining QR images and compares the reconstructed lesson with the original.
 5. Choose **Replay copy** and advance twice. Try **25**. That's the area of the gold square. The hint leaves the solution hidden. Select **Try again** and enter **5** for its side length.
 
@@ -55,6 +63,7 @@ npm run accessibility
 npx playwright install firefox webkit
 npm run browsers
 node tests/return.mjs
+node tests/worksheet.mjs
 node tests/mobile.mjs
 npm run preview
 ~~~
@@ -83,10 +92,13 @@ With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** t
 |Example|Compressed payload|QR codes|Needed|
 |---|---:|---:|---:|
 |Pythagorean theorem, legs 3 and 4|329 bytes|3|2|
+|Courtyard shortcut, drawn map and quiz|520 bytes|3|2|
 
 Payload size excludes the viewer, base64, headers, padding, parity and QR overhead. The default example has two data blocks and one spare. Longer lessons can require more codes.
 
 The automated [transport tests](tests/pack.test.ts) rasterize QR codes and recover lessons in reverse order with every possible single omission. They cover Unicode, duplicates, corruption, mixed lessons and simplification. The [browser test](tests/ui.mjs) covers offline reload, standalone launch, editing, quiz feedback, a synthetic camera stream and code image imports. It also creates a two-step lesson with Unicode punctuation, a pen stroke, a circle and a question. It drops a data code and imports the remaining images in reverse order in an isolated offline browser profile. The two file exports must match byte for byte. It writes screenshots and PDF samples to test-results. The [whole-sheet test](tests/sheets.mjs) uses four combinations of page rotation, resolution and JPEG quality. Each of the three codes is covered in turn. Chrome, Firefox and WebKit recovered the exact file in all 36 simulated cases. Physical phone and printer testing and learning outcomes remain unverified.
+
+The [worksheet test](tests/worksheet.mjs) also decodes a newly exported image with one code covered, checks duplicate imports, then verifies that editing the received map leaves the original intact. To regenerate the example, run `npx tsx tests/courtyard.ts`, build the app and run the worksheet test with the environment variable GENERATE set to 1. Rebuild after updating the PNG and run the test again without GENERATE.
 
 The [question and reply test](tests/return.mjs) uses two isolated offline profiles. One sends the pin by QR. The other also opens the written code, adds a hint and returns two of three QR images. The first profile reloads the reply and tries the question again. Chrome, Firefox and WebKit passed. It also checks the shared-device path after the solution is visible.
 

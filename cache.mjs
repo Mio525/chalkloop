@@ -8,6 +8,7 @@ const files = [
   "index.html",
   "loop.svg",
   "triangle.pdf",
+  "courtyard.png",
   ...readdirSync("dist/assets").map((x) => "assets/" + x),
 ];
 const hash = createHash("sha256");
@@ -35,7 +36,13 @@ const html = read("dist/index.html", "utf8")
     /<script [^>]*src="\.\/([^"]+)"[^>]*><\/script>/,
     (_, p) =>
       '<script type="module">' +
-      read("dist/" + p, "utf8").replaceAll("</script", "<\\/script") +
+      read("dist/" + p, "utf8")
+        .replaceAll(
+          "./courtyard.png",
+          "data:image/png;base64," +
+            read("dist/courtyard.png").toString("base64"),
+        )
+        .replaceAll("</script", "<\\/script") +
       "</script>",
   )
   .replace(

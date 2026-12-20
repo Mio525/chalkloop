@@ -293,6 +293,9 @@
 .print-sheet:hover {
   background: #ffffff18;
 }
+.instructions .print-sheet {
+  display: inline-flex;
+}
 .print-sheet {
   font-size: clamp(14px, 1.05vw, 17px);
   color: #dfebff;
@@ -689,4 +692,111 @@
   .print-face:after {
     display: none;
   }
+}
+
+.instructions .print-sheet.save-image {
+  margin-left: 0.65em;
+}
+@media screen and (max-width: 365px) {
+  .instructions .print-sheet {
+    padding-inline: 0.43em;
+    font-size: 13px;
+  }
+}
+@media print {
+  .stock .leaf h1.long {
+    font-size: 3.2cqw;
+  }
+  .stock .leaf > div {
+    max-width: 47%;
+    flex-grow: 1;
+  }
+  .stock .assignment.compact {
+    font-size: 2.35cqw;
+  }
+  .stock .assignment.compact .work-lines {
+    height: 4.6cqw;
+  }
+}
+.paper-board {
+  font-family: Caveat, cursive;
+  font-weight: 700;
+}
+.leaf .no-board {
+  max-width: 36ch;
+  line-height: 1.25;
+}
+@media print {
+  .stock .leaf {
+    padding: 1.6cqw 0;
+  }
+  .stock .leaf svg {
+    height: 32cqw;
+    flex: none;
+  }
+  .stock .leaf h1 {
+    font-size: 5.6cqw;
+  }
+  .stock .leaf i {
+    font-size: 5cqw;
+  }
+  .stock .leaf h1.long {
+    font-size: 3.5cqw;
+  }
+  .stock .leaf p {
+    font-size: 2.6cqw;
+  }
+  .stock .leaf .no-board {
+    display: none;
+  }
+  .print-only {
+    font-size: 2.58cqw;
+    line-height: 1.22;
+    margin: 1.5cqw 0;
+    overflow-wrap: anywhere;
+  }
+  .assignment {
+    font-size: 2.85cqw;
+    margin: 0 0 3cqw;
+  }
+  .assignment b {
+    display: block;
+    margin-bottom: 0.65cqw;
+  }
+  .work-lines,
+  .work-lines:before {
+    height: 4.6cqw;
+    border-bottom: 1px solid #8894ab;
+  }
+  .work-lines:before {
+    display: block;
+    content: "";
+  }
+  .work-lines {
+    height: 9.2cqw;
+  }
+  .write-back {
+    margin-top: 1.8cqw;
+    font-size: 2.55cqw;
+  }
+  .write-back span {
+    height: 5cqw;
+  }
+}
+
+.scan-example {
+  width: 100%;
+  text-align: center;
+}
+.scan-example img {
+  display: block;
+  margin: auto;
+  width: min(100%, 320px);
+  border: 1px solid #bbc3d7;
+  border-radius: 8px;
+}
+.scan-example p {
+  font-size: 0.96rem;
+  line-height: 1.4;
+  margin: 12px auto;
 }

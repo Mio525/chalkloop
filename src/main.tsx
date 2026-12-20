@@ -1,5 +1,4 @@
 import {
-  memo,
   useState,
   useSyncExternalStore,
   useEffect,
@@ -61,7 +60,7 @@ import { tile } from "./codec";
 import { Scan, Share } from "./Transfer";
 import "./studio.css";
 
-const colors = ["#fff", "#ffe94e", "#a0f9d0", "#ff9987", "#093b2e"];
+import { Ink, colors } from "./Ink";
 
 function Modal({
   labelledBy,
@@ -97,65 +96,7 @@ function Modal({
     </dialog>
   );
 }
-const Ink = memo(function Ink({
-  m,
-  amount = 1,
-  remove,
-}: {
-  m: Mark;
-  amount?: number;
-  remove?: () => void;
-}) {
-  const [x, y] = m.p;
-  const props = {
-    className: remove ? "removable" : "",
-    onPointerDown: remove
-      ? (e: PointerEvent) => {
-          e.stopPropagation();
-          remove();
-        }
-      : undefined,
-  };
-  if (amount <= 0) return null;
-  if (m.r)
-    return (
-      <circle
-        {...props}
-        cx={x}
-        cy={y}
-        r={m.r * Math.min(1, amount * 1.3)}
-        fill={colors[m.c]}
-      />
-    );
-  if (m.t)
-    return (
-      <text
-        {...props}
-        x={x}
-        y={y}
-        fill={colors[m.c]}
-        fontSize={m.size}
-        opacity={Math.min(1, amount * 3)}
-      >
-        {m.t}
-      </text>
-    );
-  if (m.p.length === 2)
-    return <circle {...props} cx={x} cy={y} fill={colors[m.c]} r="4" />;
-  return (
-    <polyline
-      {...props}
-      points={m.p.join(" ")}
-      stroke={colors[m.c]}
-      fill="none"
-      strokeWidth="7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      pathLength="1"
-      strokeDasharray={amount < 1 ? amount + " 1" : undefined}
-    />
-  );
-});
+
 // Keep frame-by-frame updates in the board. Neither a pen sample nor a
 // playback tick needs to rebuild navigation, forms or the lesson list.
 function createSurface() {
@@ -214,7 +155,11 @@ function App() {
   const [idx, select] = useState(
       lesson.reply?.step ?? (lesson.triangle ? 1 : 0),
     ),
-    [watch, view] = useState(!!lesson.triangle || !!lesson.reply),
+    [watch, view] = useState(
+      !!lesson.triangle ||
+        !!lesson.reply ||
+        ids[current].startsWith("received:"),
+    ),
     [focus, zoom] = useState(false),
     [modal, show] = useState("");
   const [past, undo] = useState<Lesson[]>([]),
@@ -291,19 +236,31 @@ function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [modal]);
+  // A changed diagram can invalidate a saved pin, drawing or question code.
+  const plainTriangle = useMemo(
+    () =>
+      lesson.triangle &&
+      JSON.stringify(lesson) ===
+        JSON.stringify(triangleLesson(...lesson.triangle)),
+    [lesson],
+  );
+  function experiment(a: number, b: number, at = 1) {
+    const id = "experiment:" + newId();
+    setBook({
+      ids: [...ids, id],
+      lessons: [...lessons, triangleLesson(a, b)],
+      current: lessons.length,
+    });
+    undo([]);
+    redo([]);
+    setReceived(null);
+    view(true);
+    go(at);
+  }
   function resizeTriangle(a: number, b: number) {
-    if (!lesson.triangle) return;
-    const next = triangleLesson(a, b);
-    const oldQuiz = triangleLesson(...lesson.triangle).steps[2].quiz;
-    const revised = steps.map((s, i) =>
-      i === 2 && JSON.stringify(s.quiz) === JSON.stringify(oldQuiz)
-        ? { ...s, quiz: next.steps[2].quiz }
-        : s,
-    );
-    commit(
-      { ...lesson, triangle: [a, b], steps: revised },
-      idx === 2 ? 1 : idx,
-    );
+    const at = idx === 2 ? 1 : idx;
+    if (!ids[current].startsWith("experiment:")) experiment(a, b, at);
+    else commit(triangleLesson(a, b), at);
   }
   useLayoutEffect(() => {
     // A rapid reload may unload the document before a queued lock is granted.
@@ -398,11 +355,19 @@ function App() {
     close();
   }
   function open(l: Lesson, i = -1, asStudent = false) {
+    if (asStudent && i < 0) {
+      const raw = JSON.stringify(l);
+      i = lessons.findIndex(
+        (item, j) =>
+          !ids[j].startsWith("experiment:") && JSON.stringify(item) === raw,
+      );
+    }
+    if (i >= 0 && ids[i].startsWith("received:")) asStudent = true;
     setPaper(false);
     window.scrollTo(0, 0);
     setReceived(null);
     setBook({
-      ids: i < 0 ? [...ids, newId()] : ids,
+      ids: i < 0 ? [...ids, (asStudent ? "received:" : "") + newId()] : ids,
       lessons: i < 0 ? [...lessons, l] : lessons,
       current: i < 0 ? lessons.length : i,
     });
@@ -435,7 +400,17 @@ function App() {
     }
     undo([...past.slice(-39), lesson]);
     redo([]);
-    replace(l, i);
+    // Editing a received lesson or a pinned reply must leave the source
+    // available for question codes, even after the tab closes.
+    if (ids[current].startsWith("received:") || (lesson.reply && !l.reply)) {
+      setBook({
+        ids: [...ids, "draft:" + newId()],
+        lessons: [...lessons, l],
+        current: lessons.length,
+      });
+      go(Math.min(i, l.steps.length - 1));
+      setReceived({ message: "Editing a copy. Original in Library." });
+    } else replace(l, i);
     pick(tool);
   }
   function update(change: Partial<Step>) {
@@ -674,7 +649,14 @@ function App() {
                 onClick={() => open(l, i)}
               >
                 <FileText />
-                <span>{l.title}</span>
+                <span>
+                  {l.title}
+                  {ids[i].startsWith("experiment:")
+                    ? " · " + l.triangle?.join(" × ")
+                    : ids[i].startsWith("draft:")
+                      ? " · Edited copy"
+                      : ""}
+                </span>
                 {i === current && <Check />}
               </button>
               <small id={"count-" + i}>
@@ -707,6 +689,10 @@ function App() {
         <>
           <h2>How Chalkloop works</h2>
           <p>
+            Try a second lesson with Scan → Try a damaged sheet. You can also
+            open a photo there, or scan the codes on a printout.
+          </p>
+          <p>
             Choose Ask about this step to mark the board. A tutor with the same
             lesson can use Scan to open the question QR or enter its 12
             characters. Creating a reply keeps the original lesson. Editing the
@@ -715,14 +701,15 @@ function App() {
           <p>
             Paper turns a short lesson into a sheet with three tabs. Tear one
             off to test the remaining codes. For longer lessons, Paper opens the
-            full set of codes.
+            full set of codes. For a short lesson, Save image puts all three
+            codes in one picture.
           </p>
           <p>
-            In Watch, use the sliders beneath the triangle to change its sides.
-            Select the first step to replay from the beginning. Use Library to
-            create a lesson. In Edit, draw or place text. Select the pencil on
-            the current step to edit its caption. Each step adds to the board.
-            Erase a mark on the step that created it.
+            The triangle sliders start an experiment in Library. Your original
+            stays there too. Select the first step to replay from the beginning.
+            Use Library to create a lesson. In Edit, draw or place text. Select
+            the pencil on the current step to edit its caption. Each step adds
+            to the board. Erase a mark on the step that created it.
           </p>
           <p>
             Questions come before their step’s new marks. Watch to try one.
@@ -740,6 +727,16 @@ function App() {
               ? "This copy is ready offline."
               : "Keep the app open until offline setup finishes. If unavailable, use the standalone HTML."}
           </p>
+          {location.protocol !== "file:" && (
+            <p>
+              While online,{" "}
+              <a href="./Chalkloop.html" download="Chalkloop.html">
+                download the viewer
+              </a>{" "}
+              for another computer. Transfer the HTML file and open it in a
+              browser. Send your lesson separately.
+            </p>
+          )}
         </>
       );
     if (modal === "new" || modal === "title")
@@ -1316,9 +1313,17 @@ function App() {
                   </div>
                 )}
               </Surface>
-              {lesson.triangle && (
-                <Dimensions sides={lesson.triangle} change={resizeTriangle} />
-              )}
+              {lesson.triangle &&
+                (plainTriangle ? (
+                  <Dimensions sides={lesson.triangle} change={resizeTriangle} />
+                ) : (
+                  <button
+                    className="outline full"
+                    onClick={() => experiment(...lesson.triangle!)}
+                  >
+                    Explore a fresh triangle
+                  </button>
+                ))}
               {reply && (
                 <div className="reply-note">
                   <b>

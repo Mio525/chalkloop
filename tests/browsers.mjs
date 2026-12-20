@@ -31,6 +31,7 @@ for (const name of requested.length ? requested : Object.keys(engines)) {
           js: "application/javascript",
           css: "text/css",
           pdf: "application/pdf",
+          png: "image/png",
           svg: "image/svg+xml",
         }[file.split(".").pop()] || "application/octet-stream",
       );
@@ -145,11 +146,25 @@ for (const name of requested.length ? requested : Object.keys(engines)) {
       await p.reload();
       await p.getByRole("heading", { name: "Browser check" }).waitFor();
       await p.locator(".canvas polyline").waitFor();
+      await click("Scan");
+      await click("Try a damaged sheet");
+      await click("Read the two visible codes");
+      await p
+        .getByRole("heading", { name: "The courtyard shortcut" })
+        .waitFor();
+      await click("Share");
+      const href = await p
+        .getByRole("link", { name: "Save file" })
+        .getAttribute("href");
+      assert.equal(
+        decodeURIComponent(href.split(",")[1]),
+        readFileSync("docs/courtyard.loop", "utf8"),
+      );
       assert.deepEqual(errors, []);
       console.log(
         name,
         mode,
-        "PASS offline, recovery, quiz, QR images, drawing and persistence",
+        "PASS offline, recovery, quiz, QR images, drawing, persistence and courtyard import",
       );
     } catch (e) {
       failed = true;

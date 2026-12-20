@@ -96,13 +96,11 @@ for (const name of process.argv.length > 2
     await shot(teacher, "tutor");
     await click(teacher, "Close");
     await click(teacher, "Scan");
-    await teacher
-      .locator("#files")
-      .setInputFiles({
-        name: "phone.png",
-        mimeType: "image/png",
-        buffer: phoneScreen,
-      });
+    await teacher.locator("#files").setInputFiles({
+      name: "phone.png",
+      mimeType: "image/png",
+      buffer: phoneScreen,
+    });
     await teacher.getByText("A student has a question").waitFor();
     assert.deepEqual(await spot(teacher), position);
     await click(teacher, "Close");
@@ -174,6 +172,20 @@ for (const name of process.argv.length > 2
     await click(student, "Check answer");
     await student.getByText(/This spot is on the final solution/).waitFor();
     await student.locator(".target").waitFor();
+    await click(teacher, "Open lesson");
+    await click(teacher, "Explore a fresh triangle");
+    await teacher.getByLabel("Side a").press("ArrowRight");
+    await teacher.waitForFunction(
+      () =>
+        JSON.parse(localStorage.getItem("chalkloop.v1")).lessons[2]
+          ?.triangle[0] === 4,
+    );
+    await teacher.reload();
+    const changed = await teacher.evaluate(() =>
+      JSON.parse(localStorage.getItem("chalkloop.v1")),
+    );
+    assert.deepEqual(changed.lessons.slice(0, 2), stored.lessons);
+    assert.deepEqual(changed.lessons[2].triangle, [4, 4]);
     assert.deepEqual(errors, []);
     console.log(
       name,

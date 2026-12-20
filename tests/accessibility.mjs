@@ -88,6 +88,8 @@ try {
     await click("Close");
     await click("Scan");
     await audit("scanner");
+    await click("Try a damaged sheet");
+    await audit("sample image");
     await click("Close");
     await page.getByRole("button", { name: /^Try offline sharing/ }).click();
     await page

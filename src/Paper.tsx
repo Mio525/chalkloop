@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { ArrowDown, Play, Printer, RotateCcw, Scissors } from "lucide-react";
+import {
+  ArrowDown,
+  Download,
+  Play,
+  Printer,
+  RotateCcw,
+  Scissors,
+} from "lucide-react";
 import { frames } from "./pack";
 import { tile, restore } from "./codec";
 import type { Lesson } from "./lesson";
 import "./paper.css";
+import { Ink } from "./Ink";
+import { saveSheet } from "./sheetImage";
 
 // A construction plate derived from the same legs as the interactive board.
 function Diagram({ a, b }: { a: number; b: number }) {
@@ -111,6 +120,16 @@ export function Paper({
   const attempt = useRef(0);
   const size = atob(code.split(".")[2]).length;
   const sides = lesson.triangle;
+  const stop = lesson.steps.findIndex((s) => s.quiz);
+  const before = lesson.steps.slice(0, stop < 0 ? lesson.steps.length : stop);
+  const marks = before.flatMap((step) => step.marks);
+  const prompt = lesson.steps[stop]?.quiz?.prompt;
+  const task =
+    (sides ? "a = " + sides[0] + ", b = " + sides[1] + ". " : "") +
+    (prompt ||
+      before.find((s) => s.note)?.note ||
+      "Sketch what you expect to see in this lesson.");
+  const [exportError, setExportError] = useState(false);
   useEffect(() => {
     let done = false;
     Promise.all(frames(code).map(tile))
@@ -204,27 +223,43 @@ export function Paper({
               </div>
               {sides ? (
                 <Diagram a={sides[0]} b={sides[1]} />
-              ) : (
-                <svg viewBox="0 0 100 100" aria-hidden="true">
-                  <path
-                    stroke="#102e30"
-                    strokeWidth="4"
-                    fill="#f7d373"
-                    d="M18 22L50 9L86 32L84 76L45 91L12 64Z M18 22L45 49L86 32M45 49V91"
-                  />
+              ) : marks.length ? (
+                <svg
+                  className="paper-board"
+                  viewBox="0 0 1000 510"
+                  aria-hidden="true"
+                >
+                  <rect width="1000" height="510" fill="#173997" rx="16" />
+                  {marks.map((m, i) => (
+                    <Ink m={m} key={i} />
+                  ))}
                 </svg>
+              ) : (
+                <p className="no-board">
+                  {task.length > 125 ? task.slice(0, 122) + "…" : task}
+                </p>
               )}
             </div>
+            <section
+              className={
+                "print-only assignment" + (task.length > 145 ? " compact" : "")
+              }
+            >
+              <b>Try it on paper</b>
+              <div>{task}</div>
+              <div className="work-lines" />
+            </section>
             <div className="print-note">
               <span>Scan any two tabs</span>
               <span>{size} bytes</span>
             </div>
             <div className="print-only">
-              Load mio525.github.io/chalkloop/ before going offline. Choose Scan
-              and read the codes one at a time.
+              Open mio525.github.io/chalkloop/ online first. Once loaded, choose
+              Scan and read any two tabs.
               <div className="write-back">
                 <b>
-                  Stuck? Choose “Ask about this step” and write the code here.
+                  Write a question below or use “Ask about this step” for a
+                  code.
                 </b>
                 <div>
                   {Array.from({ length: 12 }, (_, i) => (
@@ -343,6 +378,21 @@ export function Paper({
             <Printer />
             Print this sheet
           </button>
+          <button
+            className="print-sheet save-image"
+            disabled={images.length !== 3}
+            onClick={() => {
+              setExportError(false);
+              void saveSheet(lesson.title, images).catch(() =>
+                setExportError(true),
+              );
+            }}
+          >
+            <Download /> Save image
+          </button>
+          {exportError && (
+            <p role="alert">Image unavailable. Try Print this sheet.</p>
+          )}
         </section>
       </div>
     </main>
