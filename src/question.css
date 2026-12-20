@@ -33,16 +33,16 @@ dialog:has(.slip) {
 .slip .privacy,
 .slip .before {
   font-size: 0.88rem;
-  color: #53665e;
+  color: #525f77;
   margin: 0.6rem 0;
 }
 .slip select {
   display: block;
   width: 100%;
   font-size: 1rem;
-  border: 1px solid #afbeb8;
+  border: 1px solid #9fadc8;
   background: white;
-  color: #112f29;
+  color: #14264b;
   font-weight: 500;
   margin-top: 0.44rem;
   padding: 0.7rem 0.35rem;
@@ -121,8 +121,8 @@ dialog:has(.slip) {
   flex-direction: column;
   align-items: center;
   margin: 0.8rem auto 1rem;
-  border-top: 1px dashed #96aaa1;
-  border-bottom: 1px dashed #96aaa1;
+  border-top: 1px dashed #97a5c2;
+  border-bottom: 1px dashed #97a5c2;
   padding: 0.6rem 0 0.95rem;
 }
 .stub-back img,

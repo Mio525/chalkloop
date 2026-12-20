@@ -10,7 +10,9 @@ const jobs = new Map<
 
 function submit(
   payload:
-    string | { pixels: Uint8ClampedArray; width: number; height: number },
+    | string
+    | { image: string }
+    | { pixels: Uint8ClampedArray; width: number; height: number },
 ) {
   return new Promise<string | undefined>((resolve, reject) => {
     if (!worker) {
@@ -50,7 +52,9 @@ function submit(
     const id = ++serial;
     worker.postMessage(
       { id, payload },
-      typeof payload === "string" ? [] : [payload.pixels.buffer],
+      typeof payload === "string" || "image" in payload
+        ? []
+        : [payload.pixels.buffer],
     );
     jobs.set(id, { resolve, reject });
   });
@@ -98,12 +102,20 @@ export async function restore(images: string[], original: string) {
   const collector = new Collector();
   const canvas = document.createElement("canvas");
   for (const url of images) {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const scan = (scale: number) =>
-      read(canvas, img, img.naturalWidth, img.naturalHeight, scale);
-    const data = (await scan(0.4)) ?? (await scan(1));
+    let data: string | undefined;
+    if (
+      typeof OffscreenCanvas !== "undefined" &&
+      typeof createImageBitmap === "function"
+    )
+      data = await submit({ image: url }).catch(() => undefined);
+    if (!data) {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const scan = (scale: number) =>
+        read(canvas, img, img.naturalWidth, img.naturalHeight, scale);
+      data = (await scan(0.4)) ?? (await scan(1));
+    }
     if (!data) throw Error("Could not read this code. Try again.");
     const lesson = collector.add(data);
     if (lesson) {

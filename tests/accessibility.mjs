@@ -42,6 +42,11 @@ try {
     await click("Reset sheet");
     await click("Open lesson");
     await audit("lesson");
+    if (width <= 800) {
+      await page.getByRole("button", { name: /Step 2 of 3, choose/ }).click();
+      await audit("step selector");
+      await click("Close");
+    }
     await click("Ask about this step");
     await audit("mark");
     await click("Make question code");

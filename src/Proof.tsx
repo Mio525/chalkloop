@@ -113,8 +113,8 @@ export function Proof({
             <g key={i}>
               <polygon
                 points={p.map(([x, y]) => xy(x) + "," + xy(y)).join(" ")}
-                fill="#235749"
-                stroke="#b5dfcf"
+                fill="#244894"
+                stroke="#afcbff"
                 strokeWidth="1.8"
                 strokeLinejoin="round"
               />
@@ -122,7 +122,7 @@ export function Proof({
                 cx={xy(p[0][0] * 0.56 + p[1][0] * 0.22 + p[2][0] * 0.22)}
                 cy={xy(p[0][1] * 0.56 + p[1][1] * 0.22 + p[2][1] * 0.22)}
                 r="4"
-                fill="#93cbbb"
+                fill="#9cc2ff"
               />
             </g>
           ))}

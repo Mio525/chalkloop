@@ -14,7 +14,7 @@
   min-height: 34px;
 }
 .board .why:hover {
-  background: #316457;
+  background: #294c9a;
   border-color: #d3eee3;
 }
 .board .why svg {
@@ -32,7 +32,7 @@ dialog:has(.proof) {
   grid-template-columns: 1.18fr 1fr;
 }
 .proof-art {
-  background: #10362f;
+  background: #132d67;
   color: white;
   padding: 1.7em 1.5em 1.2em;
   display: flex;
@@ -54,7 +54,7 @@ dialog:has(.proof) {
   white-space: nowrap;
 }
 .proof-track span:first-child {
-  color: #ffdb78;
+  color: #ffd060;
 }
 .proof-track input {
   margin: 0;
@@ -82,7 +82,7 @@ dialog:has(.proof) {
 .proof-caption {
   min-height: 8.7em;
   margin: 1em 0 0.45em;
-  color: #40594f;
+  color: #445377;
   line-height: 1.44;
 }
 .proof-formula {
@@ -104,7 +104,7 @@ dialog:has(.proof) {
   width: 1.1em;
 }
 .proof-story .proof-exit {
-  color: #40594f;
+  color: #445377;
   font-size: 0.94em;
 }
 @media (max-width: 730px) {
@@ -113,7 +113,7 @@ dialog:has(.proof) {
   }
   dialog:has(.proof) .close {
     color: white;
-    background: #254c42;
+    background: #193473;
     z-index: 1;
     padding: 0.54rem;
   }

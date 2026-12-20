@@ -1,17 +1,26 @@
 * {
   box-sizing: border-box;
 }
+@font-face {
+  font-family: Newsreader;
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2")
+    format("woff2");
+}
 :root {
+  --serif: Newsreader, Georgia, serif;
   font:
     clamp(15px, 1.3vw, 20px)/1.35 "DM Sans Variable",
     Arial,
     sans-serif;
-  color: #172e2a;
+  color: #142240;
   --paper: #fff;
-  --board: #143e36;
-  --ink: #10624f;
-  --line: 1px solid #d6dfda;
-  --muted: #536661;
+  --board: #132d67;
+  --ink: #173fbe;
+  --line: 1px solid #d8deeb;
+  --muted: #54627e;
   --gap: clamp(22px, 2.7vw, 44px);
   font-variant-numeric: tabular-nums;
 }
@@ -55,7 +64,7 @@ a {
 }
 button:hover,
 a:hover {
-  background: #eaf2ef;
+  background: #eaf0fc;
 }
 button:disabled {
   cursor: default;
@@ -68,7 +77,7 @@ svg {
   flex: none;
 }
 :focus-visible {
-  outline: 3px solid #167160;
+  outline: 3px solid #1749cb;
   outline-offset: 2px;
 }
 .skip {
@@ -86,7 +95,7 @@ svg {
   padding: 0.68rem 1rem;
 }
 .dark:hover {
-  background: #094c3e;
+  background: #103293;
 }
 .outline {
   border: var(--line);
@@ -163,8 +172,8 @@ h1 button {
   font-size: 1.2rem;
 }
 .switch {
-  border: 1px solid #e4ebe7;
-  background: #eef3f0;
+  border: 1px solid #d7deec;
+  background: #e7ecf6;
   padding: 0.18rem;
   border-radius: 0.6rem;
   gap: 0.15rem;
@@ -178,7 +187,7 @@ h1 button {
 }
 .switch button[aria-pressed="true"] {
   background: white;
-  color: #183c32;
+  color: #153eaf;
   box-shadow: 0 1px 3px #152e2226;
   border-radius: 0.4rem;
 }
@@ -187,7 +196,7 @@ h1 button {
   color: white;
 }
 .next:hover {
-  background: #094c3e;
+  background: #103293;
 }
 .layout {
   display: grid;
@@ -209,7 +218,7 @@ h1 button {
   display: block;
   background-image: radial-gradient(
     circle,
-    #c6e5d936 0.092cqw,
+    #c0d4ff42 0.092cqw,
     transparent 0.16cqw
   );
   background-size: 4cqw 4cqw;
@@ -250,7 +259,7 @@ h1 button {
   font-style: normal;
 }
 .playback {
-  background: #0c2f29;
+  background: #0f224d;
   padding: 1.12cqw 1.6cqw;
   font-size: clamp(14px, 2.11cqw, 23px);
   gap: 0.46cqw;
@@ -268,14 +277,14 @@ h1 button {
 .playback .play {
   border-radius: 50%;
   background: white;
-  color: #0c2f29;
+  color: #0f224d;
   width: 5.22cqw;
   height: 5.22cqw;
   min-width: 36px;
   min-height: 36px;
 }
 .playback .play:hover {
-  background: #dceee5;
+  background: #e0eaff;
 }
 .playback input,
 .dimensions input {
@@ -290,10 +299,10 @@ h1 button {
   font-size: 0.96em;
   padding: 0.38rem;
   color: white;
-  background: #0c2f29;
+  background: #0f224d;
 }
 .playback select option {
-  background: #0c2f29;
+  background: #0f224d;
 }
 .playback button:last-child {
   border-left: 1px solid #ffffff70;
@@ -384,7 +393,7 @@ small {
   letter-spacing: -0.038em;
 }
 .step b {
-  border: 1px solid #bbc9c2;
+  border: 1px solid #c6cfe1;
   display: grid;
   place-items: center;
   width: 2.1rem;
@@ -396,7 +405,7 @@ small {
   margin-top: -0.07rem;
 }
 .step[aria-current] {
-  color: #0c3329;
+  color: #132354;
   font-weight: 705;
 }
 .step[aria-current] b {
@@ -411,7 +420,7 @@ small {
   top: 3.78rem;
   bottom: -0.94rem;
   width: 2px;
-  background: #dbe4df;
+  background: #d8dfed;
   left: calc(1.55rem - 1px);
 }
 
@@ -429,17 +438,14 @@ small {
   font-weight: 465;
   margin-top: 0.64rem;
   white-space: pre-wrap;
-  color: #475c55;
+  color: #455477;
 }
 .step > svg {
   width: 1.04em;
   height: auto;
   margin-top: 0.06em;
 }
-.steps:focus-within {
-  overflow: visible;
-  max-height: none;
-}
+
 .next {
   margin-top: auto;
   font-size: 1.08rem;
@@ -468,7 +474,7 @@ small {
   margin: 0.5rem auto;
 }
 .toolbar {
-  background: #143e36;
+  background: #132d67;
   padding: 0.5rem;
   gap: 0.35rem;
   justify-content: center;
@@ -497,7 +503,7 @@ small {
   margin: 0 0.5rem;
 }
 .toolbar button[aria-pressed="true"]:not(.swatch) {
-  background: #287562;
+  background: #2556c8;
 }
 .focused section {
   position: fixed;
@@ -532,7 +538,7 @@ dialog {
   overflow-wrap: anywhere;
 }
 dialog::backdrop {
-  background: #0c282390;
+  background: #0716338f;
 }
 .close {
   position: absolute;
@@ -587,7 +593,7 @@ textarea {
 }
 
 .question {
-  background: #eaf3ee;
+  background: #e8efff;
   border-radius: 1rem;
   padding: 1rem;
   overflow-wrap: anywhere;
@@ -702,7 +708,7 @@ video {
   .bar {
     height: 62px;
     gap: 0;
-    border-bottom: 1px solid #dce5e0;
+    border-bottom: 1px solid #d8dfec;
   }
   .brand {
     padding: 0;
@@ -760,7 +766,7 @@ video {
     flex: 1;
     font-size: 0.78rem;
     font-weight: 650;
-    color: #566662;
+    color: #526080;
     padding: 0.25rem;
     gap: 0.18rem;
   }
@@ -967,11 +973,11 @@ video {
 }
 .proof-link {
   width: 100%;
-  background: #eaf3ee;
+  background: #e8efff;
   color: var(--board);
 }
 .proof-link:hover {
-  background: #dcece2;
+  background: #dfe9ff;
 }
 .proof-grid {
   display: grid;
@@ -1054,8 +1060,8 @@ h1 {
 }
 .dimensions input,
 .playback input {
-  --tone: #9cd7bf;
-  --track: #64827a;
+  --tone: #ffca51;
+  --track: #6076a1;
   appearance: none;
   background: linear-gradient(
       to right,
@@ -1068,7 +1074,7 @@ h1 {
 }
 .dimensions input {
   --tone: #237baa;
-  --track: #dbe2de;
+  --track: #d9dfee;
 }
 .dimensions label + label input {
   --tone: #ba5331;
@@ -1130,7 +1136,7 @@ input[type="range"]::-moz-range-thumb {
 @media print {
   .paper h1 {
     font-size: 19pt;
-    color: #10624f;
+    color: #173fbe;
     letter-spacing: -0.05em;
   }
   .paper h2 {

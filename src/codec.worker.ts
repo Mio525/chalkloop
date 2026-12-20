@@ -4,6 +4,34 @@ import jsQR from "jsqr";
 // Both the hosted viewer and the single-file viewer embed this worker.
 self.onmessage = async ({ data: { id, payload } }) => {
   try {
+    if (typeof payload === "object" && payload.image) {
+      // Decode the actual PNGs on the worker without forcing a synchronous
+      // GPU readback from the main document. Other browsers use read().
+      const bytes = Uint8Array.from(atob(payload.image.split(",")[1]), (c) =>
+        c.charCodeAt(0),
+      );
+      const bitmap = await createImageBitmap(
+        new Blob([bytes], { type: "image/png" }),
+      );
+      try {
+        const size = Math.round(bitmap.width * 0.3);
+        const ctx = new OffscreenCanvas(size, size).getContext("2d", {
+          willReadFrequently: true,
+        })!;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(bitmap, 0, 0, size, size);
+        const result = jsQR(
+          ctx.getImageData(0, 0, size, size).data,
+          size,
+          size,
+          { inversionAttempts: "dontInvert" },
+        )?.data;
+        self.postMessage({ id, result });
+      } finally {
+        bitmap.close();
+      }
+      return;
+    }
     if (typeof payload !== "string") {
       const { pixels, width, height } = payload;
       const text = jsQR(pixels, width, height, {

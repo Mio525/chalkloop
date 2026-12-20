@@ -1,5 +1,7 @@
 import {
+  memo,
   useState,
+  useSyncExternalStore,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -32,8 +34,10 @@ import {
   ArrowRight,
   Scissors,
   MapPin,
+  List,
+  FileText,
 } from "lucide-react";
-import "@fontsource-variable/dm-sans/index.css";
+
 import "./style.css";
 import {
   sample,
@@ -53,7 +57,9 @@ import { mathHint } from "./rearrange";
 import { Theorem, Dimensions, ExploreAreas } from "./Theorem";
 import { initialBook, libraryKey, newId, LibraryWriter } from "./library";
 import { encode, frames } from "./pack";
+import { tile } from "./codec";
 import { Scan, Share } from "./Transfer";
+import "./studio.css";
 
 const colors = ["#fff", "#ffe94e", "#a0f9d0", "#ff9987", "#093b2e"];
 
@@ -91,7 +97,7 @@ function Modal({
     </dialog>
   );
 }
-function Ink({
+const Ink = memo(function Ink({
   m,
   amount = 1,
   remove,
@@ -149,6 +155,47 @@ function Ink({
       strokeDasharray={amount < 1 ? amount + " 1" : undefined}
     />
   );
+});
+// Keep frame-by-frame updates in the board. Neither a pen sample nor a
+// playback tick needs to rebuild navigation, forms or the lesson list.
+function createSurface() {
+  let time = 1,
+    line: number[] = [];
+  const listeners = new Set<() => void>();
+  const emit = () => listeners.forEach((f) => f());
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    time: () => time,
+    line: () => line,
+    seek(value: number) {
+      if (value !== time) {
+        time = value;
+        emit();
+      }
+    },
+    draw(points: number[]) {
+      if (points !== line) {
+        line = points;
+        emit();
+      }
+    },
+  };
+}
+function Surface({
+  surface,
+  children,
+}: {
+  surface: ReturnType<typeof createSurface>;
+  children: (time: number, line: number[]) => ReactNode;
+}) {
+  const time = useSyncExternalStore(surface.subscribe, surface.time);
+  const line = useSyncExternalStore(surface.subscribe, surface.line);
+  return children(time, line);
 }
 function App() {
   const [book, setBook] = useState(initialBook),
@@ -174,10 +221,11 @@ function App() {
     [future, redo] = useState<Lesson[]>([]);
   const [color, paint] = useState(0),
     [tool, pick] = useState("Pen"),
-    [line, draw] = useState<number[]>([]),
     [point, place] = useState([0, 0]);
-  const [time, seek] = useState(1),
-    [playing, play] = useState(false),
+  const firstBook = useRef(book);
+  const [surface] = useState(createSurface);
+  const { seek, draw } = surface;
+  const [playing, play] = useState(false),
     [speed, rate] = useState(1);
   const [answer, respond] = useState(""),
     [result, grade] = useState(""),
@@ -201,11 +249,37 @@ function App() {
       ? [1350, 2050, 1100][idx]
       : Math.max(1800, Math.min(12000, step.marks.length * 600));
   const sharing = modal === "share" || modal === "proof";
-  const mathQuiz =
-    !!lesson.triangle &&
-    idx === 2 &&
-    JSON.stringify(quiz) ===
-      JSON.stringify(triangleLesson(...lesson.triangle).steps[2].quiz);
+  const mathQuiz = useMemo(
+    () =>
+      !!lesson.triangle &&
+      idx === 2 &&
+      JSON.stringify(quiz) ===
+        JSON.stringify(triangleLesson(...lesson.triangle).steps[2].quiz),
+    [lesson, idx, quiz],
+  );
+  // Prepare a short strip only after interaction stops. Longer lessons
+  // generate their codes progressively when the user opens Share.
+  useEffect(() => {
+    if (paper || !watch || modal || playing) return;
+    const timer = setTimeout(() => {
+      if (
+        document.hidden ||
+        lesson.steps.length > 6 ||
+        lesson.steps.some((s) => s.marks.length > 5)
+      )
+        return;
+      // Optional warming must never interrupt editing a file near its size limit.
+      let packets: string[];
+      try {
+        packets = frames(encode(lesson));
+      } catch {
+        return;
+      }
+      if (packets.length === 3)
+        for (const packet of packets) void tile(packet).catch(() => {});
+    }, 330);
+    return () => clearTimeout(timer);
+  }, [lesson, paper, watch, modal, playing]);
   const code = useMemo(
     () => (sharing || paper ? encode(lesson) : ""),
     [lesson, sharing, paper],
@@ -245,15 +319,21 @@ function App() {
         save(false);
       }
     };
-    if (navigator.locks) {
-      window.addEventListener("pagehide", persist, { once: true });
-      void navigator.locks.request(libraryKey, persist).catch(persist);
-      return () => {
-        window.removeEventListener("pagehide", persist);
-        pending = false;
-      };
-    }
-    persist();
+    window.addEventListener("pagehide", persist, { once: true });
+    // Coalesce rapid slider and pen changes, flushing immediately on exit.
+    const timer = window.setTimeout(
+      () => {
+        if (navigator.locks)
+          void navigator.locks.request(libraryKey, persist).catch(persist);
+        else persist();
+      },
+      book === firstBook.current ? 0 : 75,
+    );
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", persist);
+      pending = false;
+    };
   }, [book, writer]);
   useEffect(() => {
     if (
@@ -281,17 +361,21 @@ function App() {
     let id = 0,
       last = performance.now();
     const tick = (now: number) => {
-      const delta = ((now - last) * speed) / duration;
+      const delta = (Math.max(0, Math.min(now - last, 80)) * speed) / duration;
       last = now;
-      seek((t) => Math.min(1, t + delta));
-      id = requestAnimationFrame(tick);
+      const next = Math.min(1, surface.time() + delta);
+      seek(next);
+      if (next === 1) play(false);
+      else id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, [playing, duration, speed]);
-  useEffect(() => {
-    if (time >= 1) play(false);
-  }, [time]);
+  }, [playing, duration, speed, surface, seek]);
+  useLayoutEffect(() => {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", paper ? "#143795" : "#f8f9fc");
+  }, [paper]);
   function close() {
     show("");
     warn("");
@@ -547,6 +631,29 @@ function App() {
           }}
         />
       );
+    if (modal === "chapters")
+      return (
+        <>
+          <h2>Lesson steps</h2>
+          <div className="steps">
+            {steps.map((s, i) => (
+              <button
+                key={i}
+                className="step"
+                aria-current={i === idx ? "step" : undefined}
+                onClick={() => {
+                  go(i, true);
+                  window.scrollTo(0, 0);
+                }}
+              >
+                <b aria-hidden="true">{i + 1}</b>
+                <span>{s.name}</span>
+                {i === idx && <Check />}
+              </button>
+            ))}
+          </div>
+        </>
+      );
     if (modal === "library")
       return (
         <>
@@ -561,10 +668,18 @@ function App() {
           </p>
           {lessons.map((l, i) => (
             <div className="row item" key={i}>
-              <button onClick={() => open(l, i)}>
-                {l.title}
-                {i === current ? " •" : ""}
+              <button
+                aria-describedby={"count-" + i}
+                aria-current={i === current ? "true" : undefined}
+                onClick={() => open(l, i)}
+              >
+                <FileText />
+                <span>{l.title}</span>
+                {i === current && <Check />}
               </button>
+              <small id={"count-" + i}>
+                {l.steps.length} {l.steps.length === 1 ? "step" : "steps"}
+              </small>
               {i !== current && (
                 <button
                   aria-label={"Delete " + l.title}
@@ -844,18 +959,9 @@ function App() {
             aria-label="Chalkloop library"
             onClick={() => show("library")}
           >
-            <svg
-              viewBox="0 0 70 48"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="4.5"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                d="M41 16 51 7Q54 4 57 8L67 22Q69 25 65 28L51 40Q48 43 45 39L24 9Q21 5 18 8L4 20Q1 23 4 27L15 41Q18 44 21 41L30 32"
-              />
+            <svg viewBox="0 0 42 36" fill="currentColor" aria-hidden="true">
+              <path d="M1 18 11 1h11L12 18l10 17H11zM20 18 30 1h11L31 18l10 17H30z" />
+              <path fill="#ffb948" d="m20 18 10 17h11L31 18z" />
             </svg>
             Chalkloop
           </button>
@@ -872,7 +978,10 @@ function App() {
             <CircleHelp />
             <span>Help</span>
           </button>
-          <span role="status" className="ready row">
+          <span
+            role="status"
+            className={"ready row" + (received ? " notification" : "")}
+          >
             {received ? (
               <>
                 <Check />
@@ -937,258 +1046,276 @@ function App() {
             <div className="switch row">{modeControls}</div>
           </div>
           {!modal && error && <p role="alert">{error}</p>}
-          <div className="layout">
+          <div
+            className={watch ? "layout reading-mode" : "layout writing-mode"}
+          >
             <section>
-              <div className="board">
-                <svg
-                  className={"canvas " + (watch ? "watch" : tool)}
-                  role="img"
-                  viewBox="0 0 1000 510"
-                  aria-label={[
-                    step.name,
-                    locked ? "" : step.note,
-                    lesson.triangle && idx >= 1 && !(locked && idx === 1)
-                      ? "Square areas: " +
-                        lesson.triangle[0] ** 2 +
-                        " plus " +
-                        lesson.triangle[1] ** 2 +
-                        " equals " +
-                        (lesson.triangle[0] ** 2 + lesson.triangle[1] ** 2) +
-                        "."
-                      : "",
-                    lesson.triangle
-                      ? "A right triangle with sides " +
-                        lesson.triangle.join(" and ")
-                      : "",
-                  ].join(" ")}
-                  onPointerDown={capture}
-                  onPointerMove={(e) => {
-                    if (
-                      line.length &&
-                      line.length < 4094 &&
-                      e.currentTarget.hasPointerCapture(e.pointerId)
-                    )
-                      draw([
-                        ...(tool === "Circle" ? line.slice(0, 2) : line),
-                        ...xy(e),
-                      ]);
-                  }}
-                  onPointerCancel={() => draw([])}
-                  onPointerUp={(e) => {
-                    if (
-                      line.length &&
-                      e.currentTarget.hasPointerCapture(e.pointerId)
-                    ) {
-                      if (tool === "Circle") {
-                        add(disk([...line.slice(0, 2), ...xy(e)]));
-                        draw([]);
-                        return;
-                      }
-                      const p = simplify([...line, ...xy(e)]);
-                      add({
-                        c: color,
-                        p:
-                          p.length === 4 && p[0] === p[2] && p[1] === p[3]
-                            ? p.slice(0, 2)
-                            : p,
-                      });
-                      draw([]);
-                    }
-                  }}
-                >
-                  {lesson.triangle && (
-                    <Theorem
-                      sides={lesson.triangle}
-                      stage={locked ? idx - 1 : idx}
-                      time={locked ? 1 : time}
-                    />
-                  )}
-                  {steps.slice(0, idx + 1).map((s, i) => (
-                    <g key={i}>
-                      {s.marks.map((m, j) => (
-                        <Ink
-                          key={j}
-                          m={m}
-                          amount={
-                            i < idx
-                              ? 1
-                              : locked
-                                ? 0
-                                : Math.min(1, time * s.marks.length - j)
+              <Surface surface={surface}>
+                {(time, line) => (
+                  <div className="board">
+                    <svg
+                      className={"canvas " + (watch ? "watch" : tool)}
+                      role="img"
+                      viewBox="0 0 1000 510"
+                      aria-label={[
+                        step.name,
+                        locked ? "" : step.note,
+                        lesson.triangle && idx >= 1 && !(locked && idx === 1)
+                          ? "Square areas: " +
+                            lesson.triangle[0] ** 2 +
+                            " plus " +
+                            lesson.triangle[1] ** 2 +
+                            " equals " +
+                            (lesson.triangle[0] ** 2 +
+                              lesson.triangle[1] ** 2) +
+                            "."
+                          : "",
+                        lesson.triangle
+                          ? "A right triangle with sides " +
+                            lesson.triangle.join(" and ")
+                          : "",
+                      ].join(" ")}
+                      onPointerDown={capture}
+                      onPointerMove={(e) => {
+                        if (
+                          line.length &&
+                          line.length < 4094 &&
+                          e.currentTarget.hasPointerCapture(e.pointerId)
+                        )
+                          draw([
+                            ...(tool === "Circle" ? line.slice(0, 2) : line),
+                            ...xy(e),
+                          ]);
+                      }}
+                      onPointerCancel={() => draw([])}
+                      onPointerUp={(e) => {
+                        if (
+                          line.length &&
+                          e.currentTarget.hasPointerCapture(e.pointerId)
+                        ) {
+                          if (tool === "Circle") {
+                            add(disk([...line.slice(0, 2), ...xy(e)]));
+                            draw([]);
+                            return;
                           }
-                          remove={
-                            !watch && tool === "Eraser" && i === idx
-                              ? () =>
-                                  update({
-                                    marks: s.marks.filter((_, a) => a !== j),
-                                  })
-                              : undefined
+                          const p = simplify([...line, ...xy(e)]);
+                          add({
+                            c: color,
+                            p:
+                              p.length === 4 && p[0] === p[2] && p[1] === p[3]
+                                ? p.slice(0, 2)
+                                : p,
+                          });
+                          draw([]);
+                        }
+                      }}
+                    >
+                      {lesson.triangle && (
+                        <Theorem
+                          sides={lesson.triangle}
+                          stage={locked ? idx - 1 : idx}
+                          time={locked ? 1 : time}
+                        />
+                      )}
+                      {steps.slice(0, idx + 1).map((s, i) => (
+                        <g key={i}>
+                          {s.marks.map((m, j) => (
+                            <Ink
+                              key={j}
+                              m={m}
+                              amount={
+                                i < idx
+                                  ? 1
+                                  : locked
+                                    ? 0
+                                    : Math.max(
+                                        0,
+                                        Math.min(1, time * s.marks.length - j),
+                                      )
+                              }
+                              remove={
+                                !watch && tool === "Eraser" && i === idx
+                                  ? () =>
+                                      update({
+                                        marks: s.marks.filter(
+                                          (_, a) => a !== j,
+                                        ),
+                                      })
+                                  : undefined
+                              }
+                            />
+                          ))}
+                        </g>
+                      ))}
+                      {line.length > 0 && (
+                        <Ink
+                          m={
+                            tool === "Circle"
+                              ? disk(line)
+                              : { c: color, p: line }
                           }
                         />
-                      ))}
-                    </g>
-                  ))}
-                  {line.length > 0 && (
-                    <Ink
-                      m={tool === "Circle" ? disk(line) : { c: color, p: line }}
-                    />
-                  )}
-                </svg>
-                {reply && !(locked && reply.afterQuiz) && (
-                  <span
-                    aria-hidden="true"
-                    className="target"
-                    style={{
-                      left: (reply.x / 127) * 100 + "%",
-                      top: (reply.y / 127) * 51 + "cqw",
-                    }}
-                  />
-                )}
-                {!reply &&
-                  !marked &&
-                  proofButton &&
-                  lesson.triangle &&
-                  time === 1 &&
-                  !playing && <ExploreAreas sides={lesson.triangle} />}
-                {!reply && !marked && proofButton}
-                {!watch && (
-                  <div className="toolbar row">
-                    {[Pencil, Eraser, Type, Circle].map((Icon, i) => {
-                      const t = ["Pen", "Eraser", "Text", "Circle"][i];
-                      return (
+                      )}
+                    </svg>
+                    {reply && !(locked && reply.afterQuiz) && (
+                      <span
+                        aria-hidden="true"
+                        className="target"
+                        style={{
+                          left: (reply.x / 127) * 100 + "%",
+                          top: (reply.y / 127) * 51 + "cqw",
+                        }}
+                      />
+                    )}
+                    {!reply &&
+                      !marked &&
+                      proofButton &&
+                      lesson.triangle &&
+                      time === 1 &&
+                      !playing && <ExploreAreas sides={lesson.triangle} />}
+                    {!reply && !marked && proofButton}
+                    {!watch && (
+                      <div className="toolbar row">
+                        {[Pencil, Eraser, Type, Circle].map((Icon, i) => {
+                          const t = ["Pen", "Eraser", "Text", "Circle"][i];
+                          return (
+                            <button
+                              key={t}
+                              aria-pressed={tool === t}
+                              aria-label={t}
+                              title={
+                                [
+                                  "Draw",
+                                  "Erase a mark on this step",
+                                  "Tap the board to place text",
+                                  "Drag from the center to draw a filled circle",
+                                ][i]
+                              }
+                              onClick={() => {
+                                pick(t);
+                                play(false);
+                                seek(1);
+                              }}
+                            >
+                              <Icon />
+                            </button>
+                          );
+                        })}
+                        <i />
+                        {colors.slice(0, 4).map((c, i) => (
+                          <button
+                            key={c}
+                            className="swatch"
+                            aria-label={["White", "Yellow", "Mint", "Coral"][i]}
+                            aria-pressed={color === i}
+                            onClick={() => {
+                              paint(i);
+                              if (tool === "Eraser") pick("Pen");
+                            }}
+                          >
+                            <span style={{ backgroundColor: c }} />
+                          </button>
+                        ))}
+                        <i />
                         <button
-                          key={t}
-                          aria-pressed={tool === t}
-                          aria-label={t}
-                          title={
-                            [
-                              "Draw",
-                              "Erase a mark on this step",
-                              "Tap the board to place text",
-                              "Drag from the center to draw a filled circle",
-                            ][i]
-                          }
+                          aria-label="Undo"
+                          disabled={!past.length}
                           onClick={() => {
-                            pick(t);
-                            play(false);
-                            seek(1);
+                            redo([lesson, ...future]);
+                            undo(past.slice(0, -1));
+                            replace(past.at(-1)!);
                           }}
                         >
-                          <Icon />
+                          <Undo2 />
                         </button>
-                      );
-                    })}
-                    <i />
-                    {colors.slice(0, 4).map((c, i) => (
+                        <button
+                          aria-label="Redo"
+                          disabled={!future.length}
+                          onClick={() => {
+                            undo([...past, lesson]);
+                            redo(future.slice(1));
+                            replace(future[0]);
+                          }}
+                        >
+                          <Redo2 />
+                        </button>
+                      </div>
+                    )}
+                    <div className="playback row">
                       <button
-                        key={c}
-                        className="swatch"
-                        aria-label={["White", "Yellow", "Mint", "Coral"][i]}
-                        aria-pressed={color === i}
+                        aria-label="Previous step"
+                        disabled={!idx}
+                        onClick={() => go(idx - 1, watch)}
+                      >
+                        <SkipBack fill="currentColor" />
+                      </button>
+                      <button
+                        className="play"
+                        aria-label={playing ? "Pause" : "Replay step"}
+                        disabled={locked}
                         onClick={() => {
-                          paint(i);
-                          if (tool === "Eraser") pick("Pen");
+                          if (!playing && time >= 1) seek(0);
+                          play(!playing);
                         }}
                       >
-                        <span style={{ backgroundColor: c }} />
+                        {playing ? (
+                          <Pause fill="currentColor" />
+                        ) : (
+                          <Play fill="currentColor" />
+                        )}
                       </button>
-                    ))}
-                    <i />
-                    <button
-                      aria-label="Undo"
-                      disabled={!past.length}
-                      onClick={() => {
-                        redo([lesson, ...future]);
-                        undo(past.slice(0, -1));
-                        replace(past.at(-1)!);
-                      }}
-                    >
-                      <Undo2 />
-                    </button>
-                    <button
-                      aria-label="Redo"
-                      disabled={!future.length}
-                      onClick={() => {
-                        undo([...past, lesson]);
-                        redo(future.slice(1));
-                        replace(future[0]);
-                      }}
-                    >
-                      <Redo2 />
-                    </button>
+                      <button
+                        aria-label="Skip forward"
+                        disabled={locked || idx === steps.length - 1}
+                        onClick={() => {
+                          if (steps[idx + 1]?.quiz) zoom(false);
+                          go(idx + 1, watch);
+                        }}
+                      >
+                        <SkipForward fill="currentColor" />
+                      </button>
+                      <input
+                        type="range"
+                        style={
+                          {
+                            "--progress": (locked ? 0 : time * 100) + "%",
+                          } as React.CSSProperties
+                        }
+                        aria-label="Step position"
+                        min="0"
+                        max="1"
+                        step=".001"
+                        disabled={locked}
+                        value={locked ? 0 : time}
+                        onChange={(e) => {
+                          play(false);
+                          seek(+e.target.value);
+                        }}
+                      />
+                      <select
+                        aria-label="Playback speed"
+                        value={speed}
+                        onChange={(e) => rate(+e.target.value)}
+                      >
+                        {[0.5, 1, 1.5, 2].map((v) => (
+                          <option key={v} value={v}>
+                            {v.toFixed(1).replace("2.0", "2")}×
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        aria-label={
+                          focus ? "Close expanded board" : "Expand board"
+                        }
+                        disabled={locked}
+                        onClick={() => zoom(!focus)}
+                      >
+                        <Expand />
+                      </button>
+                    </div>
                   </div>
                 )}
-                <div className="playback row">
-                  <button
-                    aria-label="Previous step"
-                    disabled={!idx}
-                    onClick={() => go(idx - 1, watch)}
-                  >
-                    <SkipBack fill="currentColor" />
-                  </button>
-                  <button
-                    className="play"
-                    aria-label={playing ? "Pause" : "Replay step"}
-                    disabled={locked}
-                    onClick={() => {
-                      if (!playing && time >= 1) seek(0);
-                      play(!playing);
-                    }}
-                  >
-                    {playing ? (
-                      <Pause fill="currentColor" />
-                    ) : (
-                      <Play fill="currentColor" />
-                    )}
-                  </button>
-                  <button
-                    aria-label="Skip forward"
-                    disabled={locked || idx === steps.length - 1}
-                    onClick={() => {
-                      if (steps[idx + 1]?.quiz) zoom(false);
-                      go(idx + 1, watch);
-                    }}
-                  >
-                    <SkipForward fill="currentColor" />
-                  </button>
-                  <input
-                    type="range"
-                    style={
-                      {
-                        "--progress": (locked ? 0 : time * 100) + "%",
-                      } as React.CSSProperties
-                    }
-                    aria-label="Step position"
-                    min="0"
-                    max="1"
-                    step=".001"
-                    disabled={locked}
-                    value={locked ? 0 : time}
-                    onChange={(e) => {
-                      play(false);
-                      seek(+e.target.value);
-                    }}
-                  />
-                  <select
-                    aria-label="Playback speed"
-                    value={speed}
-                    onChange={(e) => rate(+e.target.value)}
-                  >
-                    {[0.5, 1, 1.5, 2].map((v) => (
-                      <option key={v} value={v}>
-                        {v.toFixed(1).replace("2.0", "2")}×
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    aria-label={focus ? "Close expanded board" : "Expand board"}
-                    disabled={locked}
-                    onClick={() => zoom(!focus)}
-                  >
-                    <Expand />
-                  </button>
-                </div>
-              </div>
+              </Surface>
               {lesson.triangle && (
                 <Dimensions sides={lesson.triangle} change={resizeTriangle} />
               )}
@@ -1219,6 +1346,23 @@ function App() {
               )}
             </section>
             <aside>
+              {watch && (
+                <button
+                  className="chapters"
+                  onClick={() => show("chapters")}
+                  aria-label={`Step ${idx + 1} of ${steps.length}, choose a lesson step`}
+                >
+                  <List />
+                  Step {idx + 1} of {steps.length}
+                  <span aria-hidden="true">
+                    <i
+                      style={{
+                        transform: `scaleX(${(idx + 1) / steps.length})`,
+                      }}
+                    />
+                  </span>
+                </button>
+              )}
               <h2>
                 Lesson steps{" "}
                 <small>

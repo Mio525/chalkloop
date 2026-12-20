@@ -1,8 +1,8 @@
 import { memo, useState } from "react";
 import { RotateCcw } from "lucide-react";
-export const sky = "#91d7ff",
-  peach = "#ffa98c",
-  gold = "#ffdb78";
+export const sky = "#86ccff",
+  peach = "#ff926b",
+  gold = "#ffd060";
 
 function geometry(a: number, b: number) {
   const c = Math.hypot(a, b);
@@ -108,7 +108,7 @@ function Square({
         <rect width={side} height={side} fillOpacity=".93" strokeWidth="3.6" />
         <path
           d={d}
-          stroke="#0e3531"
+          stroke="#142d67"
           opacity=".46"
           strokeWidth="1.85"
           fill="none"
@@ -119,8 +119,8 @@ function Square({
         y={cy}
         dy=".34em"
         opacity={ramp(3 * t - 2)}
-        fontSize={Math.min(62,side*.52)}
-        fill="#0b2926"
+        fontSize={Math.min(62, side * 0.52)}
+        fill="#0f2049"
         stroke={color}
         strokeWidth="12"
         paintOrder="stroke"
@@ -164,7 +164,7 @@ export const Theorem = memo(function Theorem({
         d={`M${x} ${top}V${y}H${right}Z`}
         pathLength="1"
         strokeDasharray={u < 1 ? ramp(u * 1.4) + " 1" : undefined}
-        fill="#10352f"
+        fill="#163571"
         fillOpacity={u}
         stroke="white"
         strokeWidth="4.4"

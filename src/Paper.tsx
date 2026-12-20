@@ -1,63 +1,94 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import {
-  ArrowDown,
-  ArrowRight,
-  Play,
-  Printer,
-  RotateCcw,
-  Scissors,
-} from "lucide-react";
+import { ArrowDown, Play, Printer, RotateCcw, Scissors } from "lucide-react";
 import { frames } from "./pack";
 import { tile, restore } from "./codec";
 import type { Lesson } from "./lesson";
 import "./paper.css";
 
+// A construction plate derived from the same legs as the interactive board.
 function Diagram({ a, b }: { a: number; b: number }) {
-  const u = 205 / Math.max(2 * a + b, 2 * b + a);
-  const A = a * u,
-    B = b * u,
-    x = 116 - B / 2,
-    y = 115 + A / 2;
+  const unit = 238 / Math.max(2 * a + b, a + 2 * b);
+  const A = a * unit,
+    B = b * unit,
+    C = Math.hypot(A, B);
+  const x = 220 - B / 2,
+    y = 130 + A / 2,
+    top = y - A;
+  const angle = (-Math.atan2(b, a) * 180) / Math.PI;
+  const squares = [
+    { x: x - A, y: top, side: A, turn: 0, ink: "#6cb7ff" },
+    { x, y, side: B, turn: 0, ink: "#fc7848" },
+    { x, y: top, side: C, turn: angle, ink: "#ffcb49" },
+  ];
   return (
-    <svg viewBox="0 0 232 230" aria-hidden="true">
+    <svg viewBox="0 0 440 260" fill="none" stroke="#17254c" aria-hidden="true">
       <defs>
-        <pattern id="units" width={u} height={u} patternUnits="userSpaceOnUse">
-          <path
-            d={`M0 ${u}V0H${u}`}
-            fill="none"
-            stroke="#172f36"
-            strokeWidth=".85"
-          />
+        <pattern
+          id="etch"
+          width="3"
+          height="3"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(37)"
+        >
+          <path d="M0 0V3" strokeWidth=".74" opacity=".5" />
         </pattern>
       </defs>
-      {[
-        [x - A, y - A, A, 0, "#7db7db"],
-        [x, y, B, 0, "#ed8961"],
-        [
-          x,
-          y - A,
-          Math.hypot(A, B),
-          (-Math.atan2(b, a) * 180) / Math.PI,
-          "#f6ca59",
-        ],
-      ].map(([xx, yy, l, angle, color], i) => (
-        <g key={i} transform={`translate(${xx} ${yy}) rotate(${angle})`}>
-          <rect
-            width={l}
-            height={l}
-            fill={String(color)}
-            stroke="#1a3435"
-            strokeWidth="1.4"
-          />
-          <rect width={l} height={l} fill="url(#units)" />
-        </g>
-      ))}
+      <g strokeWidth=".9" opacity=".52">
+        <circle cx={x} cy={y} r={A} strokeDasharray="3 4" />
+        <path
+          d={`M16 ${top}H424M16 ${y}H424M${x} 5V255M${x + B} 5V255M${x - 0.35 * B} ${top - 0.35 * A}l${B * 1.68} ${A * 1.68}`}
+          strokeDasharray="5 4"
+        />
+        <path
+          d={`M${x - A * 1.21} ${y}a${A * 1.21} ${A * 1.21} 0 0 1 ${A * 1.21} ${-A * 1.21} M${x} ${y + B * 1.18}a${B * 1.18} ${B * 1.18} 0 0 0 ${B * 1.18} ${-B * 1.18}`}
+        />
+        <path d="M20 24h12m-6-6v12M408 24h12m-6-6v12M20 236h12m-6-6v12M408 236h12m-6-6v12" />
+      </g>
+      {squares.map(({ x, y, side, turn, ink }, i) => {
+        const lines = Array.from(
+          { length: Math.ceil(side / unit - 1e-6) - 1 },
+          (_, n) => (n + 1) * unit,
+        )
+          .map((v) => `M${v} 0V${side}M0 ${v}H${side}`)
+          .join("");
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${turn})`}>
+            <rect width={side} height={side} fill={ink} strokeWidth="1.7" />
+            <rect width={side} height={side} fill="url(#etch)" stroke="none" />
+            <path d={lines} strokeWidth=".9" opacity=".76" />
+          </g>
+        );
+      })}
       <path
-        d={`M${x} ${y - A}V${y}h${B}Z M${x} ${y - 8}h8v8`}
-        fill="none"
-        stroke="#183031"
-        strokeWidth="1.45"
+        d={`M${x} ${top}V${y}h${B}Z M${x} ${y - 9}h9v9`}
+        fill="#fffef9"
+        strokeWidth="1.8"
       />
+      {[
+        [x, top],
+        [x, y],
+        [x + B, y],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="3.1" fill="#162140" stroke="none" />
+      ))}
+      <g
+        fontFamily="Georgia,serif"
+        fontStyle="italic"
+        fontSize="26"
+        textAnchor="middle"
+        fill="#14244a"
+        stroke="none"
+      >
+        <text x={x - A - 19} y={y - A / 2 + 7}>
+          a
+        </text>
+        <text x={x + B + 19} y={y + B / 2 + 7}>
+          b
+        </text>
+        <text x={x + A + B + 17} y={top + A - B + 6}>
+          c
+        </text>
+      </g>
     </svg>
   );
 }
@@ -133,10 +164,8 @@ export function Paper({
     const y = Math.max(0, Math.min(105, e.clientY - origin.y)),
       x = Math.max(-20, Math.min(20, e.clientX - origin.x));
     const el = e.currentTarget;
-    el.style.setProperty("--dy", y + "px");
-    el.style.setProperty("--dx", x + "px");
-    el.style.setProperty("--twist", x * 0.36 + "deg");
     el.classList.add("pulling");
+    el.style.transform = `translate3d(${x}px,${y}px,0) rotate(${x * 0.29}deg)`;
   }
   function release(e: PointerEvent<HTMLButtonElement>, i: number) {
     const origin = pull.current;
@@ -144,16 +173,20 @@ export function Paper({
     pull.current = null;
     const el = e.currentTarget;
     el.classList.remove("pulling");
+    el.style.removeProperty("transform");
     if (e.type === "pointerup" && e.clientY - origin.y > 24) {
       void tear(i);
       return;
     }
-    el.removeAttribute("style");
   }
   return (
     <main className="desk" id="paper">
       <div className="desk-inner">
         <div className="stock">
+          <div className="pencil" aria-hidden="true">
+            <i />
+            <b />
+          </div>
           <article className="print-face">
             <div className="print-head">
               <span>Chalkloop</span>
@@ -183,7 +216,7 @@ export function Paper({
               )}
             </div>
             <div className="print-note">
-              <span>Scan any two in Chalkloop</span>
+              <span>Scan any two tabs</span>
               <span>{size} bytes</span>
             </div>
             <div className="print-only">
@@ -233,7 +266,15 @@ export function Paper({
         </div>
         <section className="instructions">
           <div aria-live="polite" aria-atomic="true">
-            <h2>
+            <h1
+              className={
+                copy || busy || error
+                  ? "result"
+                  : lesson.title.length > 32
+                    ? "name long"
+                    : "name"
+              }
+            >
               {copy
                 ? lesson.steps.length === 1
                   ? "Lesson recovered."
@@ -242,8 +283,8 @@ export function Paper({
                   ? "Try again."
                   : busy
                     ? "Reading the page…"
-                    : "Tear off a code."}
-            </h2>
+                    : lesson.title}
+            </h1>
             <p>
               {error ||
                 (copy
@@ -255,7 +296,7 @@ export function Paper({
                     " bytes match the original lesson."
                   : busy
                     ? "Reading only the two codes left on the sheet."
-                    : "These three tabs hold a whole lesson. Pull one down and see if the other two can still play it offline.")}
+                    : "Drag a tab down to tear it off. The other two can still replay the lesson offline.")}
             </p>
           </div>
           <div className="paper-actions">
@@ -290,7 +331,7 @@ export function Paper({
               </button>
             ) : (
               <button onClick={() => enter()}>
-                Open lesson <ArrowRight />
+                <Play fill="currentColor" /> Open lesson
               </button>
             )}
           </div>

@@ -14,6 +14,8 @@ A final answer on the board can be easy to photograph and hard to learn from. Ch
 
    ![An interactive triangle with squares of area 9, 16 and 25](docs/lesson.png)
 
+    On a phone, tap the step counter below the board to jump to a different step. The bottom bar keeps the library, worksheet, player, editor and scanner within reach.
+
     The white corner marks the right angle. Tap any colored square to see the calculation behind its area. Tap again to restore the equation. With a keyboard, Tab to a square, press Enter to explore and Escape to return. This works on the unmarked comparison step so it never covers a drawing.
 2. Select **See the proof**. Press **Move the triangles** or drag the slider by hand. The four triangles slide inside a fixed square without changing shape. A single gold square becomes two smaller squares with the same total area. Select **Back to lesson** or close the diagram.
 3. Move the sliders from 3 and 4 to 6 and 8. Doubling the lengths quadruples the areas. Select **Reset**. A changed triangle also changes the practice question's answer.
@@ -53,6 +55,7 @@ npm run accessibility
 npx playwright install firefox webkit
 npm run browsers
 node tests/return.mjs
+node tests/mobile.mjs
 npm run preview
 ~~~
 
@@ -63,8 +66,9 @@ With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** t
 ## How a drawing survives a missing code
 
 - [Tear-off worksheet](src/Paper.tsx) prints short lessons of up to 576 compressed bytes as three tabs. The missing tab is excluded before decoding. Longer lessons use the standard sharing panel.
-- [QR worker](src/codec.worker.ts) encodes and reads QR symbols off the main thread. When worker canvas export is unavailable, the worker sends a module matrix back to the page for drawing. The worker is bundled into the portable HTML.
+- [QR worker](src/codec.worker.ts) encodes and reads QR symbols off the main thread. When worker canvas export is unavailable, the worker sends a module matrix back to the page for drawing. For a tear-off, the worker reads the actual PNGs with OffscreenCanvas where supported. The fallback draws the images in the document and transfers their pixels for decoding. Both builds include the worker.
 - [Editor and player](src/main.tsx) store strokes, text and circles in a 1000 × 510 coordinate space. The player draws marks in order using SVG path lengths. Replay timing is synthesized, so pauses during writing do not extend the lesson.
+- [Mobile player](src/main.tsx) isolates frequent playback and pen updates in the board. A short delay combines rapid edits into one local save, with a synchronous flush on page exit. The [touch tests](tests/mobile.mjs) check five viewport sizes in Chromium and WebKit, including tab removal, changing steps, quiz retries and the bottom controls.
 - [Interactive geometry](src/Theorem.tsx) uses the leg lengths stored in the lesson. The viewer constructs the squares, grid and equations locally. The lesson contains the steps, quiz and any annotations, so the drawing code need only be downloaded once.
 - [Rearrangement proof](src/Proof.tsx) starts with four copies of the same triangle inside a square of side a + b. The four hypotenuses enclose a square because the two acute angles of a right triangle sum to 90°. Move one triangle, then slide its two neighbors. The remaining space is now two squares with sides a and b. The outer area and the four triangle areas are unchanged. The same two leg lengths already in the lesson drive this animation. [Geometry tests](tests/geometry.test.ts) check all 64 size pairs at 101 positions, including disjoint interiors, side lengths and bounds.
 - [Geometry and validation](src/lesson.ts) simplify pointer paths. For a segment, keep the point farthest from the straight line if it is over 1.5 units away, then repeat on the two shorter segments. This reduces the number of coordinates.
@@ -96,4 +100,4 @@ Anyone with a copy can see the answer key. Use short, unambiguous practice answe
 
 This Cosmo Hacks prototype was started December 19, 2026. OpenAI Codex proposed and screened ideas, generated the implementation, examples, tests, documentation and draft demo materials. OpenAI image generation supplied a UI concept. All interactive board graphics are rendered by the app. The prototype uses no AI service at runtime. The interactive proof, hints and offline importer run locally. The student participant tested the first interface, identified unclear phone navigation, called for a more mature visual design and suggested the Pythagorean theorem. Codex implemented that redesign. Design references included [Anthropic's frontend design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design) and [Vercel's interface guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines). [Impeccable](https://github.com/pbakaus/impeccable) and [Web Quality Skills](https://github.com/addyosmani/web-quality-skills) informed the interface, accessibility and performance review.
 
-Built with React, TypeScript, Vite, fflate, node-qrcode, jsQR, Lucide, DM Sans and Caveat via Fontsource. Tests use Playwright, axe-core and Node. See [third-party notices](public/THIRD-PARTY.txt).
+Built with React, TypeScript, Vite, fflate, node-qrcode, jsQR, Lucide, DM Sans, Newsreader and Caveat via Fontsource. Tests use Playwright, axe-core and Node. See [third-party notices](public/THIRD-PARTY.txt).
