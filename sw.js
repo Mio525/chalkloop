@@ -1,5 +1,5 @@
-const prefix='chalkloop:'+self.registration.scope+':',key=prefix+'037879f45d4dfcf4'
-self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(["index.html","loop.svg","triangle.pdf","assets/index-CPt83ky5.css","assets/index-DR2Owzl5.js"]))))
+const prefix='chalkloop:'+self.registration.scope+':',key=prefix+'5660c4539dad804d'
+self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(["index.html","loop.svg","triangle.pdf","assets/index-D3WqlO1u.css","assets/index-HJIF2ak2.js"]))))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
 for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==key)await caches.delete(k)
 await self.clients.claim()
