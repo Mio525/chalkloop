@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import QR from "qrcode";
-import jsQR from "jsqr";
+import { read, tile, restore } from "./codec";
 import {
   Printer,
   Download,
@@ -15,29 +14,10 @@ import {
   EyeOff,
   CheckCircle2,
 } from "lucide-react";
-import { frames, Collector, decode, encode } from "./pack";
+import { frames, Collector, decode } from "./pack";
 import { sheetCodes } from "./sheet";
 import type { Lesson } from "./lesson";
 
-// Allow progress and cancel controls to paint between CPU-heavy QR operations.
-const nextPaint = () =>
-  new Promise<void>((resolve) =>
-    requestAnimationFrame(() => setTimeout(resolve, 0)),
-  );
-
-function tile(data: string) {
-  const m = QR.create(data, { errorCorrectionLevel: "M" }).modules;
-  const cv = document.createElement("canvas");
-  cv.width = cv.height = (m.size + 8) * 10;
-  const ctx = cv.getContext("2d")!;
-  ctx.fillStyle = "white";
-  ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.fillStyle = "black";
-  for (let r = 0; r < m.size; r++)
-    for (let c = 0; c < m.size; c++)
-      if (m.get(r, c)) ctx.fillRect((c + 4) * 10, (r + 4) * 10, 10, 10);
-  return cv.toDataURL();
-}
 function Recovery({
   images,
   original,
@@ -59,28 +39,13 @@ function Recovery({
   async function recover() {
     setBusy(true);
     setError("");
-    const collector = new Collector();
-    const canvas = document.createElement("canvas");
     try {
-      for (const [i, url] of images.entries()) {
-        if (hidden.includes(i)) continue;
-        const img = new Image();
-        img.src = url;
-        await img.decode();
-        await nextPaint();
-        const data =
-          read(canvas, img, img.naturalWidth, img.naturalHeight, 0.5) ??
-          read(canvas, img, img.naturalWidth, img.naturalHeight);
-        if (!data) throw Error("Could not read code " + (i + 1) + ".");
-        const lesson = collector.add(data);
-        if (lesson) {
-          if (encode(lesson) !== original)
-            throw Error("The recovered bytes differ from the original.");
-          setResult(lesson);
-          return;
-        }
-      }
-      throw Error("Not enough codes to reconstruct this lesson.");
+      setResult(
+        await restore(
+          images.filter((_, i) => !hidden.includes(i)),
+          original,
+        ),
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Recovery failed.");
     } finally {
@@ -217,9 +182,9 @@ export function Share({
     async function generate() {
       const produced: string[] = [];
       for (const packet of packets) {
-        await nextPaint();
         if (canceled) return;
-        produced.push(tile(packet));
+        produced.push(await tile(packet));
+        if (canceled) return;
         setImages([...produced]);
       }
     }
@@ -399,25 +364,6 @@ export function Share({
     </>
   );
 }
-function read(
-  canvas: HTMLCanvasElement,
-  source: CanvasImageSource,
-  w: number,
-  h: number,
-  scale = 1,
-) {
-  const ratio = Math.min(scale, (1152 * scale) / Math.max(w, h));
-  canvas.width = Math.round(w * ratio);
-  canvas.height = Math.round(h * ratio);
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-  return jsQR(
-    ctx.getImageData(0, 0, canvas.width, canvas.height).data,
-    canvas.width,
-    canvas.height,
-    { inversionAttempts: "dontInvert" },
-  )?.data;
-}
 export function Scan({ open }: { open: (l: Lesson, message: string) => void }) {
   const [busy, setBusy] = useState(false);
   const canceled = useRef(false);
@@ -481,16 +427,17 @@ export function Scan({ open }: { open: (l: Lesson, message: string) => void }) {
         }
         v.srcObject = stream;
         await v.play();
-        function tick() {
+        async function tick() {
           if (done) return;
           if (v.readyState >= 2) {
-            const data = read(
+            const data = await read(
               cv,
               v,
               v.videoWidth,
               v.videoHeight,
               v.currentTime % 1 < 0.65 ? 1 : 0.8,
-            );
+            ).catch(() => undefined);
+            if (done) return;
             if (data && receive.current(data)) {
               stop();
               return;
@@ -571,16 +518,30 @@ export function Scan({ open }: { open: (l: Lesson, message: string) => void }) {
                   try {
                     if (canceled.current) return;
                     let found = false;
-                    for (const code of sheetCodes(bitmap)) {
+                    for await (const code of sheetCodes(bitmap)) {
+                      if (canceled.current) return;
                       found = true;
                       if (accept(code)) return;
                     }
                     if (found) continue;
                     const cv = document.createElement("canvas");
                     const data =
-                      read(cv, bitmap, bitmap.width, bitmap.height) ??
-                      read(cv, bitmap, bitmap.width, bitmap.height, 0.85) ??
-                      read(cv, bitmap, bitmap.width, bitmap.height, 1.35);
+                      (await read(cv, bitmap, bitmap.width, bitmap.height)) ??
+                      (await read(
+                        cv,
+                        bitmap,
+                        bitmap.width,
+                        bitmap.height,
+                        0.85,
+                      )) ??
+                      (await read(
+                        cv,
+                        bitmap,
+                        bitmap.width,
+                        bitmap.height,
+                        1.35,
+                      ));
+                    if (canceled.current) return;
                     if (!data) throw Error();
                     if (accept(data)) return;
                   } finally {

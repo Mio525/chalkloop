@@ -119,7 +119,7 @@ function Square({
         y={cy}
         dy=".34em"
         opacity={ramp(3 * t - 2)}
-        fontSize={Math.min(78, side * 0.65)}
+        fontSize={Math.min(62,side*.52)}
         fill="#0b2926"
         stroke={color}
         strokeWidth="12"
@@ -189,7 +189,7 @@ export const Theorem = memo(function Theorem({
         </text>
       </g>
       <g className="formula">
-        <g opacity={ramp(u * 4 - 3)} fontSize="98">
+        <g opacity={ramp(u * 4 - 3)} fontSize="91">
           {["a", "+", "b", "=", "c"].map((label, i) => (
             <text
               key={i}
@@ -199,14 +199,14 @@ export const Theorem = memo(function Theorem({
             >
               {label}
               {i % 2 === 0 && (
-                <tspan fontSize="51" dy="-40">
+                <tspan fontSize="46" dy="-35">
                   2
                 </tspan>
               )}
             </text>
           ))}
         </g>
-        <g opacity={ramp((t - 0.68) * 3.2)} fontSize={area > 99 ? 57 : 74}>
+        <g opacity={ramp((t - 0.68) * 3.2)} fontSize={area > 99 ? 53 : 66}>
           {[a * a, "+", b * b, "=", area].map((v, i) => (
             <text
               key={i}

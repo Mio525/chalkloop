@@ -34,6 +34,13 @@ try {
         ]);
       console.log(width, state, report.violations.length);
     };
+    await page.locator(".stub img").first().waitFor();
+    await audit("sheet");
+    await click("Tear off code 1");
+    await page.getByText("All 3 steps survived.").waitFor();
+    await audit("torn sheet");
+    await click("Reset sheet");
+    await click("Open lesson");
     await audit("lesson");
     await click("Explore square b, 16 square units");
     await audit("area");

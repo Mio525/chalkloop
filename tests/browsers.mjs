@@ -67,6 +67,11 @@ for (const name of requested.length ? requested : Object.keys(engines)) {
         await p.getByText("Ready offline", { exact: true }).waitFor();
       }
       await p.evaluate(() => document.fonts.ready);
+      await click("Tear off code 1");
+      await p.getByText("All 3 steps survived.").waitFor();
+      await click("Play recovered lesson");
+      await p.getByText("Recovered from 2 of 3 codes").waitFor();
+      console.log(name, mode, "tear-off recovery from remaining images PASS");
       assert.equal(
         await p.evaluate(() => document.documentElement.scrollWidth),
         390,

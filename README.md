@@ -6,11 +6,15 @@
 
 A final answer on the board can be easy to photograph and hard to learn from. Chalkloop lets a tutor share the intermediate drawings, short explanations and practice questions. A student with a copy of the app can receive and replay the lesson with no connection.
 
-![An interactive triangle with squares of area 9, 16 and 25](docs/lesson.png)
+![A printed lesson with three tear-off QR tabs](docs/paper.png)
 
 ## Can you lose a code and keep the lesson?
 
-1. [Open Chalkloop](https://mio525.github.io/chalkloop/) and wait for **Ready offline**. The example opens on the second step so you can compare the squares immediately. The white corner marks the right angle. Tap any colored square to see the calculation behind its area. Tap again to restore the equation. With a keyboard, Tab to a square, press Enter to explore and Escape to return. This works on the unmarked comparison step so it never covers a drawing.
+1. [Open Chalkloop](https://mio525.github.io/chalkloop/) and wait for **Ready offline**. On a fresh device, pull down on one tab or press **Tear off code 1**. The app decodes the two remaining images and checks what it recovered. Choose **Play recovered lesson**, then **Next step**. To go straight to the board, choose **Open lesson**. If a saved lesson is already open, choose **Paper** to try that lesson instead.
+
+   ![An interactive triangle with squares of area 9, 16 and 25](docs/lesson.png)
+
+    The white corner marks the right angle. Tap any colored square to see the calculation behind its area. Tap again to restore the equation. With a keyboard, Tab to a square, press Enter to explore and Escape to return. This works on the unmarked comparison step so it never covers a drawing.
 2. Select **See the proof**. Press **Move the triangles** or drag the slider by hand. The four triangles slide inside a fixed square without changing shape. A single gold square becomes two smaller squares with the same total area. Select **Back to lesson** or close the diagram.
 3. Move the sliders from 3 and 4 to 6 and 8. Doubling the lengths quadruples the areas. Select **Reset**. A changed triangle also changes the practice question's answer.
 4. Choose **Try offline sharing**. One code is already hidden. Tap a second code to see why one is insufficient. Restore one, then choose **Recover lesson**. The app decodes the remaining QR images and compares the reconstructed lesson with the original.
@@ -43,10 +47,12 @@ npm run preview
 
 Open the local URL printed by preview. For development use npm run dev. Offline caching applies to production builds. Deploy dist to an HTTPS static host. No secrets, accounts, database or server API are required.
 
-With Poppler's pdftoppm on your PATH, run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
+With Poppler's pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
 
 ## How a drawing survives a missing code
 
+- [Tear-off worksheet](src/Paper.tsx) prints short lessons of up to 576 compressed bytes as three tabs. The missing tab is excluded before decoding. Longer lessons use the standard sharing panel.
+- [QR worker](src/codec.worker.ts) encodes and reads QR symbols off the main thread. When worker canvas export is unavailable, the worker sends a module matrix back to the page for drawing. The worker is bundled into the portable HTML.
 - [Editor and player](src/main.tsx) store strokes, text and circles in a 1000 × 510 coordinate space. The player draws marks in order using SVG path lengths. Replay timing is synthesized, so pauses during writing do not extend the lesson.
 - [Interactive geometry](src/Theorem.tsx) uses the leg lengths stored in the lesson. The viewer constructs the squares, grid and equations locally. The lesson contains the steps, quiz and any annotations, so the drawing code need only be downloaded once.
 - [Rearrangement proof](src/Proof.tsx) starts with four copies of the same triangle inside a square of side a + b. The four hypotenuses enclose a square because the two acute angles of a right triangle sum to 90°. Move one triangle, then slide its two neighbors. The remaining space is now two squares with sides a and b. The outer area and the four triangle areas are unchanged. The same two leg lengths already in the lesson drive this animation. [Geometry tests](tests/geometry.test.ts) check all 64 size pairs at 101 positions, including disjoint interiors, side lengths and bounds.

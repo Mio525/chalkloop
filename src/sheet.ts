@@ -1,4 +1,4 @@
-import jsQR from "jsqr";
+import { decodePixels } from "./codec";
 
 // Find dense square patches before decoding. The grid is relative to the
 // long edge, so the same search works on a rotated page or a smaller photo.
@@ -73,7 +73,7 @@ function patches({ data, width, height }: ImageData) {
 
 // Use the photo only in memory. Yield after each code so the caller can
 // stop as soon as it has enough data, before decoding the rest of the page.
-export function* sheetCodes(image: ImageBitmap) {
+export async function* sheetCodes(image: ImageBitmap) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   const scale = Math.min(1, 1900 / Math.max(image.width, image.height));
@@ -89,14 +89,11 @@ export function* sheetCodes(image: ImageBitmap) {
       tile.width = Math.round(w * factor);
       tile.height = Math.round(h * factor);
       crop.drawImage(canvas, x, y, w, h, 0, 0, tile.width, tile.height);
-      const qr = jsQR(
-        crop.getImageData(0, 0, tile.width, tile.height).data,
-        tile.width,
-        tile.height,
-        { inversionAttempts: "dontInvert" },
+      const text = await decodePixels(
+        crop.getImageData(0, 0, tile.width, tile.height),
       );
-      if (qr?.data.startsWith("CQ1.")) {
-        yield qr.data;
+      if (text?.startsWith("CQ1.")) {
+        yield text;
         break;
       }
     }

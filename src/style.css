@@ -212,7 +212,7 @@ h1 button {
     #c6e5d936 0.092cqw,
     transparent 0.16cqw
   );
-  background-size: 3.5cqw 3.5cqw;
+  background-size: 4cqw 4cqw;
   background-position: center;
   touch-action: none;
   cursor: crosshair;
@@ -233,8 +233,21 @@ h1 button {
   cursor: pointer;
 }
 .math {
-  font-family: Caveat, cursive;
-  font-weight: 700;
+  font:
+    italic 400 1em Georgia,
+    serif;
+}
+.math .tile text {
+  font-family: "DM Sans Variable", sans-serif;
+  font-weight: 620;
+  font-style: normal;
+  letter-spacing: -0.04em;
+}
+.math .formula g:nth-child(2) {
+  font-style: normal;
+}
+.math .formula tspan {
+  font-style: normal;
 }
 .playback {
   background: #0c2f29;
@@ -308,8 +321,8 @@ h1 button {
 }
 .dimensions em {
   font:
-    700 1.65rem/1 Caveat,
-    cursive;
+    italic 500 1.45rem/1 Georgia,
+    serif;
 }
 .dimensions output {
   padding: 0.2rem 0;
@@ -1188,14 +1201,6 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
-.board:before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 51cqw;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='154' height='154'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.81' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='.105'/%3E%3C/svg%3E");
-}
 .explore {
   position: absolute;
   inset: 0 0 auto;
@@ -1252,8 +1257,8 @@ input[type="range"]::-moz-range-thumb {
 .reading strong {
   display: block;
   font:
-    700 7.1cqw/1.48 Caveat,
-    cursive;
+    500 6.3cqw/1.65 Georgia,
+    serif;
 }
 .step .guide {
   display: block;

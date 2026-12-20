@@ -31,7 +31,7 @@ async function page(
     }
   });
   if (url.startsWith("file:")) await p.context().setOffline(true);
-  await p.goto(url);
+  await p.goto(url + "#lesson");
   await p.getByText("Ready offline", { exact: true }).waitFor();
   await p.evaluate(() => document.fonts.ready);
   assert.match(await p.title(), /Chalkloop/);

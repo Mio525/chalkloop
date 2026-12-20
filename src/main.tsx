@@ -30,6 +30,7 @@ import {
   SkipForward,
   Expand,
   ArrowRight,
+  Scissors,
 } from "lucide-react";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
@@ -38,15 +39,17 @@ import {
   triangleLesson,
   blank,
   simplify,
+  validate,
   type Lesson,
   type Mark,
   type Step,
 } from "./lesson";
+import { Paper } from "./Paper";
 import { Proof } from "./Proof";
 import { mathHint } from "./rearrange";
 import { Theorem, Dimensions, ExploreAreas } from "./Theorem";
 import { initialBook, libraryKey, newId, LibraryWriter } from "./library";
-import { encode } from "./pack";
+import { encode, frames } from "./pack";
 import { Scan, Share } from "./Transfer";
 
 const colors = ["#fff", "#ffe94e", "#a0f9d0", "#ff9987", "#093b2e"];
@@ -151,6 +154,12 @@ function App() {
     [saved, save] = useState(true);
   const { lessons, current, ids } = book,
     lesson = lessons[current];
+  const [paper, setPaper] = useState(
+    () =>
+      location.hash !== "#lesson" &&
+      ids[current] === "example-triangle" &&
+      JSON.stringify(lesson) === JSON.stringify(sample),
+  );
   const [idx, select] = useState(lesson.triangle ? 1 : 0),
     [watch, view] = useState(!!lesson.triangle),
     [focus, zoom] = useState(false),
@@ -182,7 +191,7 @@ function App() {
   const locked = watch && !!quiz && !result;
   const duration =
     lesson.triangle && idx < 3
-      ? [2400, 3600, 1700][idx]
+      ? [1350, 2050, 1100][idx]
       : Math.max(1800, Math.min(12000, step.marks.length * 600));
   const sharing = modal === "share" || modal === "proof";
   const mathQuiz =
@@ -191,8 +200,8 @@ function App() {
     JSON.stringify(quiz) ===
       JSON.stringify(triangleLesson(...lesson.triangle).steps[2].quiz);
   const code = useMemo(
-    () => (sharing ? encode(lesson) : ""),
-    [lesson, sharing],
+    () => (sharing || paper ? encode(lesson) : ""),
+    [lesson, sharing, paper],
   );
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -298,6 +307,8 @@ function App() {
     close();
   }
   function open(l: Lesson, i = -1, asStudent = false) {
+    setPaper(false);
+    window.scrollTo(0, 0);
     setReceived(null);
     setBook({
       ids: i < 0 ? [...ids, newId()] : ids,
@@ -320,7 +331,9 @@ function App() {
   }
   function commit(l: Lesson, i = idx) {
     try {
-      encode(l);
+      // Validate the same JSON size limit without compressing every slider change.
+      if (new TextEncoder().encode(JSON.stringify(validate(l))).length > 256000)
+        throw Error();
     } catch {
       warn("Lesson limit reached. Save a file and start a new lesson.");
       return;
@@ -499,6 +512,11 @@ function App() {
         <>
           <h2>How Chalkloop works</h2>
           <p>
+            Paper turns a short lesson into a sheet with three tabs. Tear one
+            off to test the remaining codes. For longer lessons, Paper opens the
+            full set of codes.
+          </p>
+          <p>
             In Watch, use the sliders beneath the triangle to change its sides.
             Select the first step to replay from the beginning. Use Library to
             create a lesson. In Edit, draw or place text. Select the pencil on
@@ -624,11 +642,54 @@ function App() {
       </>
     );
   }
+  function openBoard(copy?: Lesson) {
+    setPaper(false);
+    window.scrollTo(0, 0);
+    if (copy) {
+      view(true);
+      // When the same bytes are already in the library, replay the decoded data
+      // without creating another identical library entry.
+      setBook({
+        ...book,
+        lessons: lessons.map((l, i) => (i === current ? copy : l)),
+      });
+      go(0, true, copy.steps[0].quiz ?? null);
+      setReceived({ message: "Recovered from 2 of 3 codes" });
+    }
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>("#lesson")
+        ?.focus({ preventScroll: true }),
+    );
+  }
+  const paperButton = (
+    <button
+      aria-pressed={paper}
+      onClick={() => {
+        if (paper) {
+          openBoard();
+          return;
+        }
+        play(false);
+        if (frames(encode(lesson)).length !== 3) {
+          show("share");
+          return;
+        }
+        setReceived(null);
+        setPaper(true);
+        window.scrollTo(0, 0);
+      }}
+    >
+      <Scissors />
+      Paper
+    </button>
+  );
   const modeControls = (
     <>
       <button
-        aria-pressed={watch}
+        aria-pressed={!paper && watch}
         onClick={() => {
+          setPaper(false);
           view(true);
           if (!watch) go(0, true);
           zoom(false);
@@ -639,8 +700,9 @@ function App() {
         Watch
       </button>
       <button
-        aria-pressed={!watch}
+        aria-pressed={!paper && !watch}
         onClick={() => {
+          setPaper(false);
           view(false);
           go(idx);
           zoom(false);
@@ -685,7 +747,7 @@ function App() {
   };
   return (
     <>
-      <a className="skip" href="#lesson">
+      <a className="skip" href={paper ? "#paper" : "#lesson"}>
         Skip to lesson
       </a>
       <header>
@@ -712,6 +774,7 @@ function App() {
           </button>
           <nav aria-label="Main" className="row desktop">
             {libraryButton}
+            {paperButton}
             {scanButton}
           </nav>
           <button
@@ -751,458 +814,468 @@ function App() {
       </header>
       <nav className="mobile" aria-label="Main">
         {libraryButton}
+        {paperButton}
         {modeControls}
         {scanButton}
       </nav>
-      <main id="lesson" className={focus ? "focused" : ""}>
-        {!saved && (
-          <p role="alert">
-            Storage unavailable. Use Share → Save file before closing this tab.
-          </p>
-        )}
-        {conflict && (
-          <p role="status">
-            Another tab changed this lesson. Its version was preserved. Reload
-            to see all saved lessons.{" "}
-            <button onClick={() => setConflict(false)}>Dismiss</button>
-          </p>
-        )}
-        <div className="title row">
-          <h1>
-            {lesson.title}
-            {!watch && (
-              <button aria-label="Rename lesson" onClick={() => show("title")}>
-                <Pencil />
-              </button>
-            )}
-          </h1>
-          <div className="switch row">{modeControls}</div>
-        </div>
-        {!modal && error && <p role="alert">{error}</p>}
-        <div className="layout">
-          <section>
-            <div className="board">
-              <svg
-                className={"canvas " + (watch ? "watch" : tool)}
-                role="img"
-                viewBox="0 0 1000 510"
-                aria-label={[
-                  step.name,
-                  locked ? "" : step.note,
-                  lesson.triangle && idx >= 1 && !(locked && idx === 1)
-                    ? "Square areas: " +
-                      lesson.triangle[0] ** 2 +
-                      " plus " +
-                      lesson.triangle[1] ** 2 +
-                      " equals " +
-                      (lesson.triangle[0] ** 2 + lesson.triangle[1] ** 2) +
-                      "."
-                    : "",
-                  lesson.triangle
-                    ? "A right triangle with sides " +
-                      lesson.triangle.join(" and ")
-                    : "",
-                ].join(" ")}
-                onPointerDown={capture}
-                onPointerMove={(e) => {
-                  if (
-                    line.length &&
-                    line.length < 4094 &&
-                    e.currentTarget.hasPointerCapture(e.pointerId)
-                  )
-                    draw([
-                      ...(tool === "Circle" ? line.slice(0, 2) : line),
-                      ...xy(e),
-                    ]);
-                }}
-                onPointerCancel={() => draw([])}
-                onPointerUp={(e) => {
-                  if (
-                    line.length &&
-                    e.currentTarget.hasPointerCapture(e.pointerId)
-                  ) {
-                    if (tool === "Circle") {
-                      add(disk([...line.slice(0, 2), ...xy(e)]));
-                      draw([]);
-                      return;
-                    }
-                    const p = simplify([...line, ...xy(e)]);
-                    add({
-                      c: color,
-                      p:
-                        p.length === 4 && p[0] === p[2] && p[1] === p[3]
-                          ? p.slice(0, 2)
-                          : p,
-                    });
-                    draw([]);
-                  }
-                }}
-              >
-                {lesson.triangle && (
-                  <Theorem
-                    sides={lesson.triangle}
-                    stage={locked ? idx - 1 : idx}
-                    time={locked ? 1 : time}
-                  />
-                )}
-                {steps.slice(0, idx + 1).map((s, i) => (
-                  <g key={i}>
-                    {s.marks.map((m, j) => (
-                      <Ink
-                        key={j}
-                        m={m}
-                        amount={
-                          i < idx
-                            ? 1
-                            : locked
-                              ? 0
-                              : Math.min(1, time * s.marks.length - j)
-                        }
-                        remove={
-                          !watch && tool === "Eraser" && i === idx
-                            ? () =>
-                                update({
-                                  marks: s.marks.filter((_, a) => a !== j),
-                                })
-                            : undefined
-                        }
-                      />
-                    ))}
-                  </g>
-                ))}
-                {line.length > 0 && (
-                  <Ink
-                    m={tool === "Circle" ? disk(line) : { c: color, p: line }}
-                  />
-                )}
-              </svg>
-              {!marked &&
-                proofButton &&
-                lesson.triangle &&
-                time === 1 &&
-                !playing && <ExploreAreas sides={lesson.triangle} />}
-              {!marked && proofButton}
+      {paper ? (
+        <Paper key={code} code={code} lesson={lesson} enter={openBoard} />
+      ) : (
+        <main tabIndex={-1} id="lesson" className={focus ? "focused" : ""}>
+          {!saved && (
+            <p role="alert">
+              Storage unavailable. Use Share → Save file before closing this
+              tab.
+            </p>
+          )}
+          {conflict && (
+            <p role="status">
+              Another tab changed this lesson. Its version was preserved. Reload
+              to see all saved lessons.{" "}
+              <button onClick={() => setConflict(false)}>Dismiss</button>
+            </p>
+          )}
+          <div className="title row">
+            <h1>
+              {lesson.title}
               {!watch && (
-                <div className="toolbar row">
-                  {[Pencil, Eraser, Type, Circle].map((Icon, i) => {
-                    const t = ["Pen", "Eraser", "Text", "Circle"][i];
-                    return (
-                      <button
-                        key={t}
-                        aria-pressed={tool === t}
-                        aria-label={t}
-                        title={
-                          [
-                            "Draw",
-                            "Erase a mark on this step",
-                            "Tap the board to place text",
-                            "Drag from the center to draw a filled circle",
-                          ][i]
-                        }
-                        onClick={() => {
-                          pick(t);
-                          play(false);
-                          seek(1);
-                        }}
-                      >
-                        <Icon />
-                      </button>
-                    );
-                  })}
-                  <i />
-                  {colors.slice(0, 4).map((c, i) => (
-                    <button
-                      key={c}
-                      className="swatch"
-                      aria-label={["White", "Yellow", "Mint", "Coral"][i]}
-                      aria-pressed={color === i}
-                      onClick={() => {
-                        paint(i);
-                        if (tool === "Eraser") pick("Pen");
-                      }}
-                    >
-                      <span style={{ backgroundColor: c }} />
-                    </button>
-                  ))}
-                  <i />
-                  <button
-                    aria-label="Undo"
-                    disabled={!past.length}
-                    onClick={() => {
-                      redo([lesson, ...future]);
-                      undo(past.slice(0, -1));
-                      replace(past.at(-1)!);
-                    }}
-                  >
-                    <Undo2 />
-                  </button>
-                  <button
-                    aria-label="Redo"
-                    disabled={!future.length}
-                    onClick={() => {
-                      undo([...past, lesson]);
-                      redo(future.slice(1));
-                      replace(future[0]);
-                    }}
-                  >
-                    <Redo2 />
-                  </button>
-                </div>
+                <button
+                  aria-label="Rename lesson"
+                  onClick={() => show("title")}
+                >
+                  <Pencil />
+                </button>
               )}
-              <div className="playback row">
-                <button
-                  aria-label="Previous step"
-                  disabled={!idx}
-                  onClick={() => go(idx - 1, watch)}
-                >
-                  <SkipBack fill="currentColor" />
-                </button>
-                <button
-                  className="play"
-                  aria-label={playing ? "Pause" : "Replay step"}
-                  disabled={locked}
-                  onClick={() => {
-                    if (!playing && time >= 1) seek(0);
-                    play(!playing);
+            </h1>
+            <div className="switch row">{modeControls}</div>
+          </div>
+          {!modal && error && <p role="alert">{error}</p>}
+          <div className="layout">
+            <section>
+              <div className="board">
+                <svg
+                  className={"canvas " + (watch ? "watch" : tool)}
+                  role="img"
+                  viewBox="0 0 1000 510"
+                  aria-label={[
+                    step.name,
+                    locked ? "" : step.note,
+                    lesson.triangle && idx >= 1 && !(locked && idx === 1)
+                      ? "Square areas: " +
+                        lesson.triangle[0] ** 2 +
+                        " plus " +
+                        lesson.triangle[1] ** 2 +
+                        " equals " +
+                        (lesson.triangle[0] ** 2 + lesson.triangle[1] ** 2) +
+                        "."
+                      : "",
+                    lesson.triangle
+                      ? "A right triangle with sides " +
+                        lesson.triangle.join(" and ")
+                      : "",
+                  ].join(" ")}
+                  onPointerDown={capture}
+                  onPointerMove={(e) => {
+                    if (
+                      line.length &&
+                      line.length < 4094 &&
+                      e.currentTarget.hasPointerCapture(e.pointerId)
+                    )
+                      draw([
+                        ...(tool === "Circle" ? line.slice(0, 2) : line),
+                        ...xy(e),
+                      ]);
                   }}
-                >
-                  {playing ? (
-                    <Pause fill="currentColor" />
-                  ) : (
-                    <Play fill="currentColor" />
-                  )}
-                </button>
-                <button
-                  aria-label="Skip forward"
-                  disabled={locked || idx === steps.length - 1}
-                  onClick={() => {
-                    if (steps[idx + 1]?.quiz) zoom(false);
-                    go(idx + 1, watch);
-                  }}
-                >
-                  <SkipForward fill="currentColor" />
-                </button>
-                <input
-                  type="range"
-                  style={
-                    {
-                      "--progress": (locked ? 0 : time * 100) + "%",
-                    } as React.CSSProperties
-                  }
-                  aria-label="Step position"
-                  min="0"
-                  max="1"
-                  step=".001"
-                  disabled={locked}
-                  value={locked ? 0 : time}
-                  onChange={(e) => {
-                    play(false);
-                    seek(+e.target.value);
-                  }}
-                />
-                <select
-                  aria-label="Playback speed"
-                  value={speed}
-                  onChange={(e) => rate(+e.target.value)}
-                >
-                  {[0.5, 1, 1.5, 2].map((v) => (
-                    <option key={v} value={v}>
-                      {v.toFixed(1).replace("2.0", "2")}×
-                    </option>
-                  ))}
-                </select>
-                <button
-                  aria-label={focus ? "Close expanded board" : "Expand board"}
-                  disabled={locked}
-                  onClick={() => zoom(!focus)}
-                >
-                  <Expand />
-                </button>
-              </div>
-            </div>
-            {lesson.triangle && (
-              <Dimensions sides={lesson.triangle} change={resizeTriangle} />
-            )}
-            {marked && proofButton}
-          </section>
-          <aside>
-            <h2>
-              Lesson steps{" "}
-              <small>
-                {idx + 1} of {steps.length}
-              </small>
-            </h2>
-            {watch && quiz && (
-              <div className="question">
-                <h2>{quiz.prompt}</h2>
-                {locked && hint ? (
-                  <>
-                    <p role="status" className="hint">
-                      {hint}
-                    </p>
-                    <div className="hint-actions">
-                      <button
-                        className="dark"
-                        onClick={() => {
-                          giveHint("");
-                          respond("");
-                          requestAnimationFrame(() =>
-                            document
-                              .querySelector<HTMLInputElement>(
-                                ".question input",
-                              )
-                              ?.focus(),
-                          );
-                        }}
-                      >
-                        Try again
-                      </button>
-                      <button
-                        className="outline"
-                        onClick={() => {
-                          giveHint("");
-                          grade("Solution");
-                          seek(1);
-                        }}
-                      >
-                        Show answer
-                      </button>
-                    </div>
-                  </>
-                ) : locked ? (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (!answer.trim()) return;
-                      const correct =
-                        (mathQuiz && /^[0-9]+([.,][0-9]+)?$/.test(answer.trim())
-                          ? String(Number(answer.trim().replace(",", ".")))
-                          : answer.trim().normalize().toLowerCase()) ===
-                        quiz.answer.normalize().toLowerCase();
-                      if (mathQuiz && !correct && lesson.triangle) {
-                        giveHint(mathHint(...lesson.triangle, answer));
+                  onPointerCancel={() => draw([])}
+                  onPointerUp={(e) => {
+                    if (
+                      line.length &&
+                      e.currentTarget.hasPointerCapture(e.pointerId)
+                    ) {
+                      if (tool === "Circle") {
+                        add(disk([...line.slice(0, 2), ...xy(e)]));
+                        draw([]);
                         return;
                       }
-                      grade(correct ? "Correct!" : "Compare your answer");
-                      const animate = !matchMedia(
-                        "(prefers-reduced-motion: reduce)",
-                      ).matches;
-                      seek(animate ? 0 : 1);
-                      play(animate);
+                      const p = simplify([...line, ...xy(e)]);
+                      add({
+                        c: color,
+                        p:
+                          p.length === 4 && p[0] === p[2] && p[1] === p[3]
+                            ? p.slice(0, 2)
+                            : p,
+                      });
+                      draw([]);
+                    }
+                  }}
+                >
+                  {lesson.triangle && (
+                    <Theorem
+                      sides={lesson.triangle}
+                      stage={locked ? idx - 1 : idx}
+                      time={locked ? 1 : time}
+                    />
+                  )}
+                  {steps.slice(0, idx + 1).map((s, i) => (
+                    <g key={i}>
+                      {s.marks.map((m, j) => (
+                        <Ink
+                          key={j}
+                          m={m}
+                          amount={
+                            i < idx
+                              ? 1
+                              : locked
+                                ? 0
+                                : Math.min(1, time * s.marks.length - j)
+                          }
+                          remove={
+                            !watch && tool === "Eraser" && i === idx
+                              ? () =>
+                                  update({
+                                    marks: s.marks.filter((_, a) => a !== j),
+                                  })
+                              : undefined
+                          }
+                        />
+                      ))}
+                    </g>
+                  ))}
+                  {line.length > 0 && (
+                    <Ink
+                      m={tool === "Circle" ? disk(line) : { c: color, p: line }}
+                    />
+                  )}
+                </svg>
+                {!marked &&
+                  proofButton &&
+                  lesson.triangle &&
+                  time === 1 &&
+                  !playing && <ExploreAreas sides={lesson.triangle} />}
+                {!marked && proofButton}
+                {!watch && (
+                  <div className="toolbar row">
+                    {[Pencil, Eraser, Type, Circle].map((Icon, i) => {
+                      const t = ["Pen", "Eraser", "Text", "Circle"][i];
+                      return (
+                        <button
+                          key={t}
+                          aria-pressed={tool === t}
+                          aria-label={t}
+                          title={
+                            [
+                              "Draw",
+                              "Erase a mark on this step",
+                              "Tap the board to place text",
+                              "Drag from the center to draw a filled circle",
+                            ][i]
+                          }
+                          onClick={() => {
+                            pick(t);
+                            play(false);
+                            seek(1);
+                          }}
+                        >
+                          <Icon />
+                        </button>
+                      );
+                    })}
+                    <i />
+                    {colors.slice(0, 4).map((c, i) => (
+                      <button
+                        key={c}
+                        className="swatch"
+                        aria-label={["White", "Yellow", "Mint", "Coral"][i]}
+                        aria-pressed={color === i}
+                        onClick={() => {
+                          paint(i);
+                          if (tool === "Eraser") pick("Pen");
+                        }}
+                      >
+                        <span style={{ backgroundColor: c }} />
+                      </button>
+                    ))}
+                    <i />
+                    <button
+                      aria-label="Undo"
+                      disabled={!past.length}
+                      onClick={() => {
+                        redo([lesson, ...future]);
+                        undo(past.slice(0, -1));
+                        replace(past.at(-1)!);
+                      }}
+                    >
+                      <Undo2 />
+                    </button>
+                    <button
+                      aria-label="Redo"
+                      disabled={!future.length}
+                      onClick={() => {
+                        undo([...past, lesson]);
+                        redo(future.slice(1));
+                        replace(future[0]);
+                      }}
+                    >
+                      <Redo2 />
+                    </button>
+                  </div>
+                )}
+                <div className="playback row">
+                  <button
+                    aria-label="Previous step"
+                    disabled={!idx}
+                    onClick={() => go(idx - 1, watch)}
+                  >
+                    <SkipBack fill="currentColor" />
+                  </button>
+                  <button
+                    className="play"
+                    aria-label={playing ? "Pause" : "Replay step"}
+                    disabled={locked}
+                    onClick={() => {
+                      if (!playing && time >= 1) seek(0);
+                      play(!playing);
                     }}
                   >
-                    <input
-                      aria-label="Your answer"
-                      placeholder="Your answer…"
-                      name="answer"
-                      inputMode={mathQuiz ? "decimal" : "text"}
-                      autoComplete="off"
-                      maxLength={80}
-                      required
-                      value={answer}
-                      onChange={(e) => respond(e.target.value)}
-                    />
-                    <button className="dark">Check answer</button>
-                  </form>
-                ) : (
-                  <>
-                    <strong role="status">
-                      {result} · {quiz.answer}
-                    </strong>
-                    {mathQuiz &&
-                      lesson.triangle &&
-                      Number(answer) ===
-                        lesson.triangle[0] ** 2 + lesson.triangle[1] ** 2 && (
-                        <p>
-                          You found the area of the square. Its side length is
-                          the square root of that area.
-                        </p>
-                      )}
-                    <p>{quiz.why}</p>
-                    <button onClick={() => go(idx, true)}>Try again</button>
-                  </>
-                )}
+                    {playing ? (
+                      <Pause fill="currentColor" />
+                    ) : (
+                      <Play fill="currentColor" />
+                    )}
+                  </button>
+                  <button
+                    aria-label="Skip forward"
+                    disabled={locked || idx === steps.length - 1}
+                    onClick={() => {
+                      if (steps[idx + 1]?.quiz) zoom(false);
+                      go(idx + 1, watch);
+                    }}
+                  >
+                    <SkipForward fill="currentColor" />
+                  </button>
+                  <input
+                    type="range"
+                    style={
+                      {
+                        "--progress": (locked ? 0 : time * 100) + "%",
+                      } as React.CSSProperties
+                    }
+                    aria-label="Step position"
+                    min="0"
+                    max="1"
+                    step=".001"
+                    disabled={locked}
+                    value={locked ? 0 : time}
+                    onChange={(e) => {
+                      play(false);
+                      seek(+e.target.value);
+                    }}
+                  />
+                  <select
+                    aria-label="Playback speed"
+                    value={speed}
+                    onChange={(e) => rate(+e.target.value)}
+                  >
+                    {[0.5, 1, 1.5, 2].map((v) => (
+                      <option key={v} value={v}>
+                        {v.toFixed(1).replace("2.0", "2")}×
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    aria-label={focus ? "Close expanded board" : "Expand board"}
+                    disabled={locked}
+                    onClick={() => zoom(!focus)}
+                  >
+                    <Expand />
+                  </button>
+                </div>
               </div>
-            )}
-            <div className="steps">
-              {steps.map((s, i) => (
-                <button
-                  key={i}
-                  className="step"
-                  aria-current={i === idx ? "step" : undefined}
-                  title={!watch && i === idx ? "Edit step" : s.name}
-                  onClick={() =>
-                    !watch && i === idx ? show("step") : go(i, watch)
-                  }
-                >
-                  <b aria-hidden="true">{i + 1}</b>
-                  <span>
-                    {s.name}
-                    {s.note && idx === i && !locked && <em>{s.note}</em>}
-                    {idx === i &&
-                      i === 1 &&
-                      !marked &&
-                      lesson.triangle &&
-                      watch &&
-                      !locked && (
-                        <span className="guide">
-                          Tap a square to see the calculation.
-                        </span>
-                      )}
-                  </span>
-                  {!watch && i === idx ? (
-                    <Pencil />
-                  ) : s.quiz ? (
+              {lesson.triangle && (
+                <Dimensions sides={lesson.triangle} change={resizeTriangle} />
+              )}
+              {marked && proofButton}
+            </section>
+            <aside>
+              <h2>
+                Lesson steps{" "}
+                <small>
+                  {idx + 1} of {steps.length}
+                </small>
+              </h2>
+              {watch && quiz && (
+                <div className="question">
+                  <h2>{quiz.prompt}</h2>
+                  {locked && hint ? (
+                    <>
+                      <p role="status" className="hint">
+                        {hint}
+                      </p>
+                      <div className="hint-actions">
+                        <button
+                          className="dark"
+                          onClick={() => {
+                            giveHint("");
+                            respond("");
+                            requestAnimationFrame(() =>
+                              document
+                                .querySelector<HTMLInputElement>(
+                                  ".question input",
+                                )
+                                ?.focus(),
+                            );
+                          }}
+                        >
+                          Try again
+                        </button>
+                        <button
+                          className="outline"
+                          onClick={() => {
+                            giveHint("");
+                            grade("Solution");
+                            seek(1);
+                          }}
+                        >
+                          Show answer
+                        </button>
+                      </div>
+                    </>
+                  ) : locked ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!answer.trim()) return;
+                        const correct =
+                          (mathQuiz &&
+                          /^[0-9]+([.,][0-9]+)?$/.test(answer.trim())
+                            ? String(Number(answer.trim().replace(",", ".")))
+                            : answer.trim().normalize().toLowerCase()) ===
+                          quiz.answer.normalize().toLowerCase();
+                        if (mathQuiz && !correct && lesson.triangle) {
+                          giveHint(mathHint(...lesson.triangle, answer));
+                          return;
+                        }
+                        grade(correct ? "Correct!" : "Compare your answer");
+                        const animate = !matchMedia(
+                          "(prefers-reduced-motion: reduce)",
+                        ).matches;
+                        seek(animate ? 0 : 1);
+                        play(animate);
+                      }}
+                    >
+                      <input
+                        aria-label="Your answer"
+                        placeholder="Your answer…"
+                        name="answer"
+                        inputMode={mathQuiz ? "decimal" : "text"}
+                        autoComplete="off"
+                        maxLength={80}
+                        required
+                        value={answer}
+                        onChange={(e) => respond(e.target.value)}
+                      />
+                      <button className="dark">Check answer</button>
+                    </form>
+                  ) : (
+                    <>
+                      <strong role="status">
+                        {result} · {quiz.answer}
+                      </strong>
+                      {mathQuiz &&
+                        lesson.triangle &&
+                        Number(answer) ===
+                          lesson.triangle[0] ** 2 + lesson.triangle[1] ** 2 && (
+                          <p>
+                            You found the area of the square. Its side length is
+                            the square root of that area.
+                          </p>
+                        )}
+                      <p>{quiz.why}</p>
+                      <button onClick={() => go(idx, true)}>Try again</button>
+                    </>
+                  )}
+                </div>
+              )}
+              <div className="steps">
+                {steps.map((s, i) => (
+                  <button
+                    key={i}
+                    className="step"
+                    aria-current={i === idx ? "step" : undefined}
+                    title={!watch && i === idx ? "Edit step" : s.name}
+                    onClick={() =>
+                      !watch && i === idx ? show("step") : go(i, watch)
+                    }
+                  >
+                    <b aria-hidden="true">{i + 1}</b>
+                    <span>
+                      {s.name}
+                      {s.note && idx === i && !locked && <em>{s.note}</em>}
+                      {idx === i &&
+                        i === 1 &&
+                        !marked &&
+                        lesson.triangle &&
+                        watch &&
+                        !locked && (
+                          <span className="guide">
+                            Tap a square to see the calculation.
+                          </span>
+                        )}
+                    </span>
+                    {!watch && i === idx ? (
+                      <Pencil />
+                    ) : s.quiz ? (
+                      <CircleHelp />
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+              {watch && !locked && (
+                <button className="next full" onClick={next}>
+                  {idx + 1 === steps.length ? "Start over" : "Next step"}
+                  <ArrowRight />
+                </button>
+              )}
+              {!watch && (
+                <>
+                  <button
+                    className="outline full dashed"
+                    disabled={steps.length >= 32}
+                    onClick={() => show("add")}
+                  >
+                    <Plus />
+                    Add step
+                  </button>
+                  <button className="outline full" onClick={() => show("quiz")}>
                     <CircleHelp />
-                  ) : null}
-                </button>
-              ))}
-            </div>
-            {watch && !locked && (
-              <button className="next full" onClick={next}>
-                {idx + 1 === steps.length ? "Start over" : "Next step"}
-                <ArrowRight />
+                    {quiz ? "Edit question" : "Add question"}
+                  </button>
+                </>
+              )}
+              <button
+                className="try"
+                onClick={() => {
+                  play(false);
+                  show("proof");
+                }}
+              >
+                <QrCode />
+                <span>
+                  Try offline sharing
+                  <small>Hide one code. Recover the lesson.</small>
+                </span>
+                <ChevronRight />
               </button>
-            )}
-            {!watch && (
-              <>
-                <button
-                  className="outline full dashed"
-                  disabled={steps.length >= 32}
-                  onClick={() => show("add")}
-                >
+              {!watch && (
+                <button className="new" onClick={() => show("new")}>
                   <Plus />
-                  Add step
+                  New lesson
                 </button>
-                <button className="outline full" onClick={() => show("quiz")}>
-                  <CircleHelp />
-                  {quiz ? "Edit question" : "Add question"}
-                </button>
-              </>
-            )}
-            <button
-              className="try"
-              onClick={() => {
-                play(false);
-                show("proof");
-              }}
-            >
-              <QrCode />
-              <span>
-                Try offline sharing
-                <small>Hide one code. Recover the lesson.</small>
-              </span>
-              <ChevronRight />
-            </button>
-            {!watch && (
-              <button className="new" onClick={() => show("new")}>
-                <Plus />
-                New lesson
-              </button>
-            )}
-          </aside>
-        </div>
-      </main>
+              )}
+            </aside>
+          </div>
+        </main>
+      )}
       {modal && (
         <Modal
           labelledBy={modal === "rearrange" ? "why-title" : undefined}

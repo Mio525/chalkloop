@@ -46,6 +46,7 @@ for (const name of names.length ? names : Object.keys(readers)) {
       await click("Close");
       return value;
     };
+    await click("Open lesson");
     const original = await file();
     const side = page.getByRole("slider", { name: "Side a" });
     const errors = [];
