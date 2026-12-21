@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { collect, summarize, topics, followUp } from "../src/topics";
+import {
+  collect,
+  summarize,
+  topics,
+  followUp,
+  helpMarks,
+  followUps,
+} from "../src/topics";
+import { freshClass, restoreSession } from "../src/classSession";
 import { blank, uncertain } from "../src/slips";
 import { encode, frames, Collector } from "../src/pack";
 test("Class check matches only complete pairs and accounts for reversals", () => {
@@ -55,4 +63,69 @@ test("Answer keys, suggested topics and every follow-up survive a missing tab", 
         assert.deepEqual(c.add(codes[(j + 2) % 3]), l);
       }
     }
+});
+
+test("Requests survive blank answers, stay separate from scores and respect group numbers", () => {
+  const pairs = [
+    [1, 0, 1],
+    [0, blank, 1],
+    [1, 1, uncertain],
+    [2, 0],
+  ];
+  const res = followUps(topics[0], [pairs, [[2, 2, 1]]]);
+  assert.deepEqual(
+    res.asked.map((x) => [x.group, x.slip]),
+    [
+      [1, 1],
+      [1, 2],
+      [2, 1],
+    ],
+  );
+  assert.equal(res.correct, 1);
+  assert.equal(res.unclear, 1);
+  assert.deepEqual(
+    summarize(topics[0], pairs),
+    summarize(
+      topics[0],
+      pairs.map((p) => p.slice(0, 2)),
+    ),
+  );
+});
+test("Duplicate H readings require review, missed slips retain previous marks", () => {
+  const reading = { id: 1, marks: [1, 2] as [number, number], help: 1 };
+  assert.deepEqual(
+    helpMarks(
+      [reading, reading, { ...reading, id: 2, help: blank }],
+      [
+        [1, 0, 1],
+        [2, 2],
+        [1, 1, 1],
+        [0, 1],
+      ],
+    ),
+    [1, uncertain, blank, blank],
+  );
+});
+test("Both old and current class sessions restore, invalid request flags fail closed", () => {
+  const s = { ...freshClass(), stage: "review", round: 1 };
+  for (const h of [undefined, 1, uncertain, blank, 3]) {
+    s.groups[0][0] = h === undefined ? [1, 0] : [1, 0, h];
+    const out = restoreSession(JSON.stringify(s));
+    if (h === 3) assert.equal(out.stage, "start");
+    else assert.deepEqual(out.groups, s.groups);
+  }
+});
+
+test("Only confirmed requests can restore a completed conversation", () => {
+  const s = {
+    ...freshClass(),
+    stage: "result",
+    round: 1,
+    discussed: [0, 0, 1, 3, 24, -1, 1.1],
+  };
+  s.groups[0][0] = [0, 0, 1];
+  s.groups[0][1] = [2, 1, uncertain];
+  assert.deepEqual(restoreSession(JSON.stringify(s)).discussed, [0]);
+  const { discussed, ...legacy } = s;
+  assert.deepEqual(restoreSession(JSON.stringify(legacy)).discussed, []);
 });

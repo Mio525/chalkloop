@@ -59,6 +59,11 @@ try {
     await click("Read sample photo");
     await click("Review 6 answers");
     await audit("class result");
+    await page.locator(".request-list summary").first().click();
+    await page
+      .getByRole("button", { name: "Mark as discussed · Group 1, slip 1" })
+      .click();
+    await audit("class conversation");
     await click("Feedback cards");
     await audit("class cards");
     await click("Results");

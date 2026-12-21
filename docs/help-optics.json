@@ -1,0 +1,1922 @@
+[
+  {
+    "size": 512,
+    "angle": 15,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 30,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 45,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 60,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 75,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 90,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "unread",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 105,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 120,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 135,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "unread",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 150,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 165,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 180,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 195,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 210,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 225,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 240,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 255,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 270,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 285,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 300,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 315,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 330,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 345,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 512,
+    "angle": 360,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "unread",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 15,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 30,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 45,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 60,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 75,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 90,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 105,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 120,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 135,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 150,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 165,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 180,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 195,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 210,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 225,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 240,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 255,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 270,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 285,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 300,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 315,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 330,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 345,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 720,
+    "angle": 360,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 15,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 30,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 45,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 60,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 75,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 90,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 105,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 120,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 135,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 150,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 165,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 180,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 195,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 210,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 225,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 240,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 255,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 270,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 285,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 300,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 315,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 330,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 345,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1024,
+    "angle": 360,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 15,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 30,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 45,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 60,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 75,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 90,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 105,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 120,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 135,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 150,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 165,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 180,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 195,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 210,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 225,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 240,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 255,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 270,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 285,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 300,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 315,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 330,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 345,
+    "expected": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ],
+    "result": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+      "true"
+    ]
+  },
+  {
+    "size": 1440,
+    "angle": 360,
+    "expected": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "result": [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false"
+    ]
+  }
+]

@@ -73,11 +73,11 @@ export function homePage(t: Topic) {
       0,
     );
   const body = `<main class="take ${count > 900 ? "dense" : ""}">
-<div class="mast"><strong>Chalkloop</strong><span>Take-home lesson &nbsp; / &nbsp; ${n}</span></div>
+<div class="mast"><strong><svg aria-hidden="true" width="23" height="20" viewBox="0 0 44 36" fill="#1742bb"><path d="M1 18 11 1h11L12 18l10 17H11zM20 18 30 1h11L31 18l10 17H30z"/><path fill="#ffb948" d="m20 18 10 17h11L31 18z"/></svg>Chalkloop</strong><span>Lesson ${n}</span></div>
 <h1>${title}</h1>
-<p class="web">Choose an answer to get a hint. Keep your first choice, even if you change your mind.</p>${illustration(t)}
+<p class="web">Pick an answer for a hint. Leave your first choice marked so you can compare it later.</p>${illustration(t)}
 <p class="paperonly">Cover the lower sections. Work down the page, one step at a time. Circle your choices.</p>
-<section role="group" aria-labelledby="first"><h2 id="first"><em>01</em> ${esc(a.question)}</h2>
+<section role="group" aria-labelledby="first"><h2 id="first"><em>1.</em> ${esc(a.question)}</h2>
 ${choices(a, "a")}
 <div class="follow"><h3 class="paperonly">Read just the hint beside your letter</h3>
 ${row((i) => `<p class="hint a${i}"><b>${letters[i]}</b>${esc(t.ideas[i][1])}</p>`)}</div>
@@ -86,9 +86,9 @@ ${row((i) => `<p class="hint a${i}"><b>${letters[i]}</b>${esc(t.ideas[i][1])}</p
 <input type="checkbox" id="show" autocomplete="off"><label class="reveal" for="show">Show explanation</label>
 <div class="more">
 <div class="worked">${tile}<div>${option("a", a)}<p>${esc(t.why)}</p></div></div>
-<section role="group" aria-labelledby="second"><h2 id="second"><em>02</em> ${esc(b.question)}</h2>
+<section role="group" aria-labelledby="second"><h2 id="second"><em>2.</em> ${esc(b.question)}</h2>
 ${choices(b, "b")}</section>
-<div class="closing"><section role="group" aria-labelledby="feeling"><h2 id="feeling"><em>03</em> How did that feel?</h2>
+<div class="closing"><section role="group" aria-labelledby="feeling"><h2 id="feeling"><em>3.</em> Would you like help?</h2>
 <div class="picker"><input type="radio" id="h" name="need" autocomplete="off"><label for="h"><b>H</b>I want help</label><input type="radio" id="e" name="need" autocomplete="off"><label for="e"><b>E</b>I can explain</label></div></section>
 <div class="return"><div class="ticket"><strong>Tell your teacher</strong><output>${n} ${row((i) => `<span class="a${i}">${letters[i]}</span>`)}${row((i) => `<span class="b${i}">${letters[i]}</span>`)}<span class="h">H</span><span class="e">E</span><span class="paperonly">___ &nbsp; ___ &nbsp; ___</span></output>
 <p class="web">Say or write these seven characters. Nothing is sent. Share the step you want to discuss.</p>

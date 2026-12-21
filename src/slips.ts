@@ -2,7 +2,9 @@
 export const choiceX = [100, 180, 260, 340],
   rowY = [106, 178];
 export const idX = [100, 140, 180, 220, 260, 300];
-export type Reading = { id: number; marks: [number, number] };
+export const helpX = 345,
+  helpY = 228;
+export type Reading = { help?: number; id: number; marks: [number, number] };
 export const blank = -1,
   uncertain = -2;
 type Point = [number, number];
@@ -97,7 +99,12 @@ function decodeBox(
       if (picks.length !== 1 || picks[0] < 0.48) return uncertain;
       return levels.indexOf(picks[0]);
     }) as [number, number];
-    return { id: ids.indexOf(active[0]), marks };
+    // An optional H is independent of both answers. Old slips leave this patch blank.
+    const paper =
+      (light(helpX, helpY - 21, 2) + light(helpX + 20, helpY, 2)) / 2;
+    const shade = (paper - light(helpX, helpY, 7)) / Math.max(60, paper - dark);
+    const help = shade < 0.15 ? blank : shade >= 0.5 ? 1 : uncertain;
+    return { id: ids.indexOf(active[0]), marks, help };
   }
 }
 

@@ -14,7 +14,7 @@ import {
   Download,
   PenLine,
   Play,
-  UsersRound,
+  BookOpen,
   Plus,
 } from "lucide-react";
 import { blank, uncertain } from "./slips";
@@ -25,11 +25,15 @@ import {
   summarize,
   topics,
   collect,
+  helpMarks,
+  followUps,
 } from "./topics";
 import { PrintBatch, Slip, sampleMarks, samplePhoto, readPhoto } from "./Slip";
 import type { Lesson } from "./lesson";
 import { Ink } from "./Ink";
 import "./classroom.css";
+import "./school.css";
+import { ClassArt, Requests } from "./ClassArt";
 import { freshClass, type Session } from "./classSession";
 import { Home } from "./Home";
 import { Support } from "./Support";
@@ -76,13 +80,13 @@ export function Classroom({
     },
     [pic],
   );
+  const [home, setHome] = useState(initialHome && s.stage === "start");
+  const [editing, compose] = useState<"new" | "adapt">();
   useLayoutEffect(() => {
     const el = head.current;
     el?.focus({ preventScroll: true });
     el?.closest("dialog")?.scrollTo(0, 0);
-  }, [s.stage, s.round, s.group]);
-  const [home, setHome] = useState(initialHome && s.stage === "start");
-  const [editing, compose] = useState<"new" | "adapt">();
+  }, [s.stage, s.round, s.group, home, editing]);
   const plans = lessons.filter((l) => l.plan && !l.reply);
   const index = s.plan
     ? plans.findIndex((l) => JSON.stringify(l) === JSON.stringify(s.plan))
@@ -103,6 +107,7 @@ export function Classroom({
     slipped,
     unpaired,
   } = summarize(t, rows);
+  const help = followUps(t, s.groups);
   const counts = r ? last : first;
   const choice = s.choice < 0 ? focus[0] : s.choice;
   const lesson = followUp(t, choice);
@@ -122,13 +127,26 @@ export function Classroom({
     clear();
     set({ ...freshClass(), topic: s.topic, plan: s.plan });
   };
-  const update = (answers: number[]) => {
+  const update = (answers: number[], requests?: number[]) => {
     const groups = s.groups.map((group, j) =>
       j === s.group
-        ? group.map((a, i) => a.map((v, k) => (k === r ? answers[i] : v)))
+        ? group.map((a, i) => {
+            const pair = [...a];
+            pair[r] = answers[i];
+            if (requests) pair[2] = requests[i];
+            return pair;
+          })
         : group,
     );
-    change({ groups, choice: r ? s.choice : -1 });
+    // A corrected mark can change the conversation. Reopen only that request.
+    const discussed = s.discussed.filter((id) => {
+      const i = id % 6;
+      return (
+        Math.floor(id / 6) !== s.group ||
+        groups[s.group][i].every((mark, k) => mark === group[i][k])
+      );
+    });
+    change({ groups, discussed, choice: r ? s.choice : -1 });
   };
   const groupValues = group.map((pair) => pair[r]);
   const enter = (id: number, value: number) =>
@@ -157,9 +175,19 @@ export function Classroom({
         );
         return;
       }
-      update(values.map((v, i) => (seen.has(i) ? v : groupValues[i])));
+      update(
+        values.map((v, i) => (seen.has(i) ? v : groupValues[i])),
+        r ? helpMarks(readings, group) : undefined,
+      );
       photo(URL.createObjectURL(input));
-      report(seen.size + " of 6 slips found. Check the marked circles below.");
+      const missed = group.flatMap((_, i) => (seen.has(i) ? [] : [i + 1]));
+      report(
+        missed.length
+          ? "Couldn’t read slip numbers " +
+              missed.join(", ") +
+              ". Their entries are unchanged. Check them by hand."
+          : "All six slips found.",
+      );
       change({ stage: "review", demo });
     } catch {
       if (alive.current)
@@ -193,13 +221,13 @@ export function Classroom({
     s.stage === "support"
       ? "Feedback cards"
       : s.stage === "start"
-        ? "One phone for the class"
+        ? "Class check"
         : s.stage === "review"
           ? "Check the marks"
           : s.stage === "teach"
-            ? "Where to focus"
+            ? "Class discussion"
             : s.stage === "result"
-              ? "What changed?"
+              ? "Who needs a check-in?"
               : r
                 ? "Ask a new question"
                 : "Ask the first question";
@@ -240,6 +268,11 @@ export function Classroom({
       ),
     ]),
     "Discussion prompt — " + t.ideas[choice][1],
+    "Help requests — " + help.asked.length,
+    "Help requests after a correct second answer — " + help.correct,
+    "Unclear help marks — " + help.unclear,
+    "Requests marked discussed by teacher — " + s.discussed.length,
+    "Requests still open — " + (help.asked.length - s.discussed.length),
     "Matched slips — " + matched,
     "First correct — " + before,
     "Second correct — " + after,
@@ -285,27 +318,40 @@ export function Classroom({
         }}
       />
       <div className="class-top">
-        <UsersRound /> Class check {s.demo && <strong>Simulated</strong>}
+        <span className="wordmark">
+          <svg viewBox="0 0 42 36" fill="currentColor" aria-hidden="true">
+            <path d="M1 18 11 1h11L12 18l10 17H11zM20 18 30 1h11L31 18l10 17H30z" />
+            <path fill="#ffb948" d="m20 18 10 17h11L31 18z" />
+          </svg>
+          Chalkloop
+        </span>
+        {s.demo && <strong>Simulated</strong>}
       </div>
-      <h2 id="class-title" tabIndex={-1} ref={head}>
-        {name}
-      </h2>
+      {s.stage !== "start" && (
+        <h2 id="class-title" tabIndex={-1} ref={head}>
+          {name}
+        </h2>
+      )}
       {s.stage !== "start" && (
         <div className="class-sub">
-          {t.name} · {s.demo ? "Sample slips only" : "On this device"}
+          {t.name}
           <button disabled={busy} onClick={reset}>
             {s.demo ? "Exit demo" : "Start over"}
           </button>
         </div>
       )}
       {s.stage === "start" && (
-        <div className="class-split">
-          <div>
+        <div className="opening">
+          <div className="start-copy">
+            <h2 id="class-title" tabIndex={-1} ref={head}>
+              {name}
+            </h2>
             <p>
-              Give each learner a slip. Photograph up to six at once, teach the
-              most common mistake, then check again. Students need only a
-              pencil.
+              Ask two questions on paper. See who wants help, even when their
+              answer is right.
             </p>
+          </div>
+          <div className="start-controls">
             <label>
               Choose a topic
               <select
@@ -353,7 +399,7 @@ export function Classroom({
               disabled={busy}
               onClick={() => step("question")}
             >
-              Start class check <ArrowRight />
+              Start class check
             </button>
             <button
               className="outline full"
@@ -363,24 +409,20 @@ export function Classroom({
               <Play />
               {busy ? "Reading…" : "Try six sample slips"}
             </button>
-            <small>
-              The sample uses computer-generated marks. No student data.
-            </small>
-          </div>
-          <div className="slip-hero">
-            <div>
-              <Slip id={2} marks={[1]} />
+            <small>The sample uses simulated responses.</small>
+            <div className="home-entry">
+              <button
+                className="home-link"
+                disabled={busy}
+                onClick={() => setHome(true)}
+              >
+                <BookOpen />
+                Take-home lesson
+              </button>
+              <span>For anyone who missed class.</span>
             </div>
-            <b>Two questions per slip</b>
-            <span>Keep the same slip for both.</span>
-            <button
-              className="home-link"
-              disabled={busy}
-              onClick={() => setHome(true)}
-            >
-              Take-home lesson <ArrowRight />
-            </button>
           </div>
+          <ClassArt topic={t} />
         </div>
       )}
       {s.stage === "question" && (
@@ -391,9 +433,7 @@ export function Classroom({
               (q.options.some((o) => o.length > 4) ? " word-options" : "")
             }
           >
-            <span>
-              Question {r + 1} · Fill one circle on row {r + 1}
-            </span>
+            <span>Fill one circle on row {r + 1}</span>
             <h3>{q.question}</h3>
             <div>
               {q.options.map((o, i) => (
@@ -406,10 +446,10 @@ export function Classroom({
           </div>
           <p>
             {s.demo
-              ? "Read the second set of simulated marks to compare both rounds."
+              ? "Read the second row. Check the H circle for anyone asking for help."
               : r
-                ? "Use the same slip numbers and groups as before. Fill row 2, then photograph each group again."
-                : "Read the question aloud. Print one set per group of six or use numbered scraps and enter the letters by hand."}
+                ? "Keep the same groups. Fill row 2, then fill H to ask for help. Photograph each group again."
+                : "Read the question aloud. Use one set per group of six. On scraps, write a slip number and an answer letter."}
           </p>
           <div className="class-actions">
             {snap}
@@ -495,14 +535,16 @@ export function Classroom({
                 </p>
               )}
               <small role="status">
-                {message} Tap a letter to correct it. Tap again to clear it.
-                Unclear or blank marks are excluded.
+                {message} Tap to change a mark or tap it again to clear it.{" "}
+                {r === 1
+                  ? "H means the student wants help. Check every H against the paper."
+                  : "Blank or unclear marks stay out of the count."}
               </small>
             </div>
             <div>
               {groupValues.map((value, i) => (
                 <div
-                  className="class-entry"
+                  className={r ? "class-entry has-help" : "class-entry"}
                   key={i}
                   role="group"
                   aria-label={"Slip " + (i + 1)}
@@ -522,6 +564,30 @@ export function Classroom({
                       {letters[j]}
                     </button>
                   ))}
+                  {r === 1 && (
+                    <button
+                      className="help-mark"
+                      aria-label={"Slip " + (i + 1) + ", help"}
+                      aria-pressed={
+                        group[i][2] === uncertain ? "mixed" : group[i][2] === 1
+                      }
+                      disabled={busy}
+                      onClick={() =>
+                        update(
+                          groupValues,
+                          group.map((a, k) =>
+                            i === k
+                              ? a[2] === 1
+                                ? blank
+                                : 1
+                              : (a[2] ?? blank),
+                          ),
+                        )
+                      }
+                    >
+                      {group[i][2] === uncertain ? "H?" : "H"}
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -532,11 +598,14 @@ export function Classroom({
             </button>
             <button
               className="dark"
-              disabled={!total(counts) || busy}
+              disabled={(!total(counts) && !(r && help.asked.length)) || busy}
               onClick={() => step(r ? "result" : "teach")}
             >
-              Review {total(counts)}{" "}
-              {total(counts) === 1 ? "answer" : "answers"}
+              {total(counts)
+                ? "Review " +
+                  total(counts) +
+                  (total(counts) === 1 ? " answer" : " answers")
+                : "Review requests"}
               <ArrowRight />
             </button>
           </div>
@@ -612,7 +681,19 @@ export function Classroom({
       )}
       {s.stage === "result" && (
         <>
-          <div className="class-split">
+          <Requests
+            topic={t}
+            data={help}
+            discussed={s.discussed}
+            toggle={(id) =>
+              change({
+                discussed: s.discussed.includes(id)
+                  ? s.discussed.filter((x) => x !== id)
+                  : [...s.discussed, id],
+              })
+            }
+          />
+          <div className="class-split outcome">
             <div>
               <h3>
                 {matched
@@ -642,11 +723,10 @@ export function Classroom({
               <p>
                 Correct answer · {letters[q.key]} · {q.options[q.key]}
               </p>
-              <p className="exit-why">{t.secondWhy}</p>
+
               <small>
-                {s.demo ? "These are simulated responses. " : ""}Bars count all
-                valid second answers. Only matching slips enter the comparison.
-                Different questions and chance can affect the change.
+                {s.demo ? "These are simulated responses. " : ""}Bars include
+                all second answers. Only matched slips count toward change.
               </small>
             </div>
           </div>
@@ -686,12 +766,12 @@ export function Classroom({
         />
       )}
       {error && <p role="alert">{error}</p>}
-      {!s.demo && (
+      {!s.demo && (s.stage !== "start" || !protectedTab) && (
         <small className="class-foot">
           {protectedTab
-            ? "Reload keeps this session in this tab. Clear it before sharing the device."
+            ? "Saved in this tab. Clear before sharing."
             : "Storage is unavailable. Reloading will lose these answers."}{" "}
-          Photos stay on this device. Keep faces out of photos.
+          Photograph paper only.
         </small>
       )}
     </section>

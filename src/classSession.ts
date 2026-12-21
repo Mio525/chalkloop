@@ -8,6 +8,7 @@ export const freshClass = () => ({
   group: 0,
   groups: [Array.from({ length: 6 }, () => [-1, -1])],
   demo: false,
+  discussed: [] as number[],
   stage: "start",
   choice: -1,
 });
@@ -38,13 +39,21 @@ export function restoreSession(raw: string | null): Session {
           g.every(
             (p) =>
               Array.isArray(p) &&
-              p.length === 2 &&
-              p.every((v) => within(v, 3, -2)),
+              (p.length === 2 ||
+                (p.length === 3 && [-2, -1, 1].includes(p[2]))) &&
+              p.slice(0, 2).every((v) => within(v, 3, -2)),
           ),
       ) ||
       (s.plan !== undefined && !validate(s.plan).plan)
     )
       return freshClass();
+    // Older sessions contain only the two answers per slip.
+    s.discussed = Array.from(
+      new Set(Array.isArray(s.discussed) ? s.discussed : []),
+    ).filter(
+      (id) =>
+        within(id, 35) && s.groups[Math.floor(id / 6)]?.[id % 6]?.[2] === 1,
+    );
     return s;
   } catch {
     return freshClass();

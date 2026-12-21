@@ -327,3 +327,36 @@ export function summarize(t: Topic, rows: number[][]) {
     unpaired: rows.filter(([a, b]) => a >= 0 !== b >= 0).length,
   };
 }
+
+export function helpMarks(readings: Reading[], group: number[][]) {
+  return group.map((pair, i) => {
+    const found = readings.filter((x) => x.id === i);
+    if (!found.length) return pair[2] ?? blank;
+    return found.length === 1 ? (found[0].help ?? blank) : uncertain;
+  });
+}
+export function followUps(t: Topic, groups: number[][][]) {
+  const flags = groups.flatMap((group, g) =>
+    group.flatMap(([first, second, help], i) =>
+      help === 1 || help === uncertain
+        ? [
+            {
+              group: g + 1,
+              slip: i + 1,
+              first,
+              second,
+              check: help === uncertain,
+              correct: second === t.checks[1].key,
+            },
+          ]
+        : [],
+    ),
+  );
+  const asked = flags.filter((x) => !x.check);
+  return {
+    flags,
+    asked,
+    correct: asked.filter((x) => x.correct).length,
+    unclear: flags.length - asked.length,
+  };
+}

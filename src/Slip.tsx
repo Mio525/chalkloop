@@ -1,4 +1,4 @@
-import { choiceX, idX, rowY, type Reading, blank } from "./slips";
+import { choiceX, idX, helpX, helpY, rowY, type Reading, blank } from "./slips";
 import { letters, type Topic } from "./topics";
 import Reader from "./slips.worker?worker&inline";
 import { createPortal } from "react-dom";
@@ -55,6 +55,18 @@ export function Slip({ id, marks = [] }: { id: number; marks?: number[] }) {
           )}
         </g>
       ))}
+      <text x="313" y="235" fontSize="19">
+        H
+      </text>
+      <circle
+        cx={helpX}
+        cy={helpY}
+        r="14"
+        stroke="black"
+        strokeWidth="2"
+        fill="white"
+      />
+      {marks[2] === 1 && <circle cx={helpX} cy={helpY} r="12" fill="#2e3544" />}
       <rect x={idX[id] - 9} y="219" width="18" height="18" />
     </svg>
   );
@@ -79,9 +91,9 @@ export function PrintBatch({ topic: t }: { topic: Topic }) {
         </section>
       ))}
       <p>
-        Read one question at a time. Each learner keeps one slip and fills one
-        circle per row in dark pencil. Keep the frames intact. Photograph up to
-        six flat, separate slips per group.
+        Keep the same slip. Fill one circle per row in dark pencil. After row 2,
+        fill H if you want help, even if you think you got it right. Keep all
+        four edges intact.
       </p>
       <div>
         {idX.map((_, i) => (
@@ -105,6 +117,7 @@ export function sampleMarks(topic: Topic, round: number, id: number) {
     round
       ? [b.key, (b.key + 2) % 4, b.key, (b.key + 1) % 4, b.key, b.key][id]
       : blank,
+    round && (id === 0 || id === 3) ? 1 : blank,
   ];
 }
 

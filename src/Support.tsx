@@ -4,7 +4,16 @@ import { type Topic } from "./topics";
 export function nextSteps(t: Topic, groups: number[][][]) {
   const [a, b] = t.checks;
   return groups.map((g) =>
-    g.map(([first, second]) => {
+    g.map(([first, second, help]) => {
+      if (help === 1)
+        return {
+          action: "Talk it through",
+          task:
+            second === b.key
+              ? "You got the second answer right. Which step still feels uncertain? Mark it so we can work on it together."
+              : "What was the last step you felt sure of? Show it in words or a drawing. Let’s start there together.",
+          prompt: first >= 0 ? t.ideas[first][1] : b.question,
+        };
       if (first < 0 && second < 0) return null;
       if (second < 0)
         return {
@@ -89,9 +98,8 @@ export function Support({
   return (
     <>
       <p>
-        Keep the list private. Read a prompt aloud or cut out each card. Fold
-        the check under before handing it back. Match both the group and slip
-        number.
+        Match each card to its group and slip number. Read it privately or cut
+        it out and fold the hint under.
       </p>
       <div className="support-list">{cards}</div>
       <div className="class-actions end">

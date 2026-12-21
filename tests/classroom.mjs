@@ -47,13 +47,17 @@ for (const engine of process.argv.length > 2
         .locator(".class-entry")
         .evaluateAll((rows) =>
           rows.map((row) =>
-            [...row.querySelectorAll("button")].findIndex(
+            [...row.querySelectorAll("button:not(.help-mark)")].findIndex(
               (b) =>
                 b.ariaPressed === "true" ||
                 b.getAttribute("aria-pressed") === "true",
             ),
           ),
         );
+    const helpRead = () =>
+      p
+        .locator(".help-mark")
+        .evaluateAll((btns) => btns.map((b) => b.getAttribute("aria-pressed")));
     const upload = async (buffer) =>
       p
         .locator('input[aria-label="Slip photo"]')
@@ -92,10 +96,26 @@ for (const engine of process.argv.length > 2
       }
       await click("Check again");
       await click("Read sample photo");
+      await btn("Review 6 answers").waitFor();
+      assert.deepEqual(await helpRead(), [
+        "true",
+        "false",
+        "false",
+        "true",
+        "false",
+        "false",
+      ]);
+      if (!k) await shot("help");
       await click("Review 6 answers");
       await result();
       if (!k) {
         await shot("result");
+        await dialog.getByText("2 students asked for help").waitFor();
+        await dialog.getByText(/1 got the second/).waitFor();
+        await dialog.locator(".request-list summary").first().click();
+        await dialog.getByText(/Which step would you like/).waitFor();
+        await click("Mark as discussed · Group 1, slip 1");
+        await dialog.getByText("1 of 2 discussed").waitFor();
         await click("Take-home lesson");
         await p.getByRole("link", { name: "Save offline lesson" }).waitFor();
         await click("Class check");
@@ -104,6 +124,9 @@ for (const engine of process.argv.length > 2
           (await dialog.locator("a").getAttribute("href")).split(",")[1],
         );
         assert.match(report, /SIMULATED EXAMPLE/);
+        assert.match(report, /Help requests after a correct second answer — 1/);
+        assert.match(report, /Requests marked discussed by teacher — 1/);
+        assert.match(report, /Requests still open — 1/);
         assert.match(report, /Changed to correct — 3/);
         assert.match(report, /Changed to incorrect — 1/);
       }
@@ -158,9 +181,13 @@ for (const engine of process.argv.length > 2
     await click("Enter by hand");
     await click("Slip 1, A");
     await click("Slip 2, C");
+    await click("Slip 1, help");
     await p.getByLabel("Group", { exact: true }).selectOption("1");
     await click("Slip 1, A");
+    await click("Slip 1, help");
     await click("Review 3 answers");
+    await dialog.locator(".request-list summary").nth(1).click();
+    await click("Mark as discussed · Group 2, slip 1");
     await dialog.getByText("0 → 2 correct").waitFor();
     await dialog.getByText(/2 slips with both answers. 2 unpaired/).waitFor();
     assert.doesNotMatch(
@@ -174,6 +201,16 @@ for (const engine of process.argv.length > 2
     );
     await p.reload();
     await dialog.getByText("0 → 2 correct").waitFor();
+    await dialog.getByText("1 of 2 discussed").waitFor();
+    await click("Marks");
+    await click("Slip 1, help");
+    await click("Review 3 answers");
+    await dialog.getByText("1 of 1 discussed").waitFor();
+    await click("Marks");
+    await p.getByLabel("Group", { exact: true }).selectOption("1");
+    await click("Slip 1, B");
+    await click("Review 3 answers");
+    await dialog.getByText("0 of 1 discussed").waitFor();
     await click("Feedback cards");
     await shot("cards");
     await dialog.getByText("Group 2 · Slip 1", { exact: true }).waitFor();
@@ -206,6 +243,8 @@ for (const engine of process.argv.length > 2
       Buffer.from(
         await p.evaluate(
           async ({ src, angle, size, bad, shift, variant }) => {
+            const testHelp = variant;
+            variant = Math.max(0, variant);
             const im = new Image();
             im.src = src;
             await im.decode();
@@ -247,8 +286,12 @@ for (const engine of process.argv.length > 2
                 ctx.fillStyle = tone;
                 ctx.beginPath();
                 ctx.ellipse(
-                  101 + 80 * col + (variant ? ((variant * 3 + i) % 7) - 3 : 0),
-                  105 + 72 * row + (variant ? ((variant + 3 * i) % 7) - 3 : 0),
+                  101 +
+                    80 * col +
+                    (variant > 0 ? ((variant * 3 + i) % 7) - 3 : 0),
+                  105 +
+                    72 * row +
+                    (variant > 0 ? ((variant + 3 * i) % 7) - 3 : 0),
                   15,
                   17,
                   0.35,
@@ -265,6 +308,23 @@ for (const engine of process.argv.length > 2
                 );
               if (bad && i === 2) mark(0, 0, "#333");
               mark((i + 1) % 4, 1, "#494541");
+              if (testHelp === -2) {
+                ctx.fillStyle = "white";
+                ctx.fillRect(310, 208, 58, 39);
+              } else if ((i + Math.max(variant, 0)) % 2 === 0) {
+                ctx.fillStyle = testHelp === -1 && i === 2 ? "#aaa" : "#343438";
+                ctx.beginPath();
+                ctx.ellipse(
+                  345 + (variant > 0 ? (i % 3) - 1 : 0),
+                  228,
+                  11,
+                  12,
+                  0.1,
+                  0,
+                  Math.PI * 2,
+                );
+                ctx.fill();
+              }
               ctx.restore();
               i++;
             }
@@ -308,6 +368,72 @@ for (const engine of process.argv.length > 2
         ),
         "base64",
       );
+    if (process.env.STRESS) {
+      const fs = await import("node:fs");
+      const outHelp = [];
+      for (const size of [512, 720, 1024, 1440]) {
+        for (let j = 1; j <= 24; j++) {
+          const jpg = await paper(j * 15, size, false, false, j);
+          await upload(jpg);
+          await p.waitForFunction(
+            () =>
+              !!document.querySelector(".inspect img") ||
+              !!document.querySelector("dialog [role=alert]"),
+          );
+          const picks = await selected();
+          if (picks.length && picks.some((x) => x >= 0)) {
+            await click(/^Review [0-9]+ answers?$/);
+            await click("Check again");
+            await upload(jpg);
+            await p.waitForFunction(
+              () =>
+                !!document.querySelector(".inspect img") ||
+                !!document.querySelector("dialog [role=alert]"),
+            );
+          }
+          const message = await p.locator(".review [role=status]").innerText();
+          const missing =
+            message
+              .match(/read slip numbers ([0-9, ]+)\./)?.[1]
+              .split(", ")
+              .map(Number) ?? [];
+          const result = (await helpRead()).map((v, i) =>
+            missing.includes(i + 1) ? "unread" : v,
+          );
+          assert.equal(result.length, 6);
+          outHelp.push({
+            size,
+            angle: j * 15,
+            expected: Array.from({ length: 6 }, (_, k) => (k + j) % 2 === 0),
+            result,
+          });
+          if (picks.some((x) => x >= 0)) p.once("dialog", (d) => d.accept());
+          await click("Start over");
+          await click("Start class check");
+        }
+        fs.writeFileSync(
+          out + "/help-optics.json",
+          JSON.stringify(outHelp, null, 2),
+        );
+        console.log("Completed H", size);
+        assert.ok(
+          outHelp.every((row) =>
+            row.result.every(
+              (v, i) =>
+                v === "unread" ||
+                v === "mixed" ||
+                v === String(row.expected[i]),
+            ),
+          ),
+        );
+        assert.ok(
+          outHelp
+            .filter((o) => o.size === size)
+            .flatMap((o) => o.result)
+            .filter((v) => v === "unread" || v === "mixed").length <= 6,
+        );
+      }
+    }
     if (process.env.STRESS) {
       const logs = [];
       for (const size of [512, 720, 1024, 1440]) {
@@ -387,6 +513,43 @@ for (const engine of process.argv.length > 2
     await btn("Review 6 answers").waitFor();
     assert.deepEqual(await selected(), [1, 2, 3, 0, 1, 2]);
     console.log("PASS mismatched first marks rejected and second row decoded");
+    assert.deepEqual(await helpRead(), [
+      "true",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+    ]);
+    await click("Slip 1, help");
+    assert.equal((await helpRead())[0], "false");
+    await p.reload();
+    await btn("Slip 1, help").waitFor();
+    assert.deepEqual(await helpRead(), [
+      "false",
+      "false",
+      "true",
+      "false",
+      "true",
+      "false",
+    ]);
+    const reread = async (image) => {
+      const old = (await p.locator(".inspect img").count())
+        ? await p.locator(".inspect img").getAttribute("src")
+        : null;
+      await upload(image);
+      await p.waitForFunction((prev) => {
+        const im = document.querySelector(".inspect img");
+        return im && im.src !== prev;
+      }, old);
+    };
+    await reread(await paper(0, 1450, false, false, -1));
+    assert.equal((await helpRead())[2], "mixed");
+    await reread(await paper(0, 1450, false, false, -2));
+    assert.deepEqual(await helpRead(), Array(6).fill("false"));
+    console.log(
+      "PASS help flags, manual change, reload, faint marks, blank area on legacy slips",
+    );
   } finally {
     await b.close();
   }

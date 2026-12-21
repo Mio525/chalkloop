@@ -29,12 +29,16 @@ body {
   flex-wrap: wrap;
 }
 .mast {
-  border-bottom: 2px solid;
+  border-bottom: 1px solid #c5cede;
   padding-bottom: 14px;
   color: #1c44bb;
   font-size: 0.8em;
 }
 .mast strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #102247;
   font-weight: 800;
   font-size: 1.3em;
   letter-spacing: -0.05em;
@@ -67,7 +71,7 @@ em,
   color: #1c44bb;
 }
 em {
-  margin-right: 0.42em;
+  margin-right: 0.15em;
 }
 .picker {
   display: grid;
