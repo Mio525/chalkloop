@@ -9,8 +9,8 @@ body {
     "Segoe UI",
     Arial,
     sans-serif;
-  color: #11234a;
-  background: #f1f4fa;
+  color: #152d29;
+  background: #f3f7f6;
 }
 .take {
   margin: 0 auto;
@@ -31,7 +31,7 @@ body {
 .mast {
   border-bottom: 1px solid #c5cede;
   padding-bottom: 14px;
-  color: #1c44bb;
+  color: #006355;
   font-size: 0.8em;
 }
 .mast strong {
@@ -50,8 +50,8 @@ p {
 }
 h1 {
   font:
-    normal clamp(34px, 7vw, 51px)/1.02 Georgia,
-    serif;
+    700 clamp(34px, 7vw, 51px)/1.02 system-ui,
+    sans-serif;
   letter-spacing: -0.05em;
   margin: 24px 0 9px;
 }
@@ -68,7 +68,7 @@ em,
   font:
     700 0.84em/1.4 Arial,
     sans-serif;
-  color: #1c44bb;
+  color: #006355;
 }
 em {
   margin-right: 0.15em;
@@ -104,15 +104,15 @@ label {
 }
 input:checked + label,
 .reveal {
-  background: #173fbe;
+  background: #006355;
   color: white;
-  border-color: #173fbe;
+  border-color: #006355;
 }
 input:checked + label b {
   color: #ffe48b;
 }
 input:focus-visible + label {
-  outline: 3px solid #1749cb;
+  outline: 3px solid #006355;
   outline-offset: 2px;
 }
 .hint {
@@ -131,19 +131,19 @@ input:focus-visible + label {
   margin-top: 16px;
   padding: 18px;
   border-radius: 10px;
-  background: #edf2ff;
+  background: #e7f5ec;
 }
 .answer {
   margin-bottom: 6px;
 }
 .answer b {
-  color: #143896;
+  color: #006355;
 }
 .miniature {
   width: 100%;
   display: block;
   margin: 0 auto 15px;
-  background-color: #142f70;
+  background-color: #063e36;
   background-image:
     linear-gradient(#ffffff0d 1px, transparent 1px),
     linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
@@ -166,7 +166,7 @@ input:focus-visible + label {
 }
 .ticket {
   color: white;
-  background: #112e71;
+  background: #063e36;
 }
 output {
   color: #ffda70;
@@ -213,7 +213,7 @@ output span {
     }
     #show:checked + label {
       background: white;
-      color: #143897;
+      color: #006355;
       border: 1px solid #8697bf;
       font-size: 0.86em;
     }
@@ -253,7 +253,7 @@ output span {
 .scene {
   width: 100%;
   display: block;
-  background-color: #123078;
+  background-color: #063e36;
   background-image:
     linear-gradient(#ffffff0d 1px, transparent 1px),
     linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
@@ -264,14 +264,14 @@ output span {
 }
 .scene text {
   font:
-    italic 23px Georgia,
-    serif;
+    630 22px system-ui,
+    sans-serif;
   fill: #fff;
 }
 .scene .large {
   font:
-    30px Georgia,
-    serif;
+    650 27px system-ui,
+    sans-serif;
   fill: #ffe094;
 }
 .scene .mark {
@@ -291,6 +291,19 @@ output span {
 .scene .dark {
   fill: #132b62;
   font:
-    24px Georgia,
-    serif;
+    650 21px system-ui,
+    sans-serif;
+}
+
+.take,
+.take * {
+  font-family: system-ui, sans-serif;
+}
+.mast svg {
+  width: 23px;
+  height: 23px;
+}
+.picker label,
+.reveal {
+  border-radius: 12px;
 }

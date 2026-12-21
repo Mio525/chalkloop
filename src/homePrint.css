@@ -33,8 +33,8 @@ body {
 }
 .take h1 {
   font:
-    normal 25pt/1.04 Georgia,
-    serif;
+    700 25pt/1.04 Arial,
+    sans-serif;
   letter-spacing: -0.03em;
   margin: 4mm 0 1mm;
 }
@@ -164,7 +164,9 @@ body {
 }
 .take output {
   color: #11234a;
-  font: 700 13pt monospace;
+  font:
+    700 13pt Arial,
+    sans-serif;
 }
 .take .ticket p {
   width: 100%;

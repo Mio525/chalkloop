@@ -33,7 +33,7 @@ function board(marks: Mark[]) {
 function illustration(t: Topic) {
   const figures = [
     `<path class="mark dash" d="M98 24H266V150M74 137V25M85 156H268"/>
- <path fill="#4d8deb" fill-opacity=".52" stroke="#fff" stroke-width="2" d="M104 23V137H256Z"/>
+ <path fill="#58dbad" fill-opacity=".52" stroke="#fff" stroke-width="2" d="M104 23V137H256Z"/>
  <path class="mark" d="M104 122H119V137M70 24H79M70 137H79"/>
  <path d="M104 23L256 137" stroke="#ffdf80" stroke-width="4"/>
  <text x="80" y="88">3</text><text x="172" y="159">4</text>
@@ -73,9 +73,9 @@ export function homePage(t: Topic) {
       0,
     );
   const body = `<main class="take ${count > 900 ? "dense" : ""}">
-<div class="mast"><strong><svg aria-hidden="true" width="23" height="20" viewBox="0 0 44 36" fill="#1742bb"><path d="M1 18 11 1h11L12 18l10 17H11zM20 18 30 1h11L31 18l10 17H30z"/><path fill="#ffb948" d="m20 18 10 17h11L31 18z"/></svg>Chalkloop</strong><span>Lesson ${n}</span></div>
+<div class="mast"><strong><svg aria-hidden="true" width="23" height="23" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#006255"/><path d="M20 9a11 11 0 1 1-10 6.4" stroke="#acffcd" stroke-width="4.3" stroke-linecap="round"/><path d="m8.4 9.1 10.9 0L13.9 18Z" fill="white" transform="rotate(-14 14 12)"/></svg>Chalkloop</strong><span>Lesson ${n}</span></div>
 <h1>${title}</h1>
-<p class="web">Pick an answer for a hint. Leave your first choice marked so you can compare it later.</p>${illustration(t)}
+<p class="web">Choose an answer to see a hint. Keep your first choice marked.</p>${illustration(t)}
 <p class="paperonly">Cover the lower sections. Work down the page, one step at a time. Circle your choices.</p>
 <section role="group" aria-labelledby="first"><h2 id="first"><em>1.</em> ${esc(a.question)}</h2>
 ${choices(a, "a")}

@@ -93,7 +93,7 @@ for (const engine of process.argv.length > 2
         ).split(",")[1],
       );
     p = await make(390, "#class");
-    await click("Create a check");
+    await click("New lesson");
     await p.getByLabel("Topic name").fill(title);
     for (const [i, [question, answers, key, reason]] of questions.entries()) {
       await p.getByLabel("Question " + (i + 1), { exact: true }).fill(question);
@@ -143,7 +143,7 @@ for (const engine of process.argv.length > 2
     assert.equal(student.plan, undefined);
     assert.ok(!JSON.stringify(student).includes("rehearsal"));
     await p.context().close();
-    p = await make(320, "");
+    p = await make(320, "#lesson");
     await click("Scan");
     await p.locator("#files").setInputFiles(files.slice(1).reverse());
     await p.getByRole("heading", { name: title, exact: true }).waitFor();
@@ -207,7 +207,7 @@ for (const engine of process.argv.length > 2
     await p.reload();
     await click("Library");
     await click("Teach a class");
-    assert.match(await p.locator("dialog select").textContent(), /Whose/);
+    assert.match(await p.locator(".lesson-list").textContent(), /Whose/);
     assert.deepEqual(errors, []);
     console.log(
       "PASS",

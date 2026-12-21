@@ -31,6 +31,7 @@ import {
   SkipForward,
   Expand,
   ArrowRight,
+  ArrowLeft,
   Scissors,
   MapPin,
   List,
@@ -63,6 +64,7 @@ import "./studio.css";
 import { Classroom } from "./Classroom";
 import { useClassSession, freshClass } from "./classSession";
 import { Ink, colors } from "./Ink";
+import "./library.css";
 
 function Modal({
   labelledBy,
@@ -78,6 +80,9 @@ function Modal({
     const dialog = d.current!;
     const trigger = document.activeElement;
     dialog.showModal();
+    dialog
+      .querySelector<HTMLElement>("#class-title")
+      ?.focus({ preventScroll: true });
     return () => {
       dialog.close();
       if (trigger instanceof HTMLElement && trigger.isConnected)
@@ -89,7 +94,16 @@ function Modal({
       aria-labelledby={labelledBy}
       aria-label={labelledBy ? undefined : "Lesson tools"}
       ref={d}
-      onCancel={close}
+      onCancel={(event) => {
+        if (labelledBy === "class-title") {
+          event.preventDefault();
+          const back = d.current?.querySelector<HTMLButtonElement>(
+            ".at-home .class-top button, .backlink, .end-flow, .plan-form .class-actions button[type=button]",
+          );
+          if (back) back.click();
+          else if (!d.current?.querySelector(".plan-form")) close();
+        } else close();
+      }}
     >
       <button className="close" aria-label="Close" onClick={close}>
         <X />
@@ -156,7 +170,7 @@ function App() {
   };
   const [paper, setPaper] = useState(
     () =>
-      location.hash !== "#lesson" &&
+      location.hash === "#paper" &&
       ids[current] === "example-triangle" &&
       JSON.stringify(lesson) === JSON.stringify(sample),
   );
@@ -171,8 +185,7 @@ function App() {
     ),
     [focus, zoom] = useState(false),
     [modal, show] = useState(
-      location.hash === "#class" ||
-        location.hash === "#home" ||
+      !["#paper", "#lesson"].includes(location.hash) ||
         session.stage !== "start"
         ? "class"
         : "",
@@ -346,8 +359,11 @@ function App() {
   useLayoutEffect(() => {
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", paper ? "#143795" : "#f8f9fc");
-  }, [paper]);
+      ?.setAttribute(
+        "content",
+        modal === "class" ? "#ffffff" : paper ? "#143795" : "#f8f9fc",
+      );
+  }, [paper, modal]);
   function close() {
     show("");
     warn("");
@@ -542,6 +558,11 @@ function App() {
       return (
         <Classroom
           initialHome={initialHome}
+          board={() => {
+            close();
+            openBoard();
+          }}
+          ready={ready}
           session={session}
           set={setSession}
           lessons={lessons}
@@ -806,7 +827,7 @@ function App() {
           <h2>Place text</h2>
           {form([["Board text", "", 60]], ([t]) => {
             const ctx = document.createElement("canvas").getContext("2d")!;
-            ctx.font = "700 72px Caveat, cursive";
+            ctx.font = "650 63px DM Sans Variable, sans-serif";
             const w = ctx.measureText(t).width,
               size = Math.max(12, Math.min(72, Math.floor((940 * 72) / w)));
             if ((w * size) / 72 > 960) {
@@ -1001,14 +1022,10 @@ function App() {
         <div className="bar row">
           <button
             className="brand"
-            aria-label="Chalkloop library"
-            onClick={() => show("library")}
+            aria-label="Back to Chalkloop lessons"
+            onClick={launchClass}
           >
-            <svg viewBox="0 0 42 36" fill="currentColor" aria-hidden="true">
-              <path d="M1 18 11 1h11L12 18l10 17H11zM20 18 30 1h11L31 18l10 17H30z" />
-              <path fill="#ffb948" d="m20 18 10 17h11L31 18z" />
-            </svg>
-            Chalkloop
+            <ArrowLeft /> Chalkloop
           </button>
           <nav aria-label="Main" className="row desktop">
             {libraryButton}

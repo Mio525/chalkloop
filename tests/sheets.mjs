@@ -35,7 +35,7 @@ for (const name of names.length ? names : Object.keys(readers)) {
       hasTouch: true,
     });
     await page.context().setOffline(true);
-    await page.goto(pathToFileURL("dist/Chalkloop.html").href);
+    await page.goto(pathToFileURL("dist/Chalkloop.html").href + "#paper");
     const click = (name) =>
       page.getByRole("button", { name, exact: true }).click();
     const file = async () => {

@@ -34,10 +34,17 @@ try {
         ]);
       console.log(width, state, report.violations.length);
     };
+    await audit("lesson library");
+    await click("Try a sample class");
+    await click("Exit demo");
+    await page.goto("http://127.0.0.1:4190/#paper");
+    await page.reload();
     await page.locator(".stub img").first().waitFor();
     await audit("sheet");
     await click("Teach a class with one phone");
     await audit("class start");
+    await page.locator(".lesson-link").first().click();
+    await audit("lesson detail");
     await click("Take-home lesson");
     await audit("take-home lesson");
     await click("Read replies");
@@ -46,10 +53,12 @@ try {
     await page.locator("summary").first().click();
     await audit("coaching");
     await click("Class check");
-    await click("Create a check");
+    await click("All lessons");
+    await click("New lesson");
     await audit("editor first question");
     await click("Cancel");
-    await click("Try six sample slips");
+    await click("Try a sample class");
+    await click("Read sample photo");
     await page.getByRole("button", { name: "Review 6 answers" }).waitFor();
     await audit("class marks");
     await click("Review 6 answers");
@@ -64,11 +73,14 @@ try {
       .getByRole("button", { name: "Mark as discussed · Group 1, slip 1" })
       .click();
     await audit("class conversation");
+    await page.locator(".breakdown summary").click();
+    await audit("answer breakdown");
     await click("Feedback cards");
     await audit("class cards");
     await click("Results");
     await click("Start a real session");
-    await click("Close");
+    await click("Whiteboard");
+    await click("Paper");
     await click("Tear off code 1");
     await page.getByText("All 3 steps survived.").waitFor();
     await audit("torn sheet");

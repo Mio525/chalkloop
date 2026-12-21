@@ -17,7 +17,7 @@ try {
   });
   p.setDefaultTimeout(6000);
   await p.context().setOffline(true);
-  await p.goto(pathToFileURL("dist/Chalkloop.html").href);
+  await p.goto(pathToFileURL("dist/Chalkloop.html").href + "#paper");
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   const ready = async () => p.locator(".stub img").first().waitFor();
   await ready();

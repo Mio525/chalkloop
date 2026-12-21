@@ -1,65 +1,217 @@
-import { Slip } from "./Slip";
-import { Ink } from "./Ink";
-import { topics, type Topic, type followUps } from "./topics";
+import { type Topic, type followUps } from "./topics";
 
-export function ClassArt({ topic: t }: { topic: Topic }) {
-  const preset = topics.indexOf(t);
+export function Brand() {
   return (
-    <figure
-      className="slip-hero"
-      aria-label="Preview of the first question and a sample response slip"
+    <svg
+      aria-hidden="true"
+      className="loop-mark"
+      viewBox="0 0 40 40"
+      fill="none"
     >
-      <div className="diagram" aria-hidden="true">
-        {preset === 0 ? (
-          <svg viewBox="0 0 420 246">
-            <path
-              className="guide"
-              d="M72 37H342V214M58 37V211M52 37H64M52 211H64M100 229H332M100 223V235M332 223V235"
-            />
-            <path
-              fill="#6296ff"
-              fillOpacity=".43"
-              stroke="#fff"
-              strokeWidth="2.4"
-              d="M100 37V211H332Z"
-            />
-            <path
-              stroke="#fff"
-              strokeWidth="2"
-              fill="none"
-              d="M100 192H119V211"
-            />
-            <path stroke="#ffdc79" strokeWidth="5" d="M100 37L332 211" />
-            <g fill="white">
-              <text x="72" y="136">
-                3
-              </text>
-              <text x="204" y="240">
-                4
-              </text>
-              <text
-                fill="#ffe091"
-                x="190"
-                y="83"
-                transform="rotate(36.87 190 83)"
-              >
-                c = ?
-              </text>
+      <rect width="40" height="40" rx="12" fill="#006255" />
+      <path
+        d="M20 9a11 11 0 1 1-10 6.4"
+        stroke="#acffcd"
+        strokeWidth="4.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="m8.4 9.1 10.9 0L13.9 18Z"
+        fill="white"
+        transform="rotate(-14 14 12)"
+      />
+    </svg>
+  );
+}
+export function LessonIcon({ i }: { i: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="lesson-icon"
+      viewBox="0 0 60 60"
+      fill="none"
+      strokeWidth="2.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect
+        width="60"
+        height="60"
+        rx="16"
+        fill={["#dcf5e8", "#ede8ff", "#ffecd3"][i] || "#e2f1ff"}
+      />
+      {i === 0 ? (
+        <g stroke="#006756">
+          <path d="M14 44V15L47 44Z" fill="#84dfb4" />
+          <path d="M14 36h8v8M21 16l23 20" />
+        </g>
+      ) : i === 1 ? (
+        <g stroke="#5745b2">
+          <path d="M27 16a15 15 0 1 0 17 17H27Z" fill="#b9aafa" />
+          <path d="M33 12v15h15a15 15 0 0 0-15-15Z" fill="white" />
+          <path d="M27 33 18 42" />
+        </g>
+      ) : i === 2 ? (
+        <g stroke="#984510">
+          <path d="M12 31 30 13h14l3 14-19 19q-2 2-4 0L12 34Z" fill="#ffb667" />
+          <path d="m23 27 10 8M38 21h.3M23 35h.3M33 27h.3" strokeWidth="3.3" />
+        </g>
+      ) : (
+        <g stroke="#175c8a">
+          <rect x="16" y="13" width="28" height="34" rx="4" fill="#a6d9ff" />
+          <path d="M23 23h14M23 30h14M23 37h7" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+// The illustration shows the actual B, A and H sequence from the sample.
+export function SampleArt() {
+  return (
+    <svg
+      className="sample-art"
+      aria-hidden="true"
+      viewBox="0 0 450 310"
+      fill="none"
+    >
+      <defs>
+        <pattern
+          id="pinholes"
+          width="16"
+          height="16"
+          patternUnits="userSpaceOnUse"
+        >
+          <circle cx="2" cy="2" r="1" fill="#ceffe8" opacity=".3" />
+        </pattern>
+        <linearGradient id="sampleShade" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#ffffff" />
+          <stop offset="1" stopColor="#eef5ec" />
+        </linearGradient>
+        <linearGradient id="scanning" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#37e492" stopOpacity="0" />
+          <stop offset="1" stopColor="#37e492" stopOpacity=".3" />
+        </linearGradient>
+      </defs>
+      <rect width="440" height="310" fill="url(#pinholes)" />
+      <g transform="rotate(9 238 161)">
+        <rect
+          x="104"
+          y="75"
+          width="253"
+          height="174"
+          rx="12"
+          fill="#041c1a"
+          opacity=".45"
+        />
+        <rect x="103" y="67" width="253" height="174" rx="12" fill="#88bcac" />
+        <rect x="103" y="62" width="253" height="174" rx="12" fill="#badbcc" />
+      </g>
+      <g transform="rotate(-10 217 158)">
+        <rect
+          x="81"
+          y="79"
+          width="266"
+          height="182"
+          rx="11"
+          fill="#002921"
+          opacity=".34"
+        />
+        <rect x="81" y="68" width="266" height="182" rx="11" fill="#bed4cb" />
+        <rect
+          x="81"
+          y="62"
+          width="266"
+          height="182"
+          rx="11"
+          fill="url(#sampleShade)"
+        />
+        <rect
+          x="95"
+          y="76"
+          width="238"
+          height="154"
+          rx="3"
+          stroke="#143d36"
+          strokeWidth="3"
+        />
+        <rect x="105" y="85" width="13" height="13" fill="#143d36" />
+        <g fill="#143d36" fontSize="13" fontWeight="750">
+          <text x="125" y="96">
+            Chalkloop
+          </text>
+          <text x="277" y="96">
+            Slip 1
+          </text>
+          {["A", "B", "C", "D"].map((a, j) => (
+            <text key={a} textAnchor="middle" x={162 + j * 47} y="122">
+              {a}
+            </text>
+          ))}
+          <text x="112" y="154">
+            1
+          </text>
+          <text x="112" y="198">
+            2
+          </text>
+          <text x="274" y="222">
+            H
+          </text>
+        </g>
+        {[0, 1].map((k) =>
+          [0, 1, 2, 3].map((j) => (
+            <g key={j}>
+              <circle
+                cx={162 + j * 47}
+                cy={149 + k * 42}
+                r="11"
+                stroke="#2d534d"
+                strokeWidth="1.8"
+              />
+              {j === 1 - k && (
+                <circle
+                  cx={162 + j * 47}
+                  cy={149 + k * 42}
+                  r="8"
+                  fill="#172f31"
+                />
+              )}
             </g>
-          </svg>
-        ) : (
-          <svg viewBox="0 0 1000 510">
-            {t.drawing.map((m, i) => (
-              <Ink key={i} m={m} />
-            ))}
-          </svg>
+          )),
         )}
-      </div>
-      <div className="piece">
-        <Slip id={0} marks={[(t.checks[0].key + 3) % 4, t.checks[1].key, 1]} />
-      </div>
-      <figcaption>Fill H to ask for help.</figcaption>
-    </figure>
+        <circle cx="298" cy="217" r="8" stroke="#143d36" strokeWidth="1.8" />
+        <circle cx="298" cy="217" r="5.6" fill="#172f31" />
+        <rect x="154" y="212" width="10" height="10" fill="#143d36" />
+      </g>
+      <g stroke="#97ffd8" strokeLinecap="round" strokeWidth="5">
+        <path d="M61 71V48q0-8 8-8h24M331 40h24q8 0 8 8v23M61 236v23q0 8 8 8h24M331 267h24q8 0 8-8v-23" />
+      </g>
+      <g className="sweep">
+        <path d="M48 103H380V170H48Z" fill="url(#scanning)" />
+        <path
+          d="M48 170H380"
+          stroke="#25e99b"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+      </g>
+      <g transform="rotate(31 367 183)">
+        <path
+          d="M351 92h29v144l-14.5 38-14.5-38Z"
+          fill="#052e24"
+          opacity=".35"
+          transform="translate(5 7)"
+        />
+        <path fill="#ffc56b" d="M351 109h29v123l-14.5 36L351 232Z" />
+        <path fill="#213e36" d="m361 257 4.5 11 4.5-11Z" />
+        <path d="M351 112h29v121l-6-3-8 4-8-4-7 3Z" fill="#ffac29" />
+        <path d="M351 112h8v118l-8 3Z" fill="#ffda6f" />
+        <path fill="#e77816" d="M372 112h8v121l-8-3Z" />
+        <rect x="351" y="82" height="29" width="29" rx="7" fill="#ff8e7e" />
+        <rect x="351" y="98" width="29" height="17" fill="#dbede4" />
+        <path d="M353 102h25m-25 8h25" stroke="#93aca1" strokeWidth="2" />
+      </g>
+    </svg>
   );
 }
 

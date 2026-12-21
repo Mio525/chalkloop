@@ -53,13 +53,14 @@ for (const engine of process.argv.length > 2
     for (let k = 0; k < 4; k++) {
       const name = names[k];
       if (k === 3) {
-        await click("Close");
+        await click("Whiteboard");
         await click("Scan");
         await p.locator("#files").setInputFiles("docs/grammar.loop");
         await click("Teach this check");
         await click("Take-home lesson");
       } else if (k) {
-        await p.locator("dialog select").selectOption(String(k));
+        await click("All lessons");
+        await p.locator(".lesson-link").nth(k).click();
         await click("Take-home lesson");
       }
       const link = p.getByRole("link", { name: "Save offline lesson" });

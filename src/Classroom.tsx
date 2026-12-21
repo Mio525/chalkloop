@@ -16,6 +16,9 @@ import {
   Play,
   BookOpen,
   Plus,
+  ChevronRight,
+  Presentation,
+  CheckCircle2,
 } from "lucide-react";
 import { blank, uncertain } from "./slips";
 import {
@@ -33,7 +36,7 @@ import type { Lesson } from "./lesson";
 import { Ink } from "./Ink";
 import "./classroom.css";
 import "./school.css";
-import { ClassArt, Requests } from "./ClassArt";
+import { Brand, SampleArt, LessonIcon, Requests } from "./ClassArt";
 import { freshClass, type Session } from "./classSession";
 import { Home } from "./Home";
 import { Support } from "./Support";
@@ -42,6 +45,8 @@ import { customTopic } from "./topics";
 const total = (values: number[]) => values.reduce((n, x) => n + x, 0);
 export function Classroom({
   initialHome,
+  board,
+  ready,
   session: s,
   set,
   lessons,
@@ -50,6 +55,8 @@ export function Classroom({
   open,
 }: {
   initialHome: boolean;
+  board: () => void;
+  ready: boolean;
   session: Session;
   set: Dispatch<SetStateAction<Session>>;
   open: (lesson: Lesson) => void;
@@ -81,16 +88,24 @@ export function Classroom({
     [pic],
   );
   const [home, setHome] = useState(initialHome && s.stage === "start");
+  const [detail, showDetail] = useState(
+    initialHome || !!s.plan || s.stage !== "start",
+  );
   const [editing, compose] = useState<"new" | "adapt">();
   useLayoutEffect(() => {
     const el = head.current;
     el?.focus({ preventScroll: true });
     el?.closest("dialog")?.scrollTo(0, 0);
-  }, [s.stage, s.round, s.group, home, editing]);
+  }, [s.stage, s.round, s.group, home, editing, detail]);
   const plans = lessons.filter((l) => l.plan && !l.reply);
-  const index = s.plan
-    ? plans.findIndex((l) => JSON.stringify(l) === JSON.stringify(s.plan))
-    : -1;
+  const phase =
+    s.stage === "result" || s.stage === "support"
+      ? 3
+      : s.round
+        ? 2
+        : s.stage === "teach"
+          ? 1
+          : 0;
   const t = s.plan ? customTopic(s.plan) : topics[s.topic],
     r = s.round,
     q = t.checks[r],
@@ -227,10 +242,10 @@ export function Classroom({
           : s.stage === "teach"
             ? "Class discussion"
             : s.stage === "result"
-              ? "Who needs a check-in?"
+              ? "Who asked for help?"
               : r
-                ? "Ask a new question"
-                : "Ask the first question";
+                ? "Second question"
+                : "First question";
   const stats = (values: number[], key: number, opts: string[]) => (
     <div className="distribution">
       {values.map((n, i) => (
@@ -292,13 +307,14 @@ export function Classroom({
           save={(l) => {
             clear();
             compose(undefined);
+            showDetail(true);
             savePlan(l);
           }}
         />
       </section>
     );
   return (
-    <section className="classroom">
+    <section className={"classroom step-" + s.stage}>
       {s.stage !== "support" && <PrintBatch topic={t} />}
       <div hidden ref={samples}>
         {group.map((_, i) => (
@@ -318,111 +334,189 @@ export function Classroom({
         }}
       />
       <div className="class-top">
-        <span className="wordmark">
-          <svg viewBox="0 0 42 36" fill="currentColor" aria-hidden="true">
-            <path d="M1 18 11 1h11L12 18l10 17H11zM20 18 30 1h11L31 18l10 17H30z" />
-            <path fill="#ffb948" d="m20 18 10 17h11L31 18z" />
-          </svg>
-          Chalkloop
-        </span>
-        {s.demo && <strong>Simulated</strong>}
-      </div>
-      {s.stage !== "start" && (
-        <h2 id="class-title" tabIndex={-1} ref={head}>
-          {name}
-        </h2>
-      )}
-      {s.stage !== "start" && (
-        <div className="class-sub">
-          {t.name}
-          <button disabled={busy} onClick={reset}>
+        {s.stage === "start" && detail ? (
+          <button className="backlink" onClick={() => showDetail(false)}>
+            <ArrowLeft />
+            All lessons
+          </button>
+        ) : (
+          <span className="wordmark">
+            <Brand />
+            Chalkloop
+          </span>
+        )}
+        {s.stage === "start" ? (
+          <div className="top-right">
+            {ready && (
+              <span className="offline-tag">
+                <CheckCircle2 />
+                Offline ready
+              </span>
+            )}
+            <button className="board-link" onClick={board}>
+              <Presentation />
+              Whiteboard
+            </button>
+          </div>
+        ) : (
+          <button className="end-flow" disabled={busy} onClick={reset}>
             {s.demo ? "Exit demo" : "Start over"}
           </button>
-        </div>
-      )}
-      {s.stage === "start" && (
-        <div className="opening">
-          <div className="start-copy">
-            <h2 id="class-title" tabIndex={-1} ref={head}>
-              {name}
-            </h2>
-            <p>
-              Ask two questions on paper. See who wants help, even when their
-              answer is right.
-            </p>
+        )}
+      </div>
+      {s.stage !== "start" && (
+        <>
+          <div className="class-sub">
+            <span>
+              {s.demo && <strong>Simulated</strong>} {t.name}
+            </span>
+            <span className="progress-label">Step {phase + 1} of 4</span>
           </div>
-          <div className="start-controls">
-            <label>
-              Choose a topic
-              <select
-                value={s.plan ? "plan-" + index : s.topic}
-                disabled={busy}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  change(
-                    v.startsWith("plan-")
-                      ? { plan: plans[+v.slice(5)] }
-                      : { topic: +v, plan: undefined },
-                  );
+          <div className="progress-line" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className={i <= phase ? "done" : ""} />
+            ))}
+          </div>
+          <h2 id="class-title" tabIndex={-1} ref={head}>
+            {name}
+          </h2>
+        </>
+      )}
+      {s.stage === "start" && !detail && (
+        <>
+          <div className="welcome">
+            <div>
+              <h2 id="class-title" tabIndex={-1} ref={head}>
+                Check a whole class
+                <br />
+                with one phone.
+              </h2>
+              <p>
+                Scan paper answers and see who wants help, even when they get it
+                right.
+              </p>
+              <button
+                onClick={() => {
+                  clear();
+                  set({ ...freshClass(), stage: "question", demo: true });
                 }}
               >
-                {topics.map((t, i) => (
-                  <option key={i} value={i}>
-                    {t.name}
-                  </option>
-                ))}
-                {s.plan && index < 0 && (
-                  <option value="plan--1">{s.plan.title}</option>
-                )}
-                {plans.map((l, i) => (
-                  <option value={"plan-" + i} key={i}>
-                    {l.title} · My check {i + 1}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="plan-links">
-              <button disabled={busy} onClick={() => compose("new")}>
-                <Plus /> Create a check
+                <Play fill="currentColor" />
+                Try a sample class
               </button>
-              <button disabled={busy} onClick={() => compose("adapt")}>
-                Adapt
-              </button>
-              {s.plan && (
-                <button disabled={busy} onClick={() => open(s.plan!)}>
-                  View lesson
-                </button>
-              )}
             </div>
-            <button
-              className="dark full"
-              disabled={busy}
-              onClick={() => step("question")}
-            >
-              Start class check
+            <SampleArt />
+          </div>
+          <div className="lesson-heading">
+            <h3>Lessons</h3>
+            <button onClick={() => compose("new")}>
+              <Plus />
+              New lesson
             </button>
-            <button
-              className="outline full"
-              disabled={busy}
-              onClick={() => scan(true)}
-            >
-              <Play />
-              {busy ? "Reading…" : "Try six sample slips"}
-            </button>
-            <small>The sample uses simulated responses.</small>
-            <div className="home-entry">
+          </div>
+          <div className="lesson-list">
+            {[
+              ...plans.map((plan) => ({
+                topic: customTopic(plan),
+                plan,
+                i: -1,
+              })),
+              ...topics.map((topic, i) => ({ topic, plan: undefined, i })),
+            ].map(({ topic, plan, i }, j) => (
               <button
-                className="home-link"
-                disabled={busy}
-                onClick={() => setHome(true)}
+                key={j}
+                className="lesson-link"
+                onClick={() => {
+                  change({ topic: Math.max(i, 0), plan });
+                  showDetail(true);
+                }}
               >
+                <LessonIcon i={i} />
+                <span>
+                  <b>{topic.name}</b>
+                  <span>
+                    {[
+                      "Find a missing side",
+                      "Add two fractions",
+                      "Calculate a sale price",
+                    ][i] || topic.checks[0].question}
+                  </span>
+                </span>
+                <ChevronRight />
+              </button>
+            ))}
+          </div>
+          <div className="mobile-status" role="status">
+            {ready ? (
+              <>
+                <CheckCircle2 /> Offline ready
+              </>
+            ) : (
+              "Preparing offline access…"
+            )}
+          </div>
+        </>
+      )}
+      {s.stage === "start" && detail && (
+        <div className="lesson-detail">
+          <div className="lesson-name">
+            <LessonIcon i={s.plan ? -1 : s.topic} />
+            <h2 id="class-title" tabIndex={-1} ref={head}>
+              {t.name}
+            </h2>
+          </div>
+          <div className="setup-grid">
+            <div className="questions">
+              <div>
+                <h3>Questions</h3>
+                <button onClick={() => compose("adapt")}>
+                  <PenLine />
+                  Adapt
+                </button>
+              </div>
+              {t.checks.map((q, i) => (
+                <div className="question-preview" key={i}>
+                  <span>{i + 1}</span>
+                  <div>
+                    {q.question}
+                    <div>
+                      {q.options.map((a, j) => (
+                        <span key={j}>
+                          <b>{letters[j]}</b> {a}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="setup-actions">
+              <h3>Teach in class</h3>
+              <p>
+                Give each student a slip. Print a set to scan or use scrap paper
+                and enter answers by hand.
+              </p>
+              <button className="dark full" onClick={() => step("question")}>
+                Start class check <ArrowRight />
+              </button>
+              {print}
+              <button className="home-link" onClick={() => setHome(true)}>
                 <BookOpen />
                 Take-home lesson
               </button>
-              <span>For anyone who missed class.</span>
+              {s.plan && (
+                <button onClick={() => open(s.plan!)}>View lesson</button>
+              )}
+              <button
+                className="demo-link"
+                disabled={busy}
+                onClick={() => scan(true)}
+              >
+                <Play />
+                {busy ? "Reading…" : "Try six sample slips"}
+              </button>
             </div>
           </div>
-          <ClassArt topic={t} />
         </div>
       )}
       {s.stage === "question" && (
@@ -446,9 +540,11 @@ export function Classroom({
           </div>
           <p>
             {s.demo
-              ? "Read the second row. Check the H circle for anyone asking for help."
+              ? r
+                ? "Check the second row. Students can fill H to ask for help."
+                : "Six students have filled in the first row. Read their sample photo to check the answers."
               : r
-                ? "Keep the same groups. Fill row 2, then fill H to ask for help. Photograph each group again."
+                ? "Keep the same groups. Fill row 2. Anyone who wants help can fill H. Photograph each group again."
                 : "Read the question aloud. Use one set per group of six. On scraps, write a slip number and an answer letter."}
           </p>
           <div className="class-actions">
@@ -535,9 +631,9 @@ export function Classroom({
                 </p>
               )}
               <small role="status">
-                {message} Tap to change a mark or tap it again to clear it.{" "}
+                {message} Tap a mark to change it.{" "}
                 {r === 1
-                  ? "H means the student wants help. Check every H against the paper."
+                  ? "Check H for help requests."
                   : "Blank or unclear marks stay out of the count."}
               </small>
             </div>
@@ -648,9 +744,7 @@ export function Classroom({
                   ))}
                 </select>
               </label>
-              <small>
-                Ask what led to the answer. A choice alone cannot tell you why.
-              </small>
+              <small>Ask how they chose their answer.</small>
             </div>
             <div>
               <p>
@@ -703,34 +797,43 @@ export function Classroom({
               <p>
                 Out of {matched} slips with both answers. {unpaired} unpaired.
               </p>
-              <div className="moves">
-                {[
-                  ["Changed to correct", improved],
-                  ["Changed to incorrect", slipped],
-                  ["Correct on both", before - slipped],
-                  ["Incorrect on both", matched - before - improved],
-                ].map(([k, n]) => (
-                  <div key={k}>
-                    <span>{k}</span>
-                    <b>{n}</b>
-                  </div>
-                ))}
-              </div>
             </div>
-            <div>
-              <h3>Second question</h3>
-              {stats(last, q.key, q.options)}
-              <p>
-                Correct answer · {letters[q.key]} · {q.options[q.key]}
-              </p>
+            <details className="breakdown">
+              <summary>See the answer breakdown</summary>
+              <div className="class-split">
+                <div className="moves">
+                  {[
+                    ["Changed to correct", improved],
+                    ["Changed to incorrect", slipped],
+                    ["Correct on both", before - slipped],
+                    ["Incorrect on both", matched - before - improved],
+                  ].map(([k, n]) => (
+                    <div key={k}>
+                      <span>{k}</span>
+                      <b>{n}</b>
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <h3>Second question</h3>
+                  {stats(last, q.key, q.options)}
+                  <p>
+                    Correct answer · {letters[q.key]} · {q.options[q.key]}
+                  </p>
 
-              <small>
-                {s.demo ? "These are simulated responses. " : ""}Bars include
-                all second answers. Only matched slips count toward change.
-              </small>
-            </div>
+                  <small>
+                    {s.demo ? "These are simulated responses. " : ""}Bars
+                    include all second answers. Only matched slips count toward
+                    change.
+                  </small>
+                </div>
+              </div>
+            </details>
           </div>
           <div className="class-actions end">
+            <button className="dark" onClick={() => step("support")}>
+              Feedback cards <ArrowRight />
+            </button>
             <button onClick={() => step("review")}>
               <ArrowLeft /> Marks
             </button>
@@ -745,13 +848,16 @@ export function Classroom({
             >
               <Download /> Save summary
             </a>
-            <button className="dark" onClick={() => step("support")}>
-              Feedback cards <ArrowRight />
-            </button>
+
             <button className="outline" onClick={() => setHome(true)}>
               Take-home lesson
             </button>
-            <button onClick={reset}>
+            <button
+              onClick={() => {
+                if (s.demo) showDetail(true);
+                reset();
+              }}
+            >
               {s.demo ? "Start a real session" : "Finish and clear"}
             </button>
           </div>

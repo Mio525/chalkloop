@@ -59,7 +59,9 @@ for (const name of requested.length ? requested : Object.keys(engines)) {
     const click = async (label) => btn(label).click();
     try {
       const live = mode === "hosted";
-      await p.goto(live ? root : pathToFileURL("dist/Chalkloop.html").href);
+      await p.goto(
+        (live ? root : pathToFileURL("dist/Chalkloop.html").href) + "#paper",
+      );
       await p.getByText("Ready offline", { exact: true }).waitFor();
       if (live) {
         server.closeAllConnections();

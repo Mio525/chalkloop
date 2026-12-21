@@ -64,10 +64,7 @@ export function Home({ topic: t, back }: { topic: Topic; back: () => void }) {
       <div className="home-split" hidden={returns}>
         <div>
           <h3>{t.name}</h3>
-          <p>
-            Missed class? Give the student one file or printout. They can ask
-            for help even if they get the answer right.
-          </p>
+          <p>Share these two questions with anyone who missed class.</p>
           <a
             className="dark full"
             href={url}
@@ -77,22 +74,15 @@ export function Home({ topic: t, back }: { topic: Topic; back: () => void }) {
             Save offline lesson
           </a>
           <small>
-            {bytes.toLocaleString("en-US")} bytes · Open the HTML file in a
-            browser. No app or internet needed. Some messaging apps block HTML
-            files.
+            {bytes.toLocaleString("en-US")} bytes · Opens offline in a browser.
           </small>
           <button className="outline full" onClick={() => window.print()}>
             <Printer />
             Print worksheet
           </button>
           <small>
-            Answers are included for self-study. Have the student cover the
-            lower sections on paper. Keep personal details off the sheet.
+            Includes answers. Cover each solution until you’ve tried it.
           </small>
-          <p className="home-tip">
-            <b>On a voice call?</b> Read each question aloud, select their
-            answer and use the hint to start a conversation.
-          </p>
         </div>
         <iframe title="Student lesson" sandbox="" srcDoc={html} />
       </div>
@@ -102,9 +92,9 @@ export function Home({ topic: t, back }: { topic: Topic; back: () => void }) {
             <div>
               <h3>{t.name}</h3>
               <p>
-                Ask for the sheet number, two answer letters and H for help or E
-                for “I can explain”. Match the title first. Numbers can repeat
-                across lessons.
+                Enter the sheet number, two choices and H for help or E for “I
+                can explain”. Match the title first. Numbers can repeat across
+                lessons.
               </p>
               <label>
                 One reply per line

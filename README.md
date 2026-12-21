@@ -1,12 +1,16 @@
 # Chalkloop
 
-**Six students are in class. One is at home.** The teacher has one phone. Chalkloop turns a single pair of questions into paper slips for the room, a tiny interactive lesson for the absent student and a short list of people who want a conversation.
+**[Try a sample class](https://mio525.github.io/chalkloop/)**
+
+A student got the answer right and still wanted help. Chalkloop lets a teacher scan a group of paper slips with one phone, see who asked for help and follow up privately. Anyone who missed class can use the same two questions on paper or in a small offline file.
+
+[![Chalkloop lesson library with a sample class and three lessons](docs/library.png)](https://mio525.github.io/chalkloop/)
 
 [Try the student lesson](https://mio525.github.io/chalkloop/lesson.html) · [Print it](https://mio525.github.io/chalkloop/lesson.pdf) · [Read the reply as a teacher](https://mio525.github.io/chalkloop/#home) · [Teach the class](https://mio525.github.io/chalkloop/#class)
 
 ### Would you move on after a correct answer?
 
-Open [Class check](https://mio525.github.io/chalkloop/#class) and try six sample slips. Review the first answers, choose **Check again**, read the sample photo and review the second answers. Slip 1 chose 13 correctly and filled the small H circle. Open **Group 1, slip 1** to find the question the teacher can ask. After the conversation, select **Mark as discussed**. Check **Feedback cards** to see what the student takes away. These responses are simulated.
+Open [Class check](https://mio525.github.io/chalkloop/#class) and choose **Try a sample class → Read sample photo**. Review the first answers, choose **Check again**, read the sample photo and review the second answers. Slip 1 chose 13 correctly and filled the small H circle. Open **Group 1, slip 1** to find the question the teacher can ask. After the conversation, select **Mark as discussed**. Check **Feedback cards** to see what the student takes away. These responses are simulated.
 
 ### Try the same decision at home
 
@@ -27,7 +31,7 @@ Open [Class check](https://mio525.github.io/chalkloop/#class) and try six sample
 
 Each preset and custom check can make a self-study edition. It contains the answers. **Open student copy** in Library serves a different purpose during class and leaves out the second question. HTML attachments can be blocked, and some mobile viewers only show a preview. Use a browser that supports CSS `:has()`, or use the printed page. A link requires connectivity until the file has been saved. Receiving the file or paper still requires a delivery route.
 
-**What was measured.** The triangle edition is 12,384 bytes with the drawing, two questions, hints, answers and print layout. A Chrome download matched the exported HTML exactly. The [offline browser test](tests/home.mjs) opened four files in clean, disconnected profiles with page JavaScript disabled. The 32 possible responses per file appeared as expected in Chrome, WebKit and Firefox, covering 384 combinations. No external requests were observed. Chrome printed each example on one A4 page. Long custom content and other print settings can change pagination. These are software tests.
+**What was measured.** The triangle edition is 12,636 bytes with the drawing, two questions, hints, answers and print layout. A Chrome download matched the exported HTML exactly. The [offline browser test](tests/home.mjs) opened four files in clean, disconnected profiles with page JavaScript disabled. The 32 possible responses per file appeared as expected in Chrome, WebKit and Firefox, covering 384 combinations. No external requests were observed. Chrome printed each example on one A4 page. Long custom content and other print settings can change pagination. These are software tests.
 
 **Why follow up?** [J-PAL’s five-country study](https://www.povertyactionlab.org/evaluation/phone-based-tutoring-support-learning-during-school-closures-evidence-five-countries) found stronger learning outcomes with tutoring calls and texts together than with texts alone. That research involved a different program. Here it motivates giving teachers a question to ask and a fresh problem to try later. A real test still needs to establish whether learners request help, whether teachers follow up and how much time the routine costs.
 
@@ -47,13 +51,13 @@ The reader checks H independently from the score. An unclear mark needs manual r
 
 A student writes **25** for the length of a missing side. How many others saw the area and stopped there? Chalkloop lets a teacher ask everyone, use a picture to discuss the mistake, and see who needs another explanation without requiring a phone or login for each learner. The teacher can load the app once or bring the standalone HTML file.
 
-**Try it in a minute.** Choose **Try six sample slips**. The app draws a simulated photo, compresses it to JPEG and runs its optical reader. Check the circles and change a letter to see how that changes the suggested explanation. Review the answers. Choose **Open mini-lesson** to draw the tile grid step by step. Return to class, ask the next question and choose **Read sample photo**. Both sample rounds are fictional. Their scores demonstrate the calculation and say nothing about student performance.
+**Try it in a minute.** Choose **Try a sample class** and then **Read sample photo**. The app draws a simulated photo, compresses it to JPEG and runs its optical reader. Check the circles and change a letter to see how that changes the suggested explanation. Review the answers. Choose **Open mini-lesson** to draw the tile grid step by step. Return to class, ask the next question and choose **Read sample photo**. Both sample rounds are fictional. Their scores demonstrate the calculation and say nothing about student performance.
 
-<p><img src="docs/class-marks.png" alt="Checking six simulated slips against the photo" width="31%"> <img src="docs/class-teach.png" alt="Discussing area versus side length using a five by five grid" width="31%"> <img src="docs/class-result.png" alt="Simulated comparison showing changes in both directions" width="31%"></p>
+<p><img src="docs/class-marks.png" alt="Checking six simulated slips against the photo" width="31%"> <img src="docs/class-teach.png" alt="Discussing area versus side length using a five by five grid" width="31%"> <img src="docs/class-result.png" alt="Simulated class result showing two help requests" width="31%"></p>
 
 ### Run it with a group
 
-1. **Start class check**. Choose a topic first. Cut six numbered slips from one printout, keeping white space around the black frames. Keep the questions at the top for yourself. Read out one question and its options at a time. Without a printer, use numbered scraps and **Enter by hand**.
+1. Choose a lesson and select **Print 6 slips**. Then choose **Start class check**. Cut six numbered slips from one printout, keeping white space around the black frames. Keep the questions at the top for yourself. Read out one question and its options at a time. Without a printer, use numbered scraps and **Enter by hand**.
 2. Use one set of six per group. Each learner fills one circle on row 1 in dark pencil. Photograph the slips together on a flat surface with all edges visible. Use **Open slip photo**. Verify against the paper and correct or clear uncertain marks. The camera roll may retain the photo. Keep faces and names out.
 3. Select **+ Group** for another set. Track the order on paper. The same number in a different group is a different slip. Before continuing, check the total for the whole class. Another photo in the same group replaces detected rows. The reader cannot determine who held a slip.
 4. Ask how people reasoned before picking an explanation. Chalkloop suggests the most frequent incorrect choice, flags ties and offers an extension if all are correct. Each topic has one diagram and four starting prompts. **Open mini-lesson** creates a replay that also works with the existing paper transfer.
@@ -64,7 +68,7 @@ A student writes **25** for the length of a missing side. How many others saw th
 
 [English teacher sheet](docs/grammar-teacher.pdf) · [English slips](docs/grammar-slips.pdf) · [Teacher file](docs/grammar.loop)
 
-Try **Create a check** or **Adapt**. Give each question four distinct choices, select the correct answer and explain it. Write a prompt for each first answer, or keep the suggestions. Use the choices as your board or select the first drawing from a saved lesson. **Save check** adds it to Library. Adapt creates a new version when you change the content.
+Try **New lesson** or **Adapt**. Give each question four distinct choices, select the correct answer and explain it. Write a prompt for each first answer, or keep the suggestions. Use the choices as your board or select the first drawing from a saved lesson. **Save check** adds it to Library. Adapt creates a new version when you change the content.
 
 For example, try “___ backpack is on the bus?” If someone chooses “who’s”, try substituting “who is” aloud. The follow-up, “___ coming to rehearsal?”, tests whether the same substitution works in a different sentence.
 
@@ -92,7 +96,7 @@ A final answer on the board can be easy to photograph and hard to learn from. Ch
 
 ## Try a lesson that isn't in the starting library
 
-Load the [viewer](https://mio525.github.io/chalkloop/) once. Wait for **Ready offline**, disconnect, then choose **Scan → Try a damaged sheet → Read the two visible codes**. The example is a [PNG with one code digitally covered](public/courtyard.png). It goes through the photo importer. The app reads the two remaining QR symbols to recover an editable map and question about walking across a courtyard. The sample image is bundled so the test can run offline.
+Load the [whiteboard](https://mio525.github.io/chalkloop/#lesson) once. Wait for **Ready offline**, disconnect, then choose **Scan → Try a damaged sheet → Read the two visible codes**. The example is a [PNG with one code digitally covered](public/courtyard.png). It goes through the photo importer. The app reads the two remaining QR symbols to recover an editable map and question about walking across a courtyard. The sample image is bundled so the test can run offline.
 
 For an independent check, draw your own route in **Library → New lesson**. For a short lesson, **Paper → Save image** exports all three codes together. On a second device with Chalkloop already loaded, use **Scan → Open file or image**. Compare **Share → Save file** on the two devices. The [automated check](tests/worksheet.mjs) compares the exported text with [the source lesson](docs/courtyard.loop), then tests a stationary simulated camera, reopening the lesson and editing a separate copy.
 
@@ -100,7 +104,7 @@ For an independent check, draw your own route in **Library → New lesson**. For
 
 ## Can you lose a code and keep the lesson?
 
-1. [Open Chalkloop](https://mio525.github.io/chalkloop/) and wait for **Ready offline**. On a fresh device, pull down on one tab or press **Tear off code 1**. The app decodes the two remaining images and checks what it recovered. Choose **Play recovered lesson**, then **Next step**. To go straight to the board, choose **Open lesson**. If a saved lesson is already open, choose **Paper** to try that lesson instead.
+1. [Open the paper demo](https://mio525.github.io/chalkloop/#paper) and wait for **Ready offline**. On a fresh device, pull down on one tab or press **Tear off code 1**. The app decodes the two remaining images and checks what it recovered. Choose **Play recovered lesson**, then **Next step**. To go straight to the board, choose **Open lesson**. If a saved lesson is already open, choose **Paper** to try that lesson instead.
 
    ![An interactive triangle with squares of area 9, 16 and 25](docs/lesson.png)
 
@@ -155,6 +159,8 @@ npm run preview
 
 Open the local URL printed by preview. For development use npm run dev. Offline caching applies to production builds. Deploy dist to an HTTPS static host. No secrets, accounts, database or server API are required.
 
+Run **node tests/library.mjs** to exercise the first visit, demo, offline reload, sample requests, take-home view, whiteboard and return navigation at three viewport sizes in Chromium, Firefox and WebKit.
+
 With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. With the same utilities, run **node tests/classroom.mjs** to exercise class mode. The [teacher test](tests/teacher.mjs) writes a new English check through the UI, drops the first QR, and compares the restored file byte for byte in another offline profile. It verifies the second question is absent from student exports, then checks two groups, missing responses, reloads, card printing in Chrome, and explicit clearing. Chrome, WebKit and Firefox passed. Set STRESS to 1 and run **node tests/classroom.mjs chrome** to generate both 96-image reports in test-results/optics.json and test-results/help-optics.json. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
 
 To refresh the public right-triangle example after an intentional design change, set REGENERATE to 1 and run **node tests/home.mjs chrome**. Copy Take-home-Triangles.html and Take-home-Triangles.pdf from the output folder to public/lesson.html and public/lesson.pdf, rebuild, then rerun without the variable. The test checks the published source against a fresh export.
@@ -200,4 +206,4 @@ Anyone with a copy can see the answer key. Use short, unambiguous practice answe
 
 This Cosmo Hacks prototype was started December 19, 2026. OpenAI Codex proposed and screened ideas, generated the implementation, examples, tests, documentation and draft demo materials. OpenAI image generation supplied a UI concept. All interactive board graphics are rendered by the app. The prototype uses no AI service at runtime. The interactive proof, hints and offline importer run locally. The student participant tested the first interface, identified unclear phone navigation, called for a more mature visual design and suggested the Pythagorean theorem. Codex implemented that redesign. Design references included [Anthropic's frontend design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design) and [Vercel's interface guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines). [Impeccable](https://github.com/pbakaus/impeccable) and [Web Quality Skills](https://github.com/addyosmani/web-quality-skills) informed the interface, accessibility and performance review.
 
-Built with React, TypeScript, Vite, fflate, node-qrcode, jsQR, Lucide, DM Sans, Newsreader and Caveat via Fontsource. Tests use Playwright, axe-core and Node. See [third-party notices](public/THIRD-PARTY.txt).
+Built with React, TypeScript, Vite, fflate, node-qrcode, jsQR, Lucide and DM Sans via Fontsource. Tests use Playwright, axe-core and Node. See [third-party notices](public/THIRD-PARTY.txt).

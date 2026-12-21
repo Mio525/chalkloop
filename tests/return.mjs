@@ -22,13 +22,13 @@ for (const name of process.argv.length > 2
       page.on("pageerror", (e) => errors.push(e.message));
       page.setDefaultTimeout(6500);
       if (process.env.PUBLIC_APP) {
-        await page.goto(process.env.PUBLIC_APP);
+        await page.goto(process.env.PUBLIC_APP + "#paper");
         await page.getByText("Ready offline").waitFor();
         await page.context().setOffline(true);
         await page.reload();
       } else {
         await page.context().setOffline(true);
-        await page.goto(pathToFileURL("dist/Chalkloop.html").href);
+        await page.goto(pathToFileURL("dist/Chalkloop.html").href + "#paper");
       }
       await page.getByText("Ready offline").waitFor();
       await page.evaluate(() => document.fonts.ready);

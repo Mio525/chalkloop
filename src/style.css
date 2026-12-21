@@ -1,16 +1,9 @@
 * {
   box-sizing: border-box;
 }
-@font-face {
-  font-family: Newsreader;
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url("@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2")
-    format("woff2");
-}
+
 :root {
-  --serif: Newsreader, Georgia, serif;
+  --serif: "DM Sans Variable", sans-serif;
   font:
     clamp(15px, 1.3vw, 20px)/1.35 "DM Sans Variable",
     Arial,
@@ -227,8 +220,8 @@ h1 button {
   cursor: crosshair;
   user-select: none;
   font:
-    700 1em Caveat,
-    cursive;
+    700 1em "DM Sans Variable",
+    sans-serif;
 }
 .watch {
   touch-action: auto;
@@ -1036,13 +1029,6 @@ video {
   }
 }
 
-@font-face {
-  font-family: Caveat;
-  font-weight: 700;
-  font-display: swap;
-  src: url("@fontsource/caveat/files/caveat-latin-700-normal.woff2")
-    format("woff2");
-}
 .brand svg {
   stroke-width: 6.5;
 }

@@ -24,7 +24,7 @@ for (const engine of [chromium, webkit]) {
       const errors = [];
       p.on("pageerror", (e) => errors.push(e.message));
       await p.context().setOffline(true);
-      await p.goto(pathToFileURL("dist/Chalkloop.html").href);
+      await p.goto(pathToFileURL("dist/Chalkloop.html").href + "#paper");
       await p.evaluate(() => document.fonts.ready);
       const button = (name) => p.getByRole("button", { name, exact: true });
       const tap = async (name) => button(name).tap();

@@ -14,13 +14,13 @@ try {
     });
     p.setDefaultTimeout(7500);
     if (process.env.PUBLIC_APP) {
-      await p.goto(process.env.PUBLIC_APP);
+      await p.goto(process.env.PUBLIC_APP + "#paper");
       await p.getByText("Ready offline").waitFor();
       await p.context().setOffline(true);
       await p.reload();
     } else {
       await p.context().setOffline(true);
-      await p.goto(pathToFileURL("dist/Chalkloop.html").href);
+      await p.goto(pathToFileURL("dist/Chalkloop.html").href + "#paper");
     }
     await p.getByText("Ready offline").waitFor();
     await p.evaluate(() => document.fonts.ready);

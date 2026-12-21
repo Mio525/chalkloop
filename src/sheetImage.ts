@@ -24,7 +24,7 @@ export async function saveSheet(title: string, images: string[]) {
   ctx.fillText("mio525.github.io/chalkloop/", 1624, 64);
   ctx.textAlign = "center";
   ctx.fillStyle = "#14244a";
-  ctx.font = '600 76px "Newsreader Variable",serif';
+  ctx.font = '660 66px "DM Sans Variable",sans-serif';
   ctx.fillText(title, 840, 206, 1550);
   ctx.font = '36px "DM Sans Variable",sans-serif';
   ctx.fillText(

@@ -63,7 +63,9 @@ for (const engine of process.argv.length > 2
         .locator('input[aria-label="Slip photo"]')
         .setInputFiles({ name: "group.jpg", mimeType: "image/jpeg", buffer });
     for (let k = 0; k < 3; k++) {
-      await p.locator("dialog select").first().selectOption(String(k));
+      if (k) await click("All lessons");
+      else await shot("library");
+      await dialog.locator(".lesson-link").nth(k).click();
       if (engine === "chrome") {
         const path = out + "/slips-" + k + ".pdf";
         await p.emulateMedia({ media: "print" });
@@ -110,6 +112,9 @@ for (const engine of process.argv.length > 2
       await result();
       if (!k) {
         await shot("result");
+        await dialog.locator(".breakdown summary").click();
+        await dialog.getByText("Changed to incorrect").waitFor();
+        await dialog.locator(".breakdown summary").click();
         await dialog.getByText("2 students asked for help").waitFor();
         await dialog.getByText(/1 got the second/).waitFor();
         await dialog.locator(".request-list summary").first().click();
@@ -169,7 +174,8 @@ for (const engine of process.argv.length > 2
       engine,
       "PASS 3 topics, six photo reads, follow-up, correction, matched results, simulation disclosure",
     );
-    await dialog.locator("select").first().selectOption("0");
+    await click("All lessons");
+    await click(/Right triangles/);
     await click("Start class check");
     await click("Enter by hand");
     await click("Slip 1, B");
@@ -219,6 +225,7 @@ for (const engine of process.argv.length > 2
     await click("Finish and clear");
     if (engine !== "chrome") continue;
     await p.reload();
+    await click(/Right triangles/);
     await click("Start class check");
     // Independent source of pixels: print the actual SVG page, rasterize with
     // Poppler, find long horizontal frame edges and shade the circles by hand in code.
