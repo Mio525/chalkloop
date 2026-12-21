@@ -263,18 +263,6 @@
     top: 2%;
     pointer-events: none;
   }
-  .welcome .sweep {
-    animation: read-once 1.15s cubic-bezier(0.22, 0.72, 0.18, 1) both;
-  }
-  @keyframes read-once {
-    from {
-      transform: translateY(-100px);
-      opacity: 0.2;
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
   .classroom .lesson-heading {
     margin: clamp(24px, 4vh, 48px) 0 8px;
     justify-content: space-between;
@@ -665,9 +653,11 @@
     padding: 0 22px 23px;
   }
   .welcome .sample-art {
-    position: static;
+    position: relative;
+    top: auto;
+    right: auto;
     width: 100%;
-    height: clamp(122px, 19dvh, 183px);
+    height: clamp(154px, 21dvh, 200px);
     grid-row: 1;
     margin: 6px auto;
   }
@@ -685,7 +675,7 @@
 }
 @media screen and (max-height: 700px) and (max-width: 570px) {
   .welcome .sample-art {
-    height: 102px;
+    height: 128px;
   }
   .classroom .welcome {
     padding: 0 18px 18px;
@@ -695,9 +685,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome .sweep {
-    animation: none;
-  }
   .classroom :is(button, a) {
     transition: none;
     transform: none !important;
@@ -814,5 +801,238 @@
     stroke-width: 2.1;
     width: 1em;
     height: 1em;
+  }
+}
+
+@media screen {
+  .welcome .sample-art {
+    margin-block: 0;
+    isolation: isolate;
+    pointer-events: auto;
+  }
+  .slips-scene {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .front-slip,
+  .back-slip,
+  .pencil-lift,
+  .pencil-tip,
+  .request-ring,
+  .request-ink,
+  .finder {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .sample-art .sweep {
+    opacity: 0;
+  }
+  .sample-art .scan-label {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.42em;
+    letter-spacing: -0.03em;
+    font-size: clamp(14px, 1.14vw, 17px);
+    font-weight: 710;
+    padding: 0.53em 0.85em;
+    border-radius: 100px;
+    box-shadow:
+      0 4px 0 #002a2133,
+      0 9px 24px #0022193b;
+    white-space: nowrap;
+  }
+  .read-right {
+    background: #aeffd0;
+    color: #064230;
+    left: 4%;
+    top: 14%;
+  }
+  .read-ask {
+    background: #ffda85;
+    color: #512803;
+    bottom: 10%;
+    right: 14%;
+  }
+  .read-ask b {
+    font-size: 0.83em;
+    width: 1.5em;
+    height: 1.5em;
+    display: grid;
+    place-items: center;
+    background: #63350b;
+    color: white;
+    border-radius: 50%;
+  }
+  .classroom .sample-art .replay-scan {
+    display: none;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .classroom .sample-art .replay-scan {
+    display: grid;
+    place-items: center;
+    color: #c8f5e4;
+    background: none;
+    position: absolute;
+    right: 1%;
+    bottom: 2%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    min-height: 44px;
+    padding: 0;
+  }
+  .classroom .sample-art .replay-scan:hover {
+    color: white;
+    background: #ffffff1a;
+  }
+  .sample-art .slips-scene {
+    transform: perspective(780px) rotateX(var(--tilt, 0deg))
+      rotateY(var(--turn, 0deg));
+    transition: transform 0.26s ease-out;
+  }
+  .back-slip {
+    animation: lift-back 0.9s linear both;
+  }
+  .front-slip {
+    animation: lift-front 0.9s 0.09s linear both;
+  }
+  .pencil-lift {
+    animation: lift-pencil 0.9s 0.16s linear both;
+  }
+  .sample-art .pencil-tip {
+    animation: write-h 0.84s 0.97s ease-in-out both;
+  }
+  .sample-art .request-ink {
+    animation: appear 0.18s 1.29s both;
+  }
+  .sample-art .finder {
+    animation: appear 0.4s 1.55s both;
+  }
+  .sample-art .sweep {
+    animation: scan-slip 1s 1.77s ease-in-out both;
+  }
+  .sample-art .request-ring {
+    animation: appear 0.32s 2.58s both;
+  }
+  .sample-art .read-right {
+    animation: pop-label 0.48s 2.25s both;
+  }
+  .sample-art .read-ask {
+    animation: pop-label 0.54s 2.84s both;
+  }
+  .welcome h2,
+  .welcome p {
+    animation: rise-copy 0.45s ease-out both;
+  }
+  .lesson-link .lesson-icon {
+    transition: transform 0.25s;
+  }
+  .lesson-link:hover .lesson-icon {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  @keyframes write-h {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    39%,
+    65% {
+      transform: translate(-16px, -53px);
+    }
+    46% {
+      transform: translate(-14px, -55px);
+    }
+    55% {
+      transform: translate(-18px, -52px);
+    }
+  }
+  @keyframes scan-slip {
+    0% {
+      opacity: 0;
+      transform: translateY(-135px);
+    }
+    17%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(105px);
+      opacity: 0;
+    }
+  }
+  @keyframes pop-label {
+    0% {
+      opacity: 0;
+      transform: translateY(12px) scale(0.72);
+    }
+    65% {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.045);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: scale(0.76);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rise-copy {
+    from {
+      transform: translateY(7px);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+@media screen and (max-width: 760px) {
+  .sample-art .scan-label {
+    font-size: 13px;
+  }
+  .read-right {
+    top: 12%;
+    left: 1%;
+  }
+  .read-ask {
+    bottom: 8%;
+    right: 14%;
+  }
+}
+@media screen and (max-width: 570px) {
+  .welcome .sample-art {
+    margin-block: 9px;
+  }
+  .sample-art .read-right {
+    top: 12%;
+    left: -3%;
+  }
+  .sample-art .read-ask {
+    bottom: 5%;
+    right: 8%;
+  }
+  .classroom .sample-art .replay-scan {
+    right: -6%;
+    bottom: 0;
+  }
+}
+
+@media screen and (max-width: 570px) and (max-height: 700px) {
+  .sample-art .read-ask {
+    bottom: 0;
+  }
+  .sample-art .scan-label {
+    font-size: 12px;
+    padding: 0.42em 0.72em;
   }
 }

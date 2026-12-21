@@ -8,6 +8,8 @@ A student got the answer right and still wanted help. Chalkloop lets a teacher s
 
 [Try the student lesson](https://mio525.github.io/chalkloop/lesson.html) · [Print it](https://mio525.github.io/chalkloop/lesson.pdf) · [Read the reply as a teacher](https://mio525.github.io/chalkloop/#home) · [Teach the class](https://mio525.github.io/chalkloop/#class)
 
+The opening animation follows one sample slip. A student fills H, the scan passes over the page and two separate results appear. You can replay it or start immediately. With reduced motion enabled, the final state appears directly.
+
 ### Would you move on after a correct answer?
 
 Open [Class check](https://mio525.github.io/chalkloop/#class) and choose **Try a sample class → Read sample photo**. Review the first answers, choose **Check again**, read the sample photo and review the second answers. Slip 1 chose 13 correctly and filled the small H circle. Open **Group 1, slip 1** to find the question the teacher can ask. After the conversation, select **Mark as discussed**. Check **Feedback cards** to see what the student takes away. These responses are simulated.
@@ -158,6 +160,8 @@ npm run preview
 ~~~
 
 Open the local URL printed by preview. For development use npm run dev. Offline caching applies to production builds. Deploy dist to an HTTPS static host. No secrets, accounts, database or server API are required.
+
+The [motion generator](motion.mjs) samples a Remotion spring and uses Three.js to project rotating paper layers into CSS transforms. Run **npm run motion** to regenerate the keyframes. The build does this automatically. The app ships the SVG and CSS without a runtime 3D renderer. **node tests/landing.mjs** checks label placement, alignment of the H ring, replay, reduced motion and immediate launch.
 
 Run **node tests/library.mjs** to exercise the first visit, demo, offline reload, sample requests, take-home view, whiteboard and return navigation at three viewport sizes in Chromium, Firefox and WebKit.
 
