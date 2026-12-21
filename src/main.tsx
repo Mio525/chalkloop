@@ -56,6 +56,7 @@ import { Proof } from "./Proof";
 import { mathHint } from "./rearrange";
 import { Theorem, Dimensions, ExploreAreas } from "./Theorem";
 import { initialBook, libraryKey, newId, LibraryWriter } from "./library";
+import { draftPrefix, forgetDraft } from "./planDraft";
 import { encode, frames } from "./pack";
 import { tile } from "./codec";
 import { Scan, Share } from "./Transfer";
@@ -196,6 +197,9 @@ function App() {
     [tool, pick] = useState("Pen"),
     [point, place] = useState([0, 0]);
   const firstBook = useRef(book);
+  const awaitingSave = useRef(
+    new Map<string, { lesson: Lesson; raw: string; refresh: () => void }>(),
+  );
   const [surface] = useState(createSurface);
   const { seek, draw } = surface;
   const [playing, play] = useState(false),
@@ -297,11 +301,34 @@ function App() {
     const persist = () => {
       if (!pending) return;
       pending = false;
+      const drafts = awaitingSave.current;
+      awaitingSave.current = new Map();
       try {
         if (writer.write(book, localStorage)) setConflict(true);
         save(true);
       } catch {
         save(false);
+        return;
+      }
+      // Keep the tab copy until the queued library write actually succeeds.
+      // Another edit during the wait belongs to a new revision of the draft.
+      if (drafts.size) {
+        try {
+          const stored: Lesson[] = JSON.parse(
+            localStorage.getItem(libraryKey)!,
+          ).lessons;
+          for (const [id, { lesson, raw, refresh }] of drafts) {
+            const target = JSON.stringify(lesson);
+            if (
+              sessionStorage.getItem(draftPrefix + id) === raw &&
+              stored.some((l) => JSON.stringify(l) === target) &&
+              forgetDraft(id)
+            )
+              refresh();
+          }
+        } catch {
+          // Leave recovery available if the browser stopped allowing storage.
+        }
       }
     };
     window.addEventListener("pagehide", persist, { once: true });
@@ -567,7 +594,15 @@ function App() {
           set={setSession}
           lessons={lessons}
           protectedTab={protectedTab}
-          savePlan={(l) => {
+          librarySaved={saved}
+          savePlan={(l, id, refresh) => {
+            try {
+              const raw = sessionStorage.getItem(draftPrefix + id);
+              if (raw)
+                awaitingSave.current.set(id, { lesson: l, raw, refresh });
+            } catch {
+              /* Saving the finished lesson can still succeed. */
+            }
             open(l, -1, true);
             setSession({ ...freshClass(), plan: l });
             show("class");

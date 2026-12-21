@@ -72,6 +72,8 @@ A student writes **25** for the length of a missing side. How many others saw th
 
 Try **New lesson** or **Adapt**. Give each question four distinct choices, select the correct answer and explain it. Write a prompt for each first answer, or keep the suggestions. Use the choices as your board or select the first drawing from a saved lesson. **Save check** adds it to Library. Adapt creates a new version when you change the content.
 
+Interrupted while writing? **Finish later** returns to Lessons. When tab storage is available, **Resume draft** reopens the same step after a reload, including your choices, explanations, prompts and selected drawing. Unfinished drafts stay separate from the student files. Discard them before handing over a shared device. Finish and export important work before closing the tab. If the library cannot save your check, use **View lesson → Share → Save file**. The [offline draft test](tests/draft.mjs) checks recovery, multiple drafts and storage failures.
+
 For example, try “___ backpack is on the bus?” If someone chooses “who’s”, try substituting “who is” aloud. The follow-up, “___ coming to rehearsal?”, tests whether the same substitution works in a different sentence.
 
 - **For teachers** select **View lesson → Share**. The printed codes and file include the keys. In another copy of Chalkloop use **Scan**, then **Teach this check**. The English example needs two of three codes.

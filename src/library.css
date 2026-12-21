@@ -490,6 +490,41 @@
   .classroom .plan-form {
     margin-top: 10px;
   }
+  .classroom .draft-actions,
+  .classroom .draft-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .classroom .draft-actions {
+    justify-content: space-between;
+    min-height: 44px;
+    color: var(--muted);
+  }
+  .classroom .draft-actions button,
+  .classroom .draft-row button:last-child {
+    flex: none;
+    min-width: 44px;
+    padding: 0 6px;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 15px;
+  }
+  .classroom .draft-row {
+    border-bottom: var(--line);
+  }
+  .classroom .draft-row .lesson-link {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+    border: none;
+  }
+  .classroom .draft-row b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .classroom .plan-form input,
   .classroom select,
   .classroom textarea {

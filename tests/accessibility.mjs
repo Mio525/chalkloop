@@ -56,7 +56,12 @@ try {
     await click("All lessons");
     await click("New lesson");
     await audit("editor first question");
-    await click("Cancel");
+    await page.getByLabel("Topic name").fill("Practice check");
+    await audit("editor with draft");
+    await click("Finish later");
+    await audit("draft recovery");
+    page.once("dialog", (d) => d.accept());
+    await click("Discard draft Practice check");
     await click("Try a sample class");
     await click("Read sample photo");
     await page.getByRole("button", { name: "Review 6 answers" }).waitFor();

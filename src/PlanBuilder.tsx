@@ -3,39 +3,69 @@ import { ArrowLeft, ArrowRight, Check as Tick } from "lucide-react";
 import type { Lesson, Check, Plan } from "./lesson";
 import { createPlan, letters, type Topic } from "./topics";
 import { encode, frames } from "./pack";
+import { newId } from "./library";
+import { draftPrefix, type PlanDraft } from "./planDraft";
 function empty(): Check {
   return { question: "", options: ["", "", "", ""], key: -1 };
 }
 export function PlanBuilder({
+  draft,
   source,
   lessons,
   cancel,
   save,
 }: {
+  draft?: PlanDraft;
   source?: Topic;
   lessons: Lesson[];
   cancel: () => void;
-  save: (l: Lesson) => void;
+  save: (l: Lesson, id: string) => void;
 }) {
-  const [page, go] = useState(0),
-    [title, name] = useState(source?.name ?? ""),
+  const [id] = useState(() => draft?.id ?? newId());
+  const [changed, markChanged] = useState(!!draft);
+  const [stored, setStored] = useState(false);
+  const [page, go] = useState(draft?.page ?? 0),
+    [title, name] = useState(draft?.title ?? source?.name ?? ""),
     [error, warn] = useState("");
-  const [data, edit] = useState<Plan>(() =>
-    source
-      ? {
-          checks: source.checks,
-          prompts: source.ideas.map((x) => x[1]),
-          why: source.why,
-          secondWhy: source.secondWhy,
-        }
-      : {
-          checks: [empty(), empty()],
-          prompts: ["", "", "", ""],
-          why: "",
-          secondWhy: "",
-        },
+  const [data, edit] = useState<Plan>(
+    () =>
+      draft?.data ??
+      (source
+        ? {
+            checks: source.checks,
+            prompts: source.ideas.map((x) => x[1]),
+            why: source.why,
+            secondWhy: source.secondWhy,
+          }
+        : {
+            checks: [empty(), empty()],
+            prompts: ["", "", "", ""],
+            why: "",
+            secondWhy: "",
+          }),
   );
-  const [board, pick] = useState(-1);
+  const [board, pick] = useState(draft?.board);
+  useLayoutEffect(() => {
+    if (!changed) return;
+    const state: PlanDraft = { id, page, title, data, board };
+    try {
+      sessionStorage.setItem(draftPrefix + id, JSON.stringify(state));
+      setStored(true);
+    } catch {
+      setStored(false);
+    }
+  }, [changed, id, page, title, data, board]);
+  const leave = () => {
+    if (
+      changed &&
+      !stored &&
+      !window.confirm(
+        "Your latest changes could not be saved. Leave this draft anyway?",
+      )
+    )
+      return;
+    cancel();
+  };
   const q = data.checks[Math.min(page, 1)];
   const top = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
@@ -51,6 +81,8 @@ export function PlanBuilder({
   const possible = lessons.filter(
     (l) => !l.triangle && l.steps[0].marks.length,
   );
+  // A saved snapshot remains usable if another tab edits or removes the drawing.
+  if (draft?.board) possible.unshift(draft.board);
   const prompts = data.prompts.map(
     (v, i) =>
       v.trim() ||
@@ -61,11 +93,7 @@ export function PlanBuilder({
           "? Which part of your reasoning could you check?"),
   );
   const make = () =>
-    createPlan(
-      title.trim(),
-      { ...data, prompts },
-      possible[board]?.steps[0].marks,
-    );
+    createPlan(title.trim(), { ...data, prompts }, board?.steps[0].marks);
   const sourceSize = () => {
     try {
       const n = frames(encode(make())).length;
@@ -79,6 +107,7 @@ export function PlanBuilder({
   return (
     <form
       className="plan-form"
+      onChangeCapture={() => markChanged(true)}
       onSubmit={(e) => {
         e.preventDefault();
         warn("");
@@ -113,7 +142,7 @@ export function PlanBuilder({
         try {
           const plan = make();
           encode(plan);
-          save(plan);
+          save(plan, id);
         } catch {
           warn("Choose a smaller sketch and check your answers.");
         }
@@ -122,6 +151,20 @@ export function PlanBuilder({
       <h2 id="class-title" ref={top} tabIndex={-1}>
         {["First question", "Second question", "Teaching prompts"][page]}
       </h2>
+      <div className="draft-actions">
+        <small role="status">
+          {!changed
+            ? "Drafts stay in this tab"
+            : stored
+              ? "Draft saved in this tab"
+              : "Can't save draft. Keep this page open."}
+        </small>
+        {changed && stored && (
+          <button type="button" onClick={leave}>
+            Finish later
+          </button>
+        )}
+      </div>
       <div
         className="plan-track"
         role="progressbar"
@@ -235,11 +278,22 @@ export function PlanBuilder({
           ))}
           <label>
             Mini-lesson board
-            <select value={board} onChange={(e) => pick(+e.target.value)}>
+            <select
+              value={
+                board
+                  ? possible.findIndex((l) => l.steps[0] === board.steps[0])
+                  : -1
+              }
+              onChange={(e) => {
+                const l = possible[+e.target.value];
+                pick(l ? { title: l.title, steps: [l.steps[0]] } : undefined);
+              }}
+            >
               <option value={-1}>Show the four choices</option>
               {possible.map((l, i) => (
                 <option key={i} value={i}>
-                  First drawing · {l.title}
+                  {l === draft?.board ? "Saved drawing" : "First drawing"} ·{" "}
+                  {l.title}
                 </option>
               ))}
             </select>
@@ -257,11 +311,11 @@ export function PlanBuilder({
           onClick={() => {
             warn("");
             if (page) go(page - 1);
-            else cancel();
+            else leave();
           }}
         >
           <ArrowLeft />
-          {page ? "Back" : "Cancel"}
+          {page ? "Back" : changed && stored ? "All lessons" : "Cancel"}
         </button>
         <button className="dark" type="submit">
           {page === 2 ? (

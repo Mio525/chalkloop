@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Presentation,
   CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import { blank, uncertain } from "./slips";
 import {
@@ -41,6 +42,12 @@ import { freshClass, type Session } from "./classSession";
 import { Home } from "./Home";
 import { Support } from "./Support";
 import { PlanBuilder } from "./PlanBuilder";
+import {
+  readDrafts,
+  draftName,
+  forgetDraft,
+  type PlanDraft,
+} from "./planDraft";
 import { customTopic } from "./topics";
 const total = (values: number[]) => values.reduce((n, x) => n + x, 0);
 export function Classroom({
@@ -51,6 +58,7 @@ export function Classroom({
   set,
   lessons,
   savePlan,
+  librarySaved,
   protectedTab,
   open,
 }: {
@@ -61,7 +69,8 @@ export function Classroom({
   set: Dispatch<SetStateAction<Session>>;
   open: (lesson: Lesson) => void;
   lessons: Lesson[];
-  savePlan: (l: Lesson) => void;
+  savePlan: (l: Lesson, id: string, refresh: () => void) => void;
+  librarySaved: boolean;
   protectedTab: boolean;
 }) {
   const change = (partial: Partial<Session>) =>
@@ -91,7 +100,8 @@ export function Classroom({
   const [detail, showDetail] = useState(
     initialHome || !!s.plan || s.stage !== "start",
   );
-  const [editing, compose] = useState<"new" | "adapt">();
+  const [editing, compose] = useState<"new" | "adapt" | PlanDraft>();
+  const [drafts, setDrafts] = useState(readDrafts);
   useLayoutEffect(() => {
     const el = head.current;
     el?.focus({ preventScroll: true });
@@ -301,14 +311,19 @@ export function Classroom({
     return (
       <section className="classroom">
         <PlanBuilder
+          draft={typeof editing === "object" ? editing : undefined}
           source={editing === "adapt" ? t : undefined}
           lessons={lessons}
-          cancel={() => compose(undefined)}
-          save={(l) => {
+          cancel={() => {
+            setDrafts(readDrafts());
+            compose(undefined);
+            showDetail(false);
+          }}
+          save={(l, id) => {
             clear();
             compose(undefined);
             showDetail(true);
-            savePlan(l);
+            savePlan(l, id, () => setDrafts(readDrafts()));
           }}
         />
       </section>
@@ -335,7 +350,13 @@ export function Classroom({
       />
       <div className="class-top">
         {s.stage === "start" && detail ? (
-          <button className="backlink" onClick={() => showDetail(false)}>
+          <button
+            className="backlink"
+            onClick={() => {
+              setDrafts(readDrafts());
+              showDetail(false);
+            }}
+          >
             <ArrowLeft />
             All lessons
           </button>
@@ -415,6 +436,36 @@ export function Classroom({
             </button>
           </div>
           <div className="lesson-list">
+            {drafts.map((d) => (
+              <div className="draft-row" key={d.id}>
+                <button className="lesson-link" onClick={() => compose(d)}>
+                  <PenLine />
+                  <span>
+                    <b>{draftName(d)}</b>
+                    <span>Resume draft · Step {d.page + 1} of 3</span>
+                  </span>
+                </button>
+                <button
+                  aria-label={"Discard draft " + draftName(d)}
+                  onClick={() => {
+                    if (
+                      !confirm(
+                        "Discard this unfinished lesson? This cannot be undone.",
+                      )
+                    )
+                      return;
+                    if (!forgetDraft(d.id)) {
+                      warn("Could not discard this draft.");
+                      return;
+                    }
+                    setDrafts(readDrafts());
+                    head.current?.focus();
+                  }}
+                >
+                  <Trash2 />
+                </button>
+              </div>
+            ))}
             {[
               ...plans.map((plan) => ({
                 topic: customTopic(plan),
@@ -459,6 +510,12 @@ export function Classroom({
       )}
       {s.stage === "start" && detail && (
         <div className="lesson-detail">
+          {s.plan && !librarySaved && (
+            <p role="alert">
+              The library could not save this lesson. Choose View lesson → Share
+              → Save file before leaving.
+            </p>
+          )}
           <div className="lesson-name">
             <LessonIcon i={s.plan ? -1 : s.topic} />
             <h2 id="class-title" tabIndex={-1} ref={head}>
