@@ -1,0 +1,1415 @@
+[
+  {
+    "size": 448,
+    "angle": 11,
+    "variant": 25,
+    "damage": "",
+    "detected": 5,
+    "missed": [
+      3
+    ],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 148,
+    "variant": 26,
+    "damage": "",
+    "detected": 4,
+    "missed": [
+      1,
+      3
+    ],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 285,
+    "variant": 27,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 62,
+    "variant": 28,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 199,
+    "variant": 29,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 336,
+    "variant": 30,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 113,
+    "variant": 31,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 250,
+    "variant": 32,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 27,
+    "variant": 33,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 164,
+    "variant": 34,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 301,
+    "variant": 35,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 78,
+    "variant": 36,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 215,
+    "variant": 37,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 352,
+    "variant": 38,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 129,
+    "variant": 39,
+    "damage": "",
+    "detected": 5,
+    "missed": [
+      3
+    ],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 266,
+    "variant": 40,
+    "damage": "",
+    "detected": 5,
+    "missed": [
+      3
+    ],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 43,
+    "variant": 41,
+    "damage": "open",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 180,
+    "variant": 42,
+    "damage": "no-corner",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 317,
+    "variant": 43,
+    "damage": "no-id",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 448,
+    "angle": 94,
+    "variant": 44,
+    "damage": "two-ids",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 11,
+    "variant": 25,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 148,
+    "variant": 26,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 285,
+    "variant": 27,
+    "damage": "",
+    "detected": 5,
+    "missed": [
+      3
+    ],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 62,
+    "variant": 28,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 199,
+    "variant": 29,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 336,
+    "variant": 30,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 113,
+    "variant": 31,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 250,
+    "variant": 32,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 27,
+    "variant": 33,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 164,
+    "variant": 34,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 301,
+    "variant": 35,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 78,
+    "variant": 36,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 215,
+    "variant": 37,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 352,
+    "variant": 38,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 129,
+    "variant": 39,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 266,
+    "variant": 40,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 43,
+    "variant": 41,
+    "damage": "open",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 180,
+    "variant": 42,
+    "damage": "no-corner",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 317,
+    "variant": 43,
+    "damage": "no-id",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 560,
+    "angle": 94,
+    "variant": 44,
+    "damage": "two-ids",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 11,
+    "variant": 25,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 148,
+    "variant": 26,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 285,
+    "variant": 27,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 62,
+    "variant": 28,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 199,
+    "variant": 29,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 336,
+    "variant": 30,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 113,
+    "variant": 31,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 250,
+    "variant": 32,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 27,
+    "variant": 33,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 164,
+    "variant": 34,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 301,
+    "variant": 35,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 78,
+    "variant": 36,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 215,
+    "variant": 37,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 352,
+    "variant": 38,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 129,
+    "variant": 39,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 266,
+    "variant": 40,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 43,
+    "variant": 41,
+    "damage": "open",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 180,
+    "variant": 42,
+    "damage": "no-corner",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 317,
+    "variant": 43,
+    "damage": "no-id",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 699,
+    "angle": 94,
+    "variant": 44,
+    "damage": "two-ids",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 11,
+    "variant": 25,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 148,
+    "variant": 26,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 285,
+    "variant": 27,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 62,
+    "variant": 28,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 199,
+    "variant": 29,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 336,
+    "variant": 30,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 113,
+    "variant": 31,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 250,
+    "variant": 32,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 27,
+    "variant": 33,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 164,
+    "variant": 34,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 301,
+    "variant": 35,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 78,
+    "variant": 36,
+    "damage": "",
+    "detected": 5,
+    "missed": [
+      1
+    ],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 215,
+    "variant": 37,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 352,
+    "variant": 38,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 129,
+    "variant": 39,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 266,
+    "variant": 40,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 43,
+    "variant": 41,
+    "damage": "open",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 180,
+    "variant": 42,
+    "damage": "no-corner",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 317,
+    "variant": 43,
+    "damage": "no-id",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 700,
+    "angle": 94,
+    "variant": 44,
+    "damage": "two-ids",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 11,
+    "variant": 25,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 148,
+    "variant": 26,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 285,
+    "variant": 27,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 62,
+    "variant": 28,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 199,
+    "variant": 29,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 336,
+    "variant": 30,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 113,
+    "variant": 31,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 250,
+    "variant": 32,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 27,
+    "variant": 33,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 164,
+    "variant": 34,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 301,
+    "variant": 35,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 78,
+    "variant": 36,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 215,
+    "variant": 37,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 352,
+    "variant": 38,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 129,
+    "variant": 39,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 266,
+    "variant": 40,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 43,
+    "variant": 41,
+    "damage": "open",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 180,
+    "variant": 42,
+    "damage": "no-corner",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 317,
+    "variant": 43,
+    "damage": "no-id",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 768,
+    "angle": 94,
+    "variant": 44,
+    "damage": "two-ids",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 11,
+    "variant": 25,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 148,
+    "variant": 26,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 285,
+    "variant": 27,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 62,
+    "variant": 28,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 199,
+    "variant": 29,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 336,
+    "variant": 30,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 113,
+    "variant": 31,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 250,
+    "variant": 32,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 27,
+    "variant": 33,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 164,
+    "variant": 34,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 301,
+    "variant": 35,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 78,
+    "variant": 36,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 215,
+    "variant": 37,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 352,
+    "variant": 38,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 129,
+    "variant": 39,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 266,
+    "variant": 40,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 43,
+    "variant": 41,
+    "damage": "open",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 180,
+    "variant": 42,
+    "damage": "no-corner",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 317,
+    "variant": 43,
+    "damage": "no-id",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 960,
+    "angle": 94,
+    "variant": 44,
+    "damage": "two-ids",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 11,
+    "variant": 25,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 148,
+    "variant": 26,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 285,
+    "variant": 27,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 62,
+    "variant": 28,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 199,
+    "variant": 29,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 336,
+    "variant": 30,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 113,
+    "variant": 31,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 250,
+    "variant": 32,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 27,
+    "variant": 33,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 164,
+    "variant": 34,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 301,
+    "variant": 35,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 78,
+    "variant": 36,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 215,
+    "variant": 37,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 352,
+    "variant": 38,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 129,
+    "variant": 39,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 266,
+    "variant": 40,
+    "damage": "",
+    "detected": 6,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 43,
+    "variant": 41,
+    "damage": "open",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 180,
+    "variant": 42,
+    "damage": "no-corner",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 317,
+    "variant": 43,
+    "damage": "no-id",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  },
+  {
+    "size": 1280,
+    "angle": 94,
+    "variant": 44,
+    "damage": "two-ids",
+    "detected": 0,
+    "missed": [],
+    "wrong": [],
+    "uncertain": []
+  }
+]

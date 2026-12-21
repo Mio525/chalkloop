@@ -65,18 +65,28 @@ function decodeBox(
       light(368, 32) < dark + 65
     )
       continue;
-    // Reject clipped borders and stray rectangular objects.
-    let edges = 0;
+    // Blur can move a fitted corner by a pixel. Probe across the eight-unit
+    // stroke, staying inside its middle half. Require support on every side.
+    const edges = [0, 0, 0, 0];
+    const threshold = (white + dark) / 2;
     for (let j = 1; j <= 9; j++) {
-      for (const [x, y] of [
-        [4, 26 * j],
-        [396, 26 * j],
-        [40 * j, 4],
-        [40 * j, 256],
-      ])
-        if (light(x, y, 1) < (white + dark) / 2) edges++;
+      for (const [side, [x, y, dx, dy]] of [
+        [4, 26 * j, 2, 0],
+        [396, 26 * j, 2, 0],
+        [40 * j, 4, 0, 2],
+        [40 * j, 256, 0, 2],
+      ].entries()) {
+        if (
+          light(x, y, 1) < threshold ||
+          light(x - dx, y - dy, 1) < threshold ||
+          light(x + dx, y + dy, 1) < threshold
+        )
+          edges[side]++;
+      }
     }
-    if (edges < 30) continue;
+    // A majority on each edge and at least 30 of the 36 stations overall.
+    if (edges.some((n) => n < 5) || edges.reduce((a, b) => a + b, 0) < 30)
+      continue;
     const ids = idX.map((x) => light(x, 228, 5));
     const active = ids.filter((v) => v < (white + dark) / 2);
     if (
