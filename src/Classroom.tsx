@@ -31,11 +31,13 @@ import type { Lesson } from "./lesson";
 import { Ink } from "./Ink";
 import "./classroom.css";
 import { freshClass, type Session } from "./classSession";
+import { Home } from "./Home";
 import { Support } from "./Support";
 import { PlanBuilder } from "./PlanBuilder";
 import { customTopic } from "./topics";
 const total = (values: number[]) => values.reduce((n, x) => n + x, 0);
 export function Classroom({
+  initialHome,
   session: s,
   set,
   lessons,
@@ -43,6 +45,7 @@ export function Classroom({
   protectedTab,
   open,
 }: {
+  initialHome: boolean;
   session: Session;
   set: Dispatch<SetStateAction<Session>>;
   open: (lesson: Lesson) => void;
@@ -78,6 +81,7 @@ export function Classroom({
     el?.focus({ preventScroll: true });
     el?.closest("dialog")?.scrollTo(0, 0);
   }, [s.stage, s.round, s.group]);
+  const [home, setHome] = useState(initialHome && s.stage === "start");
   const [editing, compose] = useState<"new" | "adapt">();
   const plans = lessons.filter((l) => l.plan && !l.reply);
   const index = s.plan
@@ -244,6 +248,7 @@ export function Classroom({
     "Unpaired — " + unpaired,
     "Blank and unclear answers omitted. Each pair uses the same group and slip number. Different questions, no causal inference. No names or photos included.",
   ].join("\n");
+  if (home) return <Home topic={t} back={() => setHome(false)} />;
   if (editing)
     return (
       <section className="classroom">
@@ -368,6 +373,13 @@ export function Classroom({
             </div>
             <b>Two questions per slip</b>
             <span>Keep the same slip for both.</span>
+            <button
+              className="home-link"
+              disabled={busy}
+              onClick={() => setHome(true)}
+            >
+              Take-home lesson <ArrowRight />
+            </button>
           </div>
         </div>
       )}
@@ -655,6 +667,9 @@ export function Classroom({
             </a>
             <button className="dark" onClick={() => step("support")}>
               Feedback cards <ArrowRight />
+            </button>
+            <button className="outline" onClick={() => setHome(true)}>
+              Take-home lesson
             </button>
             <button onClick={reset}>
               {s.demo ? "Start a real session" : "Finish and clear"}

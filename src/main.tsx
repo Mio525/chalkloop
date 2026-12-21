@@ -148,7 +148,9 @@ function App() {
   const { lessons, current, ids } = book,
     lesson = lessons[current];
   const [session, setSession, protectedTab] = useClassSession();
+  const [initialHome, landHome] = useState(location.hash === "#home");
   const launchClass = () => {
+    landHome(false);
     play(false);
     show("class");
   };
@@ -169,7 +171,11 @@ function App() {
     ),
     [focus, zoom] = useState(false),
     [modal, show] = useState(
-      location.hash === "#class" || session.stage !== "start" ? "class" : "",
+      location.hash === "#class" ||
+        location.hash === "#home" ||
+        session.stage !== "start"
+        ? "class"
+        : "",
     );
   const [past, undo] = useState<Lesson[]>([]),
     [future, redo] = useState<Lesson[]>([]);
@@ -535,6 +541,7 @@ function App() {
     if (modal === "class")
       return (
         <Classroom
+          initialHome={initialHome}
           session={session}
           set={setSession}
           lessons={lessons}

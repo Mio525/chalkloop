@@ -38,6 +38,14 @@ try {
     await audit("sheet");
     await click("Teach a class with one phone");
     await audit("class start");
+    await click("Take-home lesson");
+    await audit("take-home lesson");
+    await click("Read replies");
+    await click("Try sample replies");
+    await audit("take-home replies");
+    await page.locator("summary").first().click();
+    await audit("coaching");
+    await click("Class check");
     await click("Create a check");
     await audit("editor first question");
     await click("Cancel");
@@ -116,6 +124,15 @@ try {
       .getByRole("button", { name: "Recover lesson", exact: true })
       .waitFor();
     await audit("recovery");
+    await page.goto("http://127.0.0.1:4190/lesson.html");
+    await audit("student start");
+    await page.locator('label[for="a1"]').click();
+    await audit("student hint");
+    await page.locator('label[for="show"]').click();
+    await audit("student reasoning");
+    await page.locator('label[for="b0"]').click();
+    await page.locator('label[for="h"]').click();
+    await audit("student help request");
     await context.close();
   }
   if (issues.length) console.log(JSON.stringify(issues.slice(0, 4)));

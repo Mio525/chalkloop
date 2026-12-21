@@ -96,6 +96,10 @@ for (const engine of process.argv.length > 2
       await result();
       if (!k) {
         await shot("result");
+        await click("Take-home lesson");
+        await p.getByRole("link", { name: "Save offline lesson" }).waitFor();
+        await click("Class check");
+        await result();
         const report = decodeURIComponent(
           (await dialog.locator("a").getAttribute("href")).split(",")[1],
         );

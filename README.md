@@ -1,5 +1,34 @@
 # Chalkloop
 
+**Six students are in class. One is at home.** The teacher has one phone. Chalkloop turns a single pair of questions into paper slips for the room, a tiny interactive lesson for the absent student and a short list of people who want a conversation.
+
+[Try the student lesson](https://mio525.github.io/chalkloop/lesson.html) · [Print it](https://mio525.github.io/chalkloop/lesson.pdf) · [Read the reply as a teacher](https://mio525.github.io/chalkloop/#home) · [Teach the class](https://mio525.github.io/chalkloop/#class)
+
+### Try the surprising case
+
+1. In the student lesson, choose **B · 25**. Count the tiles on just one edge. Reveal the explanation.
+2. Choose **A · 13** for the next question, then **H · I want help**. You got the second question right. The teacher still needs to hear from you.
+3. Read **9515 BAH** aloud or write it down. In the teacher view, choose **Read replies**, enter it and open **Guide a conversation**. The code contains a four-digit sheet number, the two answer letters and the student’s choice of help (H) or explanation (E). It contains no name. Keep the replies private and in order so you can follow up with the right person.
+
+<p><img src="docs/home-hint.png" alt="The student chose 25. A hint asks how many tiles touch one edge." width="31%"> <img src="docs/home-sample.png" alt="Simulated class replies with a help request after a correct answer" width="31%"> <img src="docs/home-class.png" alt="One teacher phone can run a paper check or create a take-home lesson" width="31%"></p>
+
+### Which version can the learner use?
+
+|Available to the learner|What the teacher gives them|What comes back|
+|---|---|---|
+|Pencil and paper|A printed lesson. Cover the lower sections and read the hint beside the chosen letter.|A written explanation, letters and optional request for help|
+|A basic phone call|Read the questions and choices aloud using the teacher preview. Let the student explain before showing the next step.|Spoken choices and questions. Chalkloop does not place calls.|
+|A browser, even without a connection|Use **Take-home lesson → Save offline lesson**. Transfer the HTML file locally before opening it in a modern browser.|Seven characters spoken, written or passed along later. Nothing is transmitted by the lesson.|
+|The full viewer on both devices|A drawing, a replay or a teacher check by file or QR|A 12-character question anchored to a specific drawing in the same version|
+
+Each preset and custom check can make a self-study edition. It contains the answers. **Open student copy** in Library serves a different purpose during class and leaves out the second question. HTML attachments can be blocked, and some mobile viewers only show a preview. Use a browser that supports CSS `:has()`, or use the printed page. A link requires connectivity until the file has been saved. Receiving the file or paper still requires a delivery route.
+
+**What was measured.** The triangle edition is 12,130 bytes with the drawing, two questions, hints, answers and print layout. A Chrome download matched the exported HTML exactly. The [offline browser test](tests/home.mjs) opened four files in clean, disconnected profiles with page JavaScript disabled. The 32 possible responses per file appeared as expected in Chrome, WebKit and Firefox, covering 384 combinations. No external requests were observed. Chrome printed each example on one A4 page. Long custom content and other print settings can change pagination. These are software tests.
+
+**Why follow up?** [J-PAL’s five-country study](https://www.povertyactionlab.org/evaluation/phone-based-tutoring-support-learning-during-school-closures-evidence-five-countries) found stronger learning outcomes with tutoring calls and texts together than with texts alone. That research involved a different program. Here it motivates giving teachers a question to ask and a fresh problem to try later. A real test still needs to establish whether learners request help, whether teachers follow up and how much time the routine costs.
+
+**Limits.** Sheet numbers can collide and letter substitutions may still be valid. Confirm the title and repeat the reply back. A matching number cannot establish identity or prove the student did the work. Each entered line counts separately, including identical answers. Entries with a different number, invalid format or index beyond the 36 accepted replies are excluded. Closing the teacher panel clears the list. It stays separate from in-class records.
+
 [Open the app](https://mio525.github.io/chalkloop/) · [Standalone HTML](https://mio525.github.io/chalkloop/Chalkloop.html) · [Tear-off worksheet](docs/worksheet.pdf) · [Full-page QR codes](https://mio525.github.io/chalkloop/triangle.pdf)
 
 ## One teacher’s phone, up to 36 paper responses
@@ -107,6 +136,7 @@ node tests/return.mjs
 node tests/worksheet.mjs
 node tests/classroom.mjs
 node tests/teacher.mjs
+node tests/home.mjs
 node tests/mobile.mjs
 npm run preview
 ~~~
@@ -114,6 +144,8 @@ npm run preview
 Open the local URL printed by preview. For development use npm run dev. Offline caching applies to production builds. Deploy dist to an HTTPS static host. No secrets, accounts, database or server API are required.
 
 With Poppler's pdfinfo and pdftoppm on your PATH, run **node tests/paper.mjs** to check keyboard, dragging, touch and all three missing tabs on the rendered printout. With the same utilities, run **node tests/classroom.mjs** to exercise class mode. The [teacher test](tests/teacher.mjs) writes a new English check through the UI, drops the first QR, and compares the restored file byte for byte in another offline profile. It verifies the second question is absent from student exports, then checks two groups, missing responses, reloads, card printing in Chrome, and explicit clearing. Chrome, WebKit and Firefox passed. Set STRESS to 1 and run **node tests/classroom.mjs chrome** to generate the 96-image report in test-results/optics.json. Run **npm run sheets** to test full-page imports from the supplied PDF. Set the environment variable PRINT_PROOF to 1 when running **npm run ui** to also test every pair of cropped codes and the printout of a new drawing.
+
+To refresh the public right-triangle example after an intentional design change, set REGENERATE to 1 and run **node tests/home.mjs chrome**. Copy Take-home-Triangles.html and Take-home-Triangles.pdf from the output folder to public/lesson.html and public/lesson.pdf, rebuild, then rerun without the variable. The test checks the published source against a fresh export.
 
 ## How a drawing survives a missing code
 

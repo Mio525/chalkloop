@@ -145,7 +145,7 @@ dialog:has(.classroom) {
   font-size: 0.9em;
   color: #d5e6ff;
 }
-.slip-hero svg,
+.slip-hero > div svg,
 .mini-board svg,
 .batch-print svg,
 .classroom img {
@@ -153,7 +153,7 @@ dialog:has(.classroom) {
   width: 100%;
   height: auto;
 }
-.slip-hero svg,
+.slip-hero > div svg,
 .batch-print svg {
   color: black;
   stroke-width: 1px;

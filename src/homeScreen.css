@@ -1,0 +1,292 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    17px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #11234a;
+  background: #f1f4fa;
+}
+.take {
+  margin: 0 auto;
+  background: white;
+  max-width: 705px;
+  padding: clamp(18px, 5vw, 40px);
+  min-height: 100vh;
+  overflow-wrap: anywhere;
+}
+.mast,
+.ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+.mast {
+  border-bottom: 2px solid;
+  padding-bottom: 14px;
+  color: #1c44bb;
+  font-size: 0.8em;
+}
+.mast strong {
+  font-weight: 800;
+  font-size: 1.3em;
+  letter-spacing: -0.05em;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    normal clamp(34px, 7vw, 51px)/1.02 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 24px 0 9px;
+}
+h2 {
+  font-size: 1.14em;
+  line-height: 1.33;
+  font-weight: 620;
+  letter-spacing: -0.026em;
+  margin: 1.15em 0 0.8em;
+}
+em,
+.picker b,
+.hint b {
+  font:
+    700 0.84em/1.4 Arial,
+    sans-serif;
+  color: #1c44bb;
+}
+em {
+  margin-right: 0.42em;
+}
+.picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.wide {
+  grid-template-columns: 1fr;
+}
+input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+label,
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+  padding: 12px;
+  border-radius: 9px;
+}
+label {
+  border: 1px solid #adbcd6;
+  cursor: pointer;
+  font-weight: 550;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+input:checked + label,
+.reveal {
+  background: #173fbe;
+  color: white;
+  border-color: #173fbe;
+}
+input:checked + label b {
+  color: #ffe48b;
+}
+input:focus-visible + label {
+  outline: 3px solid #1749cb;
+  outline-offset: 2px;
+}
+.hint {
+  margin: 17px 0;
+  background: #fff4ce;
+}
+.hint b {
+  color: #803905;
+}
+.reveal {
+  justify-content: center;
+}
+.worked,
+.check,
+.ticket {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #edf2ff;
+}
+.answer {
+  margin-bottom: 6px;
+}
+.answer b {
+  color: #143896;
+}
+.miniature {
+  width: 100%;
+  display: block;
+  margin: 0 auto 15px;
+  background-color: #142f70;
+  background-image:
+    linear-gradient(#ffffff0d 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+  background-size: 18px 18px;
+  border-radius: 7px;
+  font:
+    600 50px Arial,
+    sans-serif;
+}
+.miniature polyline {
+  stroke: var(--c);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.miniature text,
+.miniature circle {
+  fill: var(--c);
+}
+.ticket {
+  color: white;
+  background: #112e71;
+}
+output {
+  color: #ffda70;
+  font: bold 1.42em monospace;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+.ticket p,
+.web {
+  font-size: 0.92em;
+}
+.take > p {
+  color: #475977;
+}
+.workline,
+.paperonly,
+.answer span,
+output span {
+  display: none;
+}
+@media (max-width: 490px) {
+  .picker:has(#h) {
+    grid-template-columns: 1fr;
+  }
+  .picker label {
+    padding: 11px;
+    gap: 9px;
+  }
+}
+@media screen {
+  @supports selector(:has(*)) {
+    .hint,
+    .after,
+    .more,
+    .closing,
+    .return {
+      display: none;
+    }
+    .take:has([name="a"]:checked) .after,
+    #show:checked ~ .more,
+    .take:has([name="b"]:checked) .closing,
+    .take:has([name="need"]:checked) .return {
+      display: block;
+    }
+    #show:checked + label {
+      background: white;
+      color: #143897;
+      border: 1px solid #8697bf;
+      font-size: 0.86em;
+    }
+    #show:checked + label::before {
+      content: "✓";
+    }
+    .take:has(#a0:checked) .a0,
+    .take:has(#a1:checked) .a1,
+    .take:has(#a2:checked) .a2,
+    .take:has(#a3:checked) .a3,
+    .take:has(#b0:checked) .b0,
+    .take:has(#b1:checked) .b1,
+    .take:has(#b2:checked) .b2,
+    .take:has(#b3:checked) .b3,
+    .take:has(#h:checked) .h,
+    .take:has(#e:checked) .e {
+      display: inline;
+    }
+    .take:has(#a0:checked) .hint.a0,
+    .take:has(#a1:checked) .hint.a1,
+    .take:has(#a2:checked) .hint.a2,
+    .take:has(#a3:checked) .hint.a3 {
+      display: flex;
+    }
+  }
+  @supports not selector(:has(*)) {
+    .paperonly {
+      display: block;
+    }
+    .web,
+    .reveal {
+      display: none;
+    }
+  }
+}
+
+.scene {
+  width: 100%;
+  display: block;
+  background-color: #123078;
+  background-image:
+    linear-gradient(#ffffff0d 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
+  background-size: 18px 18px;
+  margin-top: 20px;
+  border-radius: 12px;
+  max-height: 233px;
+}
+.scene text {
+  font:
+    italic 23px Georgia,
+    serif;
+  fill: #fff;
+}
+.scene .large {
+  font:
+    30px Georgia,
+    serif;
+  fill: #ffe094;
+}
+.scene .mark {
+  fill: none;
+  stroke: #c6dfff;
+  stroke-width: 2;
+}
+.scene .dash {
+  stroke-dasharray: 3 4;
+  opacity: 0.65;
+}
+.scene .paper {
+  fill: #ffe09a;
+  stroke: white;
+  stroke-width: 1.5;
+}
+.scene .dark {
+  fill: #132b62;
+  font:
+    24px Georgia,
+    serif;
+}

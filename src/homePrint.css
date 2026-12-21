@@ -1,0 +1,205 @@
+@page {
+  margin: 12mm;
+}
+body {
+  background: white;
+}
+.take {
+  max-width: 180mm;
+  margin: auto;
+  min-height: 0;
+  padding: 0;
+  background: white;
+  font:
+    11pt/1.28 Arial,
+    sans-serif;
+  color: #11234a;
+  overflow-wrap: anywhere;
+}
+.take * {
+  box-sizing: border-box;
+}
+.take .mast {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1.5pt solid;
+  padding-bottom: 2mm;
+  color: #132752;
+  font-size: 10pt;
+}
+.take .mast strong {
+  font-size: 13pt;
+  letter-spacing: -0.03em;
+}
+.take h1 {
+  font:
+    normal 25pt/1.04 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  margin: 4mm 0 1mm;
+}
+.take h2 {
+  font:
+    700 12.5pt/1.25 Arial,
+    sans-serif;
+  letter-spacing: normal;
+  margin: 3mm 0 2mm;
+}
+.take em,
+.take .picker b,
+.take .hint b {
+  color: #14316a;
+  font:
+    bold 10pt Arial,
+    sans-serif;
+  margin-right: 2mm;
+}
+.take p {
+  margin: 0;
+  color: inherit;
+}
+.take .paperonly,
+.take .workline {
+  display: block;
+}
+.take input,
+.take .web,
+.take .scene,
+.take #show + label,
+.take .answer span,
+.take output span:not(.paperonly) {
+  display: none;
+}
+.take output .paperonly {
+  display: inline;
+}
+.take .picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5mm;
+}
+.take .wide,
+.take .picker:has(#h) {
+  grid-template-columns: 1fr 1fr;
+}
+.take .picker label,
+.take input:checked + label {
+  display: block;
+  color: inherit;
+  background: white;
+  padding: 1.8mm;
+  border: 1px solid #8495b1;
+  border-radius: 1mm;
+  min-height: 0;
+  font-weight: normal;
+}
+.take input:checked + label b {
+  color: #14316a;
+}
+.take .follow {
+  margin: 4mm 0 2mm;
+  padding-top: 2.5mm;
+  border-top: 1px dashed #8798aa;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 5mm;
+}
+.take h3 {
+  margin: 0;
+  grid-column: 1/-1;
+  font-size: 10.5pt;
+}
+.take .hint {
+  display: block;
+  padding: 0;
+  background: white;
+  font-size: 10pt;
+}
+.take .worked,
+.take .ticket,
+.take .check {
+  break-inside: avoid;
+  display: flex;
+  gap: 4mm;
+  align-items: center;
+  margin: 3mm 0 0;
+  background: white;
+  padding: 2.5mm 0;
+  border-top: 1px dashed #8495b1;
+  border-radius: 0;
+  color: inherit;
+}
+.take .miniature {
+  display: block;
+  flex: none;
+  margin: 0;
+  background: white;
+  width: 63mm;
+  height: 32mm;
+  font:
+    600 50px Arial,
+    sans-serif;
+}
+.take polyline {
+  stroke: var(--k);
+  fill: none;
+  stroke-width: 7;
+}
+.take text,
+.take circle {
+  fill: var(--k);
+}
+.take .answer {
+  font-size: 11pt;
+  margin: 0 0 1mm;
+  min-width: 26mm;
+}
+.take .answer b {
+  color: #11234a;
+}
+.take .ticket {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1mm;
+}
+.take output {
+  color: #11234a;
+  font: 700 13pt monospace;
+}
+.take .ticket p {
+  width: 100%;
+  font-size: 10pt;
+}
+.take .workline {
+  height: 16mm;
+  border-bottom: 1px solid #92a6cc;
+  font-size: 10pt;
+  margin: 2mm 0 3mm;
+}
+.take .check {
+  font-size: 10pt;
+}
+.take.dense,
+.take.dense .hint,
+.take.dense .check {
+  font-size: 9pt;
+}
+.take.dense .workline {
+  height: 9mm;
+}
+.take.dense h1 {
+  font-size: 20pt;
+  margin: 2mm 0;
+}
+.take.dense h2 {
+  font-size: 10.5pt;
+  margin: 2mm 0 1mm;
+}
+.take.dense .follow,
+.take.dense .worked,
+.take.dense .check,
+.take.dense .ticket {
+  margin-top: 2mm;
+  gap: 1.5mm;
+  padding: 1.5mm 0;
+}
