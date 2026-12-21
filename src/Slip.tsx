@@ -156,7 +156,7 @@ export async function samplePhoto(nodes: NodeListOf<SVGSVGElement>) {
     ),
   );
 }
-export async function readPhoto(file: Blob) {
+export async function scanPhoto(file: Blob) {
   const im = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
   // Enlarge small previews before sampling the alignment marks. Never
@@ -166,7 +166,7 @@ export async function readPhoto(file: Blob) {
     edge < 700 ? Math.min(2, 1024 / edge) : Math.min(1, 1750 / edge);
   canvas.width = Math.round(im.width * scale);
   canvas.height = Math.round(im.height * scale);
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   try {
     ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
   } finally {
@@ -175,11 +175,12 @@ export async function readPhoto(file: Blob) {
   const pix = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const worker = new Reader();
   try {
-    return await new Promise<Reading[]>((resolve, reject) => {
+    const readings = await new Promise<Reading[]>((resolve, reject) => {
       worker.onmessage = (e) => resolve(e.data);
       worker.onerror = reject;
       worker.postMessage(pix, [pix.data.buffer]);
     });
+    return { readings, canvas };
   } finally {
     worker.terminate();
   }

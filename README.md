@@ -12,7 +12,9 @@ The opening animation follows one sample slip. A student fills H, the scan passe
 
 ### Would you move on after a correct answer?
 
-Open [Class check](https://mio525.github.io/chalkloop/#class) and choose **Try a sample class → Read sample photo**. Review the first answers, choose **Check again**, read the sample photo and review the second answers. Slip 1 chose 13 correctly and filled the small H circle. Open **Group 1, slip 1** to find the question the teacher can ask. After the conversation, select **Mark as discussed**. Check **Feedback cards** to see what the student takes away. These responses are simulated.
+Open [Class check](https://mio525.github.io/chalkloop/#class) and choose **Try a sample class → Read sample photo**. Review the first answers, choose **Check again** and read the second sample photo. Choose **Inspect slips**. Slip 1 has two marks on the second question. The student correctly chose 13 and filled H to ask for help.
+
+Choose **All slips → Review 6 answers**. Open **Group 1, slip 1** to find a question the teacher can ask. After the conversation, select **Mark as discussed**. Check **Feedback cards** to see what the student takes away. These responses are simulated.
 
 ### Try the same decision at home
 
@@ -79,6 +81,14 @@ For example, try “___ backpack is on the bus?” If someone chooses “who’s
 - **For teachers** select **View lesson → Share**. The printed codes and file include the keys. In another copy of Chalkloop use **Scan**, then **Teach this check**. The English example needs two of three codes.
 - **For students** choose **Open student copy** or share the mini-lesson from the discussion. They include the first explanation and omit the check data. Read your own text and drawings before sharing. The viewer does not protect secrets or restrict who can read a file.
 - **For a field test** print the [one-page record](docs/trial.pdf) and triangle slips. Compare the time to verify a hand tally with the full photo workflow, including retries. Record missed and incorrect reads separately. Keep the filled record private.
+
+### Check a reading against the paper
+
+**Inspect slips** straightens each slip from the photo the teacher just took. Green circles the detected answer. Amber circles a request for help. Tap a button to correct a reading. The rings stay on the scanner's original reading so you can compare it with your edit. **Restore** undoes the correction. If a number is missing or repeated, check the paper by hand.
+
+<p><img src="docs/inspect-help.png" alt="Simulated slip 1 with the answer 13 and a request for help" width="35%"> <img src="docs/inspect-blur.png" alt="Slip 2 from the rotated, blurred test photo, upright with C and H marked" width="35%"></p>
+
+The app keeps the photo in memory during review. Reloading a real class restores the recorded marks in the same tab when session storage is available. To see the photo again, reopen it. The [inspection test](tests/inspect.mjs) checks the actual pixels, duplicate and missing numbers, corrections, undo and reload offline in Chrome, WebKit and Firefox.
 
 ### What the reader actually measured
 

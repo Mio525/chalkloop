@@ -29,7 +29,8 @@ try {
   const p = await b.newPage();
   await p.goto(server.resolvedUrls.local[0]);
   await p.evaluate(async () => {
-    window.readPhoto = (await import("/src/Slip.tsx")).readPhoto;
+    const { scanPhoto } = await import("/src/Slip.tsx");
+    window.readPhoto = async (file) => (await scanPhoto(file)).readings;
   });
   const paper = printedPhoto(p, src);
   const log = [];

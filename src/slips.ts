@@ -4,14 +4,19 @@ export const choiceX = [100, 180, 260, 340],
 export const idX = [100, 140, 180, 220, 260, 300];
 export const helpX = 345,
   helpY = 228;
-export type Reading = { help?: number; id: number; marks: [number, number] };
+export type Reading = {
+  help?: number;
+  id: number;
+  marks: [number, number];
+  frame?: Point[];
+};
 export const blank = -1,
   uncertain = -2;
 type Point = [number, number];
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 // Perspective map from a unit square to a convex quadrilateral.
-function project([a, b, c, d]: Point[]) {
+export function project([a, b, c, d]: Point[]) {
   const dx = b[0] - c[0],
     dy = b[1] - c[1],
     ex = d[0] - c[0],
@@ -26,9 +31,13 @@ function project([a, b, c, d]: Point[]) {
     const u = x / 400,
       v = y / 260,
       z = 1 + u * g + v * h;
-    return [0, 1].map(
-      (k) => (a[k] * (1 - u - v) + u * b[k] * (1 + g) + v * d[k] * (1 + h)) / z,
-    ) as Point;
+    const s = 1 - u - v,
+      t = u * (1 + g),
+      r = v * (1 + h);
+    return [
+      (a[0] * s + t * b[0] + r * d[0]) / z,
+      (a[1] * s + t * b[1] + r * d[1]) / z,
+    ];
   };
 }
 function decodeBox(
@@ -114,7 +123,8 @@ function decodeBox(
       (light(helpX, helpY - 21, 2) + light(helpX + 20, helpY, 2)) / 2;
     const shade = (paper - light(helpX, helpY, 7)) / Math.max(60, paper - dark);
     const help = shade < 0.15 ? blank : shade >= 0.5 ? 1 : uncertain;
-    return { id: ids.indexOf(active[0]), marks, help };
+    // Preserve the orientation found from the corner marker for visual review.
+    return { id: ids.indexOf(active[0]), marks, help, frame: q };
   }
 }
 

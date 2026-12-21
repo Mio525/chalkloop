@@ -20,6 +20,7 @@ import {
   Presentation,
   CheckCircle2,
   Trash2,
+  ScanSearch,
 } from "lucide-react";
 import { blank, uncertain } from "./slips";
 import {
@@ -32,7 +33,8 @@ import {
   helpMarks,
   followUps,
 } from "./topics";
-import { PrintBatch, Slip, sampleMarks, samplePhoto, readPhoto } from "./Slip";
+import { PrintBatch, Slip, sampleMarks, samplePhoto, scanPhoto } from "./Slip";
+import { InspectSlip, type Scan } from "./InspectSlip";
 import type { Lesson } from "./lesson";
 import { Ink } from "./Ink";
 import "./classroom.css";
@@ -83,6 +85,16 @@ export function Classroom({
     files = useRef<HTMLInputElement>(null),
     samples = useRef<HTMLDivElement>(null);
   const [expanded, enlarge] = useState(false);
+  const [photoScan, setScan] = useState<Scan>();
+  const [inspecting, inspect] = useState(false);
+  const inspectionButton = useRef<HTMLButtonElement>(null);
+  const returnToScan = useRef(false);
+  useLayoutEffect(() => {
+    if (!inspecting && returnToScan.current) {
+      returnToScan.current = false;
+      inspectionButton.current?.focus();
+    }
+  }, [inspecting]);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -137,6 +149,8 @@ export function Classroom({
   const choice = s.choice < 0 ? focus[0] : s.choice;
   const lesson = followUp(t, choice);
   const clear = () => {
+    setScan(undefined);
+    inspect(false);
     photo("");
     enlarge(false);
     report("");
@@ -182,7 +196,8 @@ export function Classroom({
     try {
       const input =
         file ?? (await samplePhoto(samples.current!.querySelectorAll("svg")));
-      const readings = await readPhoto(input);
+      const scanResult = await scanPhoto(input);
+      const { readings } = scanResult;
       if (!alive.current) return;
       if (!readings.length) throw Error();
       const seen = new Set(readings.map((x) => x.id));
@@ -205,13 +220,19 @@ export function Classroom({
         r ? helpMarks(readings, group) : undefined,
       );
       photo(URL.createObjectURL(input));
+      setScan(scanResult);
       const missed = group.flatMap((_, i) => (seen.has(i) ? [] : [i + 1]));
+      const duplicates = Array.from(seen).filter(
+        (id) => readings.filter((x) => x.id === id).length > 1,
+      );
       report(
         missed.length
           ? "Couldn’t read slip numbers " +
               missed.join(", ") +
               ". Their entries are unchanged. Check them by hand."
-          : "All six slips found.",
+          : duplicates.length
+            ? "Repeated slip numbers. Check the paper."
+            : "All six slips found.",
       );
       change({ stage: "review", demo });
     } catch {
@@ -307,6 +328,29 @@ export function Classroom({
     "Blank and unclear answers omitted. Each pair uses the same group and slip number. Different questions, no causal inference. No names or photos included.",
   ].join("\n");
   if (home) return <Home topic={t} back={() => setHome(false)} />;
+  if (inspecting && photoScan && s.stage === "review")
+    return (
+      <InspectSlip
+        scan={photoScan}
+        round={r}
+        question={q}
+        group={group}
+        number={s.group + 1}
+        demo={s.demo}
+        close={() => {
+          returnToScan.current = true;
+          inspect(false);
+        }}
+        correct={(i, mark, request) =>
+          update(
+            groupValues.map((a, k) => (i === k ? mark : a)),
+            r
+              ? group.map((a, k) => (i === k ? request : (a[2] ?? blank)))
+              : undefined,
+          )
+        }
+      />
+    );
   if (editing)
     return (
       <section className="classroom">
@@ -687,12 +731,24 @@ export function Classroom({
                   slip number. Leave missing answers blank.
                 </p>
               )}
-              <small role="status">
-                {message} Tap a mark to change it.{" "}
-                {r === 1
-                  ? "Check H for help requests."
-                  : "Blank or unclear marks stay out of the count."}
-              </small>
+              <div className="scan-info">
+                <small role="status">
+                  {message} Tap a mark to change it.{" "}
+                  {r === 1
+                    ? "Check H for help requests."
+                    : "Blank or unclear marks stay out of the count."}
+                </small>
+                {photoScan && (
+                  <button
+                    ref={inspectionButton}
+                    className="inspect-each"
+                    onClick={() => inspect(true)}
+                  >
+                    <ScanSearch />
+                    Inspect slips
+                  </button>
+                )}
+              </div>
             </div>
             <div>
               {groupValues.map((value, i) => (
