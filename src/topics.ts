@@ -217,7 +217,12 @@ export const topics: Topic[] = [
     reason: "Half of 18 is 9. Subtract 9 from 18.",
   },
 ];
-export function createPlan(title: string, plan: Plan, sketch?: Mark[]): Lesson {
+export function createPlan(
+  title: string,
+  plan: Plan,
+  sketch?: Mark[],
+  reveal?: Mark[],
+): Lesson {
   const q = plan.checks[0];
   const marks = sketch?.length
     ? sketch
@@ -240,7 +245,7 @@ export function createPlan(title: string, plan: Plan, sketch?: Mark[]): Lesson {
         name: "Reasoning",
         note: plan.why,
         marks: sketch?.length
-          ? []
+          ? (reveal ?? [])
           : [line(2, 39, 124 + q.key * 105, 121, 124 + q.key * 105)],
       },
     ],

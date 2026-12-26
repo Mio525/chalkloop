@@ -111,6 +111,23 @@ for (const name of requested.length ? requested : Object.keys(engines)) {
         .waitFor();
       await click("New Pythagoras example");
       await click("Share");
+      // Use the codes from this browser's own export. A clean checkout should
+      // exercise the full round trip without artifacts from a different test.
+      const codes = [];
+      for (let i = 0; i < 3; i++) {
+        const src = await p.locator(".qr").getAttribute("src");
+        assert.match(src, /^data:image\/png;base64,/);
+        codes.push({
+          name: "tab-" + i + ".png",
+          mimeType: "image/png",
+          buffer: Buffer.from(src.split(",")[1], "base64"),
+        });
+        await click("Next code");
+      }
+      assert.equal(
+        new Set(codes.map((x) => x.buffer.toString("base64"))).size,
+        3,
+      );
       await click("Test a missing code");
       await click("Recover lesson");
       await p.getByText("Exact match").waitFor();
@@ -129,9 +146,7 @@ for (const name of requested.length ? requested : Object.keys(engines)) {
       await click("Check answer");
       await p.getByText(/Correct!/).waitFor();
       await click("Scan");
-      await p
-        .locator("#files")
-        .setInputFiles([out + "/code-2.png", out + "/code-0.png"]);
+      await p.locator("#files").setInputFiles([codes[2], codes[0]]);
       await p
         .getByRole("heading", { name: "The Pythagorean theorem" })
         .waitFor();

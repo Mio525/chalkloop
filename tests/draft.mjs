@@ -53,6 +53,42 @@ for (const engine of process.env.PUBLIC_APP
     await click("New lesson");
     await click("Cancel");
     assert.equal(await count(), 0);
+    // A prompt-only revision keeps the original tile drawing. A new first
+    // question must never inherit a stale diagram, even after reloading.
+    await click(/Right triangles/);
+    await click("Adapt");
+    await field("Topic name").fill("Revised tile prompt");
+    await p.getByRole("textbox", {name: "Explain the answer"}).fill("Count five tiles across one edge.");
+    await click("Continue");
+    await click("Continue");
+    await field("Prompt for B").fill("Where does one row end?");
+    await click("Finish later");
+    await p.reload();
+    await click(/Revised tile prompt.*Resume draft/);
+    await click("Save check");
+    await click("Take-home lesson");
+    const student = p.frameLocator('iframe[title="Student lesson"]');
+    await student.locator(".scene").waitFor();
+    await student.locator('label[for="a1"]').click();
+    await student.getByText("Where does one row end?").waitFor();
+    assert.equal(await student.locator(".worked").isVisible(), false);
+    await student.locator('label[for="show"]').click();
+    await student.getByText("Count five tiles across one edge.").waitFor();
+    await student.getByText("5 per edge").waitFor();
+    await click("Class check");
+    await click("Adapt");
+    await field("Topic name").fill("Different problem");
+    await field("Question 1").fill("Which is the smallest odd prime above 3?");
+    await click("Continue");
+    await click("Continue");
+    assert.equal(await p.getByLabel("Mini-lesson board").inputValue(), "-1");
+    await click("Save check");
+    await click("Take-home lesson");
+    await student.locator('label[for="a1"]').waitFor();
+    assert.equal(await student.locator(".scene").count(), 0);
+    assert.equal(await student.getByText("5 per edge").count(), 0);
+    await click("Class check");
+    await click("All lessons");
     await click("New lesson");
     const name = "A lesson " + "x".repeat(41);
     await field("Topic name").fill(name);
@@ -60,7 +96,7 @@ for (const engine of process.env.PUBLIC_APP
     for (const [i, k] of Array.from("ABCD").entries())
       await field("Answer " + k).fill(String(5 + i));
     await field("C is correct").check();
-    await field("Explain the answer").fill("Count one step forward.");
+    await p.getByRole("textbox", {name: "Explain the answer"}).fill("Count one step forward.");
     await p.getByText("Draft saved in this tab").waitFor();
     await shot("first");
     await click("Continue");
@@ -81,7 +117,7 @@ for (const engine of process.env.PUBLIC_APP
     for (const [i, k] of Array.from("ABCD").entries())
       await field("Answer " + k).fill(String(9 + i));
     await field("B is correct").check();
-    await field("Explain the answer").fill("Ten follows nine.");
+    await p.getByRole("textbox", {name: "Explain the answer"}).fill("Ten follows nine.");
     await click("Continue");
     await field("Prompt for C").fill("What comes before it?");
     await click("Finish later");
@@ -131,7 +167,11 @@ for (const engine of process.env.PUBLIC_APP
     await click(/Trial adaptation.*Resume draft/);
     await click("Continue");
     await click("Continue");
-    await p.getByLabel("Mini-lesson board").selectOption({ index: 1 });
+    const selectedBoard = p.locator(".plan-form option:checked");
+    assert.match(await selectedBoard.innerText(), /Right triangles/);
+    await p
+      .getByLabel("Mini-lesson board")
+      .selectOption({ label: "First drawing · Counting" });
     await p.reload();
     await click(/Trial adaptation.*Resume draft/);
     assert.match(

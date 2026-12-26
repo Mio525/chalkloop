@@ -19,6 +19,33 @@ const plan: Plan = {
   secondWhy: source.secondWhy,
 };
 const lesson = createPlan("Practice", plan);
+test("Adapted lesson drawings and reveals stay separate through QR recovery", () => {
+  for (const t of topics) {
+    const teacher = createPlan(
+      "New explanation",
+      {
+        checks: t.checks,
+        prompts: t.ideas.map(([, text]) => text),
+        why: "Revision",
+        secondWhy: t.secondWhy,
+      },
+      t.drawing,
+      t.reveal,
+    );
+    const collector = new Collector();
+    const decoded = frames(encode(teacher))
+      .slice(1)
+      .reverse()
+      .map((packet) => collector.add(packet))
+      .at(-1);
+    assert.deepEqual(decoded, teacher);
+    const student = followUp(customTopic(decoded!), 1);
+    assert.deepEqual(student.steps[0].marks, t.drawing);
+    assert.deepEqual(student.steps[1].marks, t.reveal);
+    assert.equal(student.steps[1].note, "Revision");
+    assert.equal(student.plan, undefined);
+  }
+});
 test("A teacher check survives each single missing block in reverse order", () => {
   const packets = frames(encode(lesson));
   assert.ok(packets.length >= 3);

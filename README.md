@@ -72,7 +72,9 @@ A student writes **25** for the length of a missing side. How many others saw th
 
 [English teacher sheet](docs/grammar-teacher.pdf) · [English slips](docs/grammar-slips.pdf) · [Teacher file](docs/grammar.loop)
 
-Try **New lesson** or **Adapt**. Give each question four distinct choices, select the correct answer and explain it. Write a prompt for each first answer, or keep the suggestions. Use the choices as your board or select the first drawing from a saved lesson. **Save check** adds it to Library. Adapt creates a new version when you change the content.
+Try **New lesson** or **Adapt**. Give each question four distinct choices, select the correct answer and explain it. Write a prompt for each first answer, or keep the suggestions. **Save check** adds a new version to the library.
+
+To try a different way of explaining the same problem, choose **Right triangles → Adapt**. Give your version a name. Change the explanation and the prompt for B, then save. The five-by-five drawing stays with the lesson, and the edge label appears with the worked answer. Editing the first question, its choices or its key clears the inherited board to avoid showing an outdated solution. You can also select a different drawing on the **Teaching prompts** screen.
 
 Interrupted while writing? **Finish later** returns to Lessons. When tab storage is available, **Resume draft** reopens the same step after a reload, including your choices, explanations, prompts and selected drawing. Unfinished drafts stay separate from the student files. Discard them before handing over a shared device. Finish and export important work before closing the tab. If the library cannot save your check, use **View lesson → Share → Save file**. The [offline draft test](tests/draft.mjs) checks recovery, multiple drafts and storage failures.
 

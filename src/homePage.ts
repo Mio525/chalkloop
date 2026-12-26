@@ -46,7 +46,18 @@ function illustration(t: Topic) {
  <text x="133" y="77" class="large">$40</text>
  <g transform="rotate(-13 241 96)"><path class="paper" d="M177 101L203 75H303V127H203Z"/><circle fill="#143373" cx="197" cy="101" r="5"/><text class="dark" x="209" y="109">25% off</text></g>`,
   ];
-  const art = figures[topics.indexOf(t)];
+  // A renamed or reworded explanation can still use the original diagram.
+  // Never guess from the title alone when the numbers may have changed.
+  const q = t.checks[0];
+  const art =
+    figures[
+      topics.findIndex(
+        ({ checks: [a] }) =>
+          q.question === a.question &&
+          q.key === a.key &&
+          q.options.every((option, i) => option === a.options[i]),
+      )
+    ];
   return art
     ? `<svg aria-hidden="true" viewBox="0 0 360 178" class="scene">${art}</svg>`
     : "";

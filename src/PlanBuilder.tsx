@@ -44,7 +44,20 @@ export function PlanBuilder({
             secondWhy: "",
           }),
   );
-  const [board, pick] = useState(draft?.board);
+  // Keep the question drawing and its later reveal separate. A teacher may
+  // change just the hint without wanting the worked answer visible up front.
+  const [snapshot, keep] = useState<Lesson | undefined>(() => {
+    if (draft) return draft.board;
+    if (!source?.drawing.length) return;
+    return {
+      title: source.name,
+      steps: [
+        { name: "Board", note: "", marks: source.drawing },
+        { name: "Reveal", note: "", marks: source.reveal },
+      ],
+    };
+  });
+  const [board, pick] = useState(snapshot);
   useLayoutEffect(() => {
     if (!changed) return;
     const state: PlanDraft = { id, page, title, data, board };
@@ -74,6 +87,11 @@ export function PlanBuilder({
   }, [page]);
   const change = (patch: Partial<Check>) => {
     const checks: [Check, Check] = [...data.checks];
+    // An inherited drawing can contain the old numbers or answer key.
+    if (page === 0 && snapshot?.steps.length === 2) {
+      if (board === snapshot) pick(undefined);
+      keep(undefined);
+    }
     checks[page] = { ...q, ...patch };
     edit({ ...data, checks });
     warn("");
@@ -82,7 +100,7 @@ export function PlanBuilder({
     (l) => !l.triangle && l.steps[0].marks.length,
   );
   // A saved snapshot remains usable if another tab edits or removes the drawing.
-  if (draft?.board) possible.unshift(draft.board);
+  if (snapshot) possible.unshift(snapshot);
   const prompts = data.prompts.map(
     (v, i) =>
       v.trim() ||
@@ -93,7 +111,12 @@ export function PlanBuilder({
           "? Which part of your reasoning could you check?"),
   );
   const make = () =>
-    createPlan(title.trim(), { ...data, prompts }, board?.steps[0].marks);
+    createPlan(
+      title.trim(),
+      { ...data, prompts },
+      board?.steps[0].marks,
+      board?.steps[1]?.marks,
+    );
   const sourceSize = () => {
     try {
       const n = frames(encode(make())).length;
@@ -286,13 +309,17 @@ export function PlanBuilder({
               }
               onChange={(e) => {
                 const l = possible[+e.target.value];
-                pick(l ? { title: l.title, steps: [l.steps[0]] } : undefined);
+                pick(
+                  l && l !== snapshot
+                    ? { title: l.title, steps: [l.steps[0]] }
+                    : l,
+                );
               }}
             >
               <option value={-1}>Show the four choices</option>
               {possible.map((l, i) => (
                 <option key={i} value={i}>
-                  {l === draft?.board ? "Saved drawing" : "First drawing"} ·{" "}
+                  {l === snapshot ? "Saved drawing" : "First drawing"} ·{" "}
                   {l.title}
                 </option>
               ))}
