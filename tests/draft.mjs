@@ -58,7 +58,11 @@ for (const engine of process.env.PUBLIC_APP
     await click(/Right triangles/);
     await click("Adapt");
     await field("Topic name").fill("Revised tile prompt");
-    await p.getByRole("textbox", {name: "Explain the answer"}).fill("Count five tiles across one edge.");
+    const explanation =
+      "Imagine squares built on each side of the triangle. The two smaller squares have 9 and 16 tiles, which add up to 25 tiles on the longest side. A 5-by-5 square fits those 25 tiles, so the hypotenuse is 5.";
+    await p
+      .getByRole("textbox", { name: "Explain the answer" })
+      .fill(explanation);
     await click("Continue");
     await click("Continue");
     await field("Prompt for B").fill("Where does one row end?");
@@ -73,7 +77,7 @@ for (const engine of process.env.PUBLIC_APP
     await student.getByText("Where does one row end?").waitFor();
     assert.equal(await student.locator(".worked").isVisible(), false);
     await student.locator('label[for="show"]').click();
-    await student.getByText("Count five tiles across one edge.").waitFor();
+    await student.getByText(explanation, { exact: true }).waitFor();
     await student.getByText("5 per edge").waitFor();
     await click("Class check");
     await click("Adapt");
@@ -96,7 +100,9 @@ for (const engine of process.env.PUBLIC_APP
     for (const [i, k] of Array.from("ABCD").entries())
       await field("Answer " + k).fill(String(5 + i));
     await field("C is correct").check();
-    await p.getByRole("textbox", {name: "Explain the answer"}).fill("Count one step forward.");
+    await p
+      .getByRole("textbox", { name: "Explain the answer" })
+      .fill("Count one step forward.");
     await p.getByText("Draft saved in this tab").waitFor();
     await shot("first");
     await click("Continue");
@@ -117,7 +123,9 @@ for (const engine of process.env.PUBLIC_APP
     for (const [i, k] of Array.from("ABCD").entries())
       await field("Answer " + k).fill(String(9 + i));
     await field("B is correct").check();
-    await p.getByRole("textbox", {name: "Explain the answer"}).fill("Ten follows nine.");
+    await p
+      .getByRole("textbox", { name: "Explain the answer" })
+      .fill("Ten follows nine.");
     await click("Continue");
     await field("Prompt for C").fill("What comes before it?");
     await click("Finish later");

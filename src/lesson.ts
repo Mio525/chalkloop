@@ -1,3 +1,4 @@
+export const explanationLimit = 260;
 export type Mark = {
   c: number;
   p: number[];
@@ -101,8 +102,8 @@ export function validate(x: Lesson) {
       !Array.isArray(p.prompts) ||
       p.prompts.length !== 4 ||
       !p.prompts.every((v) => isText(v, 160)) ||
-      !isText(p.why, 200) ||
-      !isText(p.secondWhy, 200)
+      !isText(p.why, explanationLimit) ||
+      !isText(p.secondWhy, explanationLimit)
     )
       fail();
     for (const check of p.checks) {

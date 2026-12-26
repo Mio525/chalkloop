@@ -51,6 +51,7 @@ import {
   type PlanDraft,
 } from "./planDraft";
 import { customTopic } from "./topics";
+import { TileLesson } from "./TileLesson";
 const total = (values: number[]) => values.reduce((n, x) => n + x, 0);
 export function Classroom({
   initialHome,
@@ -85,6 +86,15 @@ export function Classroom({
     files = useRef<HTMLInputElement>(null),
     samples = useRef<HTMLDivElement>(null);
   const [expanded, enlarge] = useState(false);
+  const [tiles, showTiles] = useState(() => location.hash === "#tiles");
+  const tilesButton = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
+  useLayoutEffect(() => {
+    if (!tiles && returning.current) {
+      returning.current = false;
+      (tilesButton.current ?? head.current)?.focus();
+    }
+  }, [tiles]);
   const [photoScan, setScan] = useState<Scan>();
   const [inspecting, inspect] = useState(false);
   const inspectionButton = useRef<HTMLButtonElement>(null);
@@ -327,6 +337,18 @@ export function Classroom({
     "Unpaired — " + unpaired,
     "Blank and unclear answers omitted. Each pair uses the same group and slip number. Different questions, no causal inference. No names or photos included.",
   ].join("\n");
+  if (tiles)
+    return (
+      <TileLesson
+        inClass={s.stage === "teach"}
+        close={() => {
+          if (location.hash === "#tiles")
+            history.replaceState(null, "", "#class");
+          returning.current = true;
+          showTiles(false);
+        }}
+      />
+    );
   if (home) return <Home topic={t} back={() => setHome(false)} />;
   if (inspecting && photoScan && s.stage === "review")
     return (
@@ -863,12 +885,23 @@ export function Classroom({
               <p>
                 <b>{t.ideas[choice][1]}</b>
               </p>
-              <div className="mini-board">
-                <svg viewBox="0 0 1000 510" aria-hidden="true">
-                  {t.drawing.map((m, i) => (
-                    <Ink key={i} m={m} />
-                  ))}
-                </svg>
+              <div className="board-example">
+                <div className="mini-board">
+                  <svg viewBox="0 0 1000 510" aria-hidden="true">
+                    {t.drawing.map((m, i) => (
+                      <Ink key={i} m={m} />
+                    ))}
+                  </svg>
+                </div>
+                {t === topics[0] && choice === 1 && (
+                  <button
+                    className="tile-link"
+                    ref={tilesButton}
+                    onClick={() => showTiles(true)}
+                  >
+                    <Play /> Move the 25 tiles
+                  </button>
+                )}
               </div>
               <p>{t.why}</p>
             </div>

@@ -1,4 +1,4 @@
-import { validate, type Lesson, type Plan } from "./lesson";
+import { validate, explanationLimit, type Lesson, type Plan } from "./lesson";
 
 // Keep incomplete work separate from the teacher library and student exports.
 // Each draft has its own key so typing never rewrites unrelated drawings.
@@ -45,8 +45,8 @@ export function readDrafts(): PlanDraft[] {
         !Array.isArray(d.data.prompts) ||
         d.data.prompts.length !== 4 ||
         !d.data.prompts.every((v) => text(v, 160)) ||
-        !text(d.data.why, 200) ||
-        !text(d.data.secondWhy, 200)
+        !text(d.data.why, explanationLimit) ||
+        !text(d.data.secondWhy, explanationLimit)
       )
         continue;
       if (d.board) validate(d.board);

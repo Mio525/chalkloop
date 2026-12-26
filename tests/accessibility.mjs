@@ -71,6 +71,12 @@ try {
     await click("All slips");
     await click("Review 6 answers");
     await audit("class teach");
+    await click("Move the 25 tiles");
+    await audit("tile diagram");
+    await click("Move the tiles");
+    await click("Count one edge");
+    await audit("count the edge");
+    await click("Class discussion");
     await click("Check again");
     await audit("class question");
     await click("Read sample photo");

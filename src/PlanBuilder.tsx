@@ -1,6 +1,6 @@
 import { useState, useRef, useLayoutEffect } from "react";
 import { ArrowLeft, ArrowRight, Check as Tick } from "lucide-react";
-import type { Lesson, Check, Plan } from "./lesson";
+import { explanationLimit, type Lesson, type Check, type Plan } from "./lesson";
 import { createPlan, letters, type Topic } from "./topics";
 import { encode, frames } from "./pack";
 import { newId } from "./library";
@@ -265,7 +265,7 @@ export function PlanBuilder({
             <textarea
               required
               rows={2}
-              maxLength={200}
+              maxLength={explanationLimit}
               value={page ? data.secondWhy : data.why}
               onChange={(e) =>
                 edit({ ...data, [page ? "secondWhy" : "why"]: e.target.value })

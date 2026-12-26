@@ -1,6 +1,6 @@
 # Chalkloop
 
-**[Try a sample class](https://mio525.github.io/chalkloop/)**
+**[Try a sample class](https://mio525.github.io/chalkloop/)** · **[Move the 25 tiles](https://mio525.github.io/chalkloop/#tiles)**
 
 A student got the answer right and still wanted help. Chalkloop lets a teacher scan a group of paper slips with one phone, see who asked for help and follow up privately. Anyone who missed class can use the same two questions on paper or in a small offline file.
 
@@ -15,6 +15,12 @@ The opening animation follows one sample slip. A student fills H, the scan passe
 Open [Class check](https://mio525.github.io/chalkloop/#class) and choose **Try a sample class → Read sample photo**. Review the first answers, choose **Check again** and read the second sample photo. Choose **Inspect slips**. Slip 1 has two marks on the second question. The student correctly chose 13 and filled H to ask for help.
 
 Choose **All slips → Review 6 answers**. Open **Group 1, slip 1** to find a question the teacher can ask. After the conversation, select **Mark as discussed**. Check **Feedback cards** to see what the student takes away. These responses are simulated.
+
+### What does 25 measure?
+
+From **Class discussion**, choose **25 · Area or length?** and then **Move the 25 tiles**. The short sides of the triangle have 9 and 16 tiles in their squares. Move them into the square on the long side. Count the tiles along the edge that touches the triangle. There are five.
+
+The entrant wrote the explanation in this [interactive example](https://mio525.github.io/chalkloop/#tiles) and tried the explanation with one volunteer. The volunteer reported understanding it after picturing the squares. That was an informal observation. The interactive version was built afterwards with Codex. The [browser test](tests/tiles.mjs) checks each tile's final position, counts the five edge tiles and verifies that returning to class preserves the discussion. Run it with `node tests/tiles.mjs` after building the app.
 
 ### Try the same decision at home
 
